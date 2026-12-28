@@ -519,24 +519,28 @@ class Library(QObject):
 
     @Slot(str)
     def refresh(self, ident):
+        if self._reread(ident):
+            self._rebuild()
+
+    def _reread(self, ident):
         data = self._client.game(ident)
         if not data:
-            return
+            return False
         game = self._games.get(ident)
         if game is None:
             self._games[ident] = Game(data, self, self)
-            self._rebuild()
-            return
+            return True
         was_hidden = game.hidden
         game.update(data)
-        if game.hidden != was_hidden:
-            self._rebuild()
+        return game.hidden != was_hidden
 
     def _on_library_changed(self, ids):
         if not ids:
             self.reload()
-        for ident in ids or []:
-            self.refresh(ident)
+            return
+        changed = [self._reread(ident) for ident in ids]
+        if any(changed):
+            self._rebuild()
 
     def get(self, ident):
         return self._games.get(ident)

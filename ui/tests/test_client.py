@@ -193,6 +193,16 @@ def test_a_stop_ends_the_session_now(fake):
     assert fake.currentSession is None
 
 
+def test_games_hidden_together_leave_the_library_in_one_change(api, fake):
+    shown = [g.id for g in api.allGames.games()][:3]
+    resets = record(api.allGames.modelReset)
+    for ident in shown:
+        fake.set(ident, "hidden", "true")
+    fake.libraryChanged.emit(shown)
+    assert not {g.id for g in api.allGames.games()} & set(shown)
+    assert len(resets) <= 1
+
+
 def test_files_written_by_others_reach_the_screens(fake, monkeypatch):
     core = fake.core
     changed, media, written, filed = record(fake.libraryChanged), record(fake.mediaChanged), record(fake.entryWritten), record(fake.recordingFiled)
