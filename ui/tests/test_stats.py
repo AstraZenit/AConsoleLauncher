@@ -1,8 +1,9 @@
 from datetime import datetime, time, timedelta
 
 import pytest
-from looks import FocusTrace, focus_names, read, settle
-from PySide6.QtCore import Qt
+from layout_screens import ACCESSIBLE
+from looks import FocusTrace, focus_names, invoke, read, settle
+from PySide6.QtCore import QPointF, Qt
 from uitest import descendants, until
 
 RECORDS = ["total", "sessions", "average", "longest", "first", "last"]
@@ -137,6 +138,18 @@ def test_a_ranked_game_without_art_keeps_its_title_inside_its_tile(look, fake):
     tile = label.parentItem().parentItem()
     until(lambda: label.property("text") == title and label.property("visible"), "the placeholder draws the title")
     assert label.property("contentWidth") <= tile.property("width") and label.property("contentHeight") <= tile.property("height")
+
+
+@pytest.mark.parametrize("look", ["switch2", "wiiu"], indirect=True)
+def test_a_week_across_two_months_of_another_year_is_named_clear_of_the_chart(look, played):
+    ACCESSIBLE.apply(look)
+    page = look.open("pages/UserPage.qml")
+    page.setProperty("anchor", "2025-10-01")
+    invoke(page, "reload")
+    title, chart = descendants(page, "userPeriod")[0], descendants(page, "userChart")[0]
+    until(lambda: title.property("text").endswith("2025"))
+    settle(look.window)
+    assert title.mapToScene(QPointF(title.property("contentWidth"), 0)).x() <= chart.mapToScene(QPointF(0, 0)).x()
 
 
 @pytest.mark.parametrize("look", ["switch2", "steam"], indirect=True)
