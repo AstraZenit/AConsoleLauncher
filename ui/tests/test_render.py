@@ -610,9 +610,8 @@ def test_the_switch2_software_tabs_show_the_shoulder_buttons_that_switch_them(lo
 @pytest.mark.parametrize("source", ["LibraryPage", "StatsPage", "MediaGalleryPage"])
 def test_the_ps5_pages_that_switch_by_the_shoulder_buttons_say_so(look, source):
     page = look.open(f"pages/{source}.qml")
-    settle(look.window)
     hint = descendant(page, "tabHint")
-    assert hint is not None and hint.isVisible(), "L1 and R1 are named where they switch"
+    until(lambda: hint is not None and hint.isVisible(), "L1 and R1 are named where they switch")
 
 
 @switch2
