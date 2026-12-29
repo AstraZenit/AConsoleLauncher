@@ -128,6 +128,25 @@ Sheet {
         dismissed();
     }
 
+    function pasteText() {
+        var clip = api.clipboard.text();
+        if (!clip)
+            return;
+        text += clip;
+        Sound.type();
+    }
+
+    function copyText() {
+        api.clipboard.setText(text);
+        Sound.tick();
+    }
+
+    function cutText() {
+        api.clipboard.setText(text);
+        text = "";
+        Sound.backspace();
+    }
+
     function reveal() {
         Sound.tick();
         revealed = !revealed;
@@ -145,37 +164,19 @@ Sheet {
     Keys.onUpPressed: keyboard.move(-1, 0) ? Sound.kbtick() : Sound.edge()
     Keys.onDownPressed: keyboard.move(1, 0) ? Sound.kbtick() : Sound.edge()
 
-    TextEdit {
-        id: clipHelper
-        visible: false
-        width: 0
-        height: 0
-    }
-
     Keys.onPressed: function (event) {
         event.accepted = true;
-        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) {
-            clipHelper.text = "";
-            clipHelper.paste();
-            if (clipHelper.text !== "") {
-                Sound.type();
-                sheet.text += clipHelper.text;
-            }
+        var ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+        if (ctrl && event.key === Qt.Key_V) {
+            pasteText();
             return;
         }
-        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_C) {
-            clipHelper.text = sheet.text;
-            clipHelper.selectAll();
-            clipHelper.copy();
-            Sound.tick();
+        if (ctrl && event.key === Qt.Key_C) {
+            copyText();
             return;
         }
-        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_X) {
-            clipHelper.text = sheet.text;
-            clipHelper.selectAll();
-            clipHelper.copy();
-            sheet.text = "";
-            Sound.backspace();
+        if (ctrl && event.key === Qt.Key_X) {
+            cutText();
             return;
         }
         if (pair && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {

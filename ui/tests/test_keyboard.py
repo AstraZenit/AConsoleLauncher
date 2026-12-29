@@ -1,7 +1,7 @@
 import pytest
 from looks import LOOKS, activate, invoke, items, read
 from PySide6.QtCore import QCoreApplication, QPoint, Qt
-from PySide6.QtGui import QKeyEvent
+from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtTest import QTest
 from uitest import pump, until
 
@@ -98,6 +98,20 @@ def test_a_text_sheet_takes_what_a_keyboard_types(look):
     assert sheet.property("text") == "12", "a number takes its digits alone"
     look.press(Qt.Key.Key_Escape)
     until(lambda: sheet.property("open") is False, "Esc leaves it at once")
+
+
+@stacked
+def test_a_text_sheet_pastes_and_copies_from_the_clipboard(look):
+    QGuiApplication.clipboard().setText("https://example.com/hola")
+    invoke(look.root, "prompt", {"title": "Name", "value": "pre "}, None)
+    sheet = look.find("textSheet")
+    until(lambda: sheet.property("open") is True)
+    QTest.keyClick(look.window, Qt.Key.Key_V, Qt.ControlModifier)
+    until(lambda: sheet.property("text") == "pre https://example.com/hola", "Ctrl+V pastes the clipboard")
+    QTest.keyClick(look.window, Qt.Key.Key_C, Qt.ControlModifier)
+    until(lambda: QGuiApplication.clipboard().text() == "pre https://example.com/hola", "Ctrl+C copies the field")
+    look.press(Qt.Key.Key_Escape)
+    until(lambda: sheet.property("open") is False)
 
 
 @stacked

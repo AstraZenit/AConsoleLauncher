@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import cast
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal, Slot
+from PySide6.QtGui import QGuiApplication
 
 from . import keyboard
 from .ask import Ask
@@ -377,6 +378,21 @@ class Keys(QObject):
     isLast = _is("Last")
 
 
+class Clipboard(QObject):
+    """The desktop clipboard, for text sheets: copy/paste from a physical keyboard."""
+
+    @Slot(result=str)
+    def text(self):
+        clip = QGuiApplication.clipboard()
+        return clip.text() if clip is not None else ""
+
+    @Slot(str)
+    def setText(self, text):
+        clip = QGuiApplication.clipboard()
+        if clip is not None:
+            clip.setText(str(text or ""))
+
+
 class Pad(QObject):
     changed = Signal()
     mutedChanged = Signal()
@@ -676,6 +692,7 @@ class Api(QObject):
         self._keys = Keys(self, boot=self._boot, lock=self._lock)
         self._keys.setLayout(keyboard.rows(**client.keyboardLayout()))
         self._pad = Pad(self)
+        self._clipboard = Clipboard(self)
         self._power = Power(power_root or SYSFS, self)
         self._network = Network(os.path.join(net_root, "class"), os.path.join(net_root, "wireless"), self) if net_root else Network(parent=self)
         self._system = System(client, self)
@@ -823,6 +840,7 @@ class Api(QObject):
         return self._library
 
     keys = Property(QObject, lambda self: self._keys, constant=True)
+    clipboard = Property(QObject, lambda self: self._clipboard, constant=True)
     pad = Property(QObject, lambda self: self._pad, constant=True)
     focus = Property(QObject, lambda self: self._focus, constant=True)
     power = Property(QObject, lambda self: self._power, constant=True)

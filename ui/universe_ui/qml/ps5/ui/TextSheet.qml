@@ -139,6 +139,30 @@ Modal {
         text += ch;
     }
 
+    function pasteText() {
+        var clip = api.clipboard.text();
+        if (!clip)
+            return;
+        var room = max - text.length;
+        if (room <= 0) {
+            Sound.play("edge");
+            return;
+        }
+        text += clip.slice(0, room);
+        Sound.play("type");
+    }
+
+    function copyText() {
+        api.clipboard.setText(text);
+        Sound.play("type");
+    }
+
+    function cutText() {
+        api.clipboard.setText(text);
+        text = "";
+        Sound.play("backspace");
+    }
+
     function backspace() {
         Sound.play("backspace");
         text = text.slice(0, -1);
@@ -166,6 +190,19 @@ Modal {
         if (pair && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
             Sound.play("type");
             switchField(1 - typing);
+            return;
+        }
+        var ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
+        if (ctrl && event.key === Qt.Key_V) {
+            pasteText();
+            return;
+        }
+        if (ctrl && event.key === Qt.Key_C) {
+            copyText();
+            return;
+        }
+        if (ctrl && event.key === Qt.Key_X) {
+            cutText();
             return;
         }
         var typed = Typed.by(event, api.keys.mode, panel.numeric ? "0123456789-." : "");
