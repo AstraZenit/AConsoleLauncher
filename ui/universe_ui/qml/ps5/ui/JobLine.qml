@@ -11,7 +11,7 @@ Kit.JobLine {
         id: label
 
         width: parent.width - (closer.visible ? closer.width + Theme.dp(12) : 0)
-        text: line.text
+        text: api.language.tr((line.text), api.language.revision)
         elide: Text.ElideRight
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Theme.dp(14)

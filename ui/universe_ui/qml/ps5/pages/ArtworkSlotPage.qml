@@ -35,7 +35,7 @@ Kit.ArtworkSlotPage {
     Label {
         anchors.centerIn: grid
         visible: page.cells.length <= 1 && !page.form.candidatesBusy
-        text: "Nothing else for this slot."
+        text: api.language.tr(("Nothing else for this slot."), api.language.revision)
         color: Theme.textMuted
         font.pixelSize: Theme.sp(Theme.fontSmall)
     }
@@ -103,7 +103,7 @@ Kit.ArtworkSlotPage {
                 Label {
                     id: nowText
                     anchors.centerIn: parent
-                    text: page.picked ? "Your pick" : "Shown"
+                    text: api.language.tr((page.picked ? "Your pick" : "Shown"), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontTiny)
                 }
             }
@@ -121,7 +121,7 @@ Kit.ArtworkSlotPage {
                 anchors.topMargin: Theme.dp(10)
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: entry.caption
+                text: api.language.tr((entry.caption), api.language.revision)
                 color: entry.kind === "now" && page.picked ? Theme.accent : Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontTiny)
                 wrapMode: Text.WordWrap

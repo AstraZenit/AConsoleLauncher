@@ -6,6 +6,7 @@ Base.SoundPool {
     dir: Qt.resolvedUrl("../assets/sounds/")
     // The singleton outlives a switch to another look, whose folder is not ours.
     overrides: api && api.theme && api.theme.current === "wiiu" ? api.theme.soundFiles : ({})
+    volume: api && api.sound ? api.sound.effectsVolume / 100 : 1.0
     poolSizes: ({
             tick: 4,
             "tick-tile": 4,

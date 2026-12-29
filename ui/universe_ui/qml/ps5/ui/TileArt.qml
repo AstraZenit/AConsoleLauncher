@@ -5,6 +5,7 @@ import "../../ui" as Base
 // A game's square art, rounded: the square asset, else the box front cropped, else its title on a plain tile.
 Item {
     id: art
+    objectName: "tileArt"
 
     property var game: null
     property real radius: Theme.dp(Theme.radiusTile)
@@ -60,7 +61,7 @@ Item {
             height: Math.max(Theme.dp(12), parent.height - Theme.dp(8))
             // A tile too small to carry the title at a readable size shows none, rather than a cut one.
             visible: !art.empty && art.shown === "none" && !truncated && contentWidth <= width
-            text: art.empty ? "" : art.game.title
+            text: api.language.tr((art.empty ? "" : art.game.title), api.language.revision)
             color: Theme.textSecondary
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

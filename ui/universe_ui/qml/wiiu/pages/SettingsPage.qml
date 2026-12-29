@@ -4,6 +4,9 @@ import "../sound"
 import "../ui"
 import "../../ui/Accessibility.js" as Accessibility
 import "../../ui/Controls.js" as Controls
+import "../../ui/Graphics.js" as Graphics
+import "../../ui/Language.js" as Language
+import "../../ui/Volumes.js" as Volumes
 import "../../kit/Details.js" as Details
 import "../../kit/Forms.js" as Forms
 
@@ -89,6 +92,18 @@ FocusScope {
         {
             id: "bluetooth",
             label: "Bluetooth",
+            group: 3,
+            groupLabel: "System"
+        },
+        {
+            id: "graphics",
+            label: "Graphics",
+            group: 3,
+            groupLabel: "System"
+        },
+        {
+            id: "language",
+            label: "Language",
             group: 3,
             groupLabel: "System"
         },
@@ -547,7 +562,7 @@ FocusScope {
                     detail: ""
                 };
             });
-            return outs.length > 0 ? outs : [
+            return Volumes.rows(api.sound).concat(outs.length > 0 ? outs : [
                 {
                     label: "No output found",
                     type: "info",
@@ -555,12 +570,16 @@ FocusScope {
                     display: "PipeWire lists none",
                     detail: ""
                 }
-            ];
+            ]);
         }
         if (sectionId === "network")
             return networkRows();
         if (sectionId === "bluetooth")
             return bluetoothRows();
+        if (sectionId === "graphics")
+            return Graphics.rows(api.display);
+        if (sectionId === "language")
+            return Language.rows(api.language);
         var looks = api.theme.themes;
         if (sectionId === "themes")
             return colorModeRows().concat(api.theme.colorModes.length > 0 ? [
@@ -993,6 +1012,8 @@ FocusScope {
     }
 
     function activate(index, row) {
+        if (row.type === "slider")
+            return;
         if (sectionId === "search") {
             openSearch();
         } else if (sectionId === "security") {
@@ -1007,6 +1028,20 @@ FocusScope {
         } else if (sectionId === "about" && row.key === "setup") {
             Sound.play("ok");
             shell.push("pages/OnboardingPage.qml", {});
+        } else if (sectionId === "launch" && row.key === "import_from") {
+            Sound.play("ok");
+            shell.pick({
+                title: "Import from",
+                choices: row.choices || ["Steam", "Faugus", "Lutris"],
+                index: 0
+            }, function (i) {
+                if (i >= 0) {
+                    var choices = row.choices || ["Steam", "Faugus", "Lutris"];
+                    shell.push("pages/AddGamePage.qml", {
+                        start: "import:" + String(choices[i]).toLowerCase()
+                    });
+                }
+            });
         } else if (sectionId === "launch" && row.map === true) {
             Sound.play("ok");
             Forms.addEntry(shell, row, function (name, value) {
@@ -1106,6 +1141,14 @@ FocusScope {
             } else {
                 Sound.play("edge");
             }
+        } else if (sectionId === "graphics") {
+            rows.edit(row, function (label) {
+                Graphics.choose(api.display, row.key, label);
+            });
+        } else if (sectionId === "language") {
+            rows.edit(row, function (label) {
+                Language.choose(api.language, row.key, label);
+            });
         } else if (row.action === "system") {
             if (row.type === "bool") {
                 Sound.play("select");

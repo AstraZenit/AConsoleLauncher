@@ -590,6 +590,7 @@ impl Core {
         if !r.game.removed_at.is_empty() {
             return Err(Error::Unavailable(format!("{id} was removed")));
         }
+        paths::self_exe_or_err()?;
         let _files = self.share_files(&r.game)?;
         let cfg = self.config.read().await.clone();
         let spec = crate::runners::spec(&r.effective.runner);
@@ -756,7 +757,9 @@ impl Core {
             let mut steam = r.clone();
             steam.effective.mangohud = false;
             steam.effective.fps_limit = "none".into();
-            (launcher::plan(&steam, cfg, &extra_env, mode, splash.as_deref(), true, true)?, Runtime::of(&steam.effective))
+            let mut steam_env = extra_env.clone();
+            steam_env.insert(launcher::UNDER_STEAM_ENV.into(), "1".into());
+            (launcher::plan(&steam, cfg, &steam_env, mode, splash.as_deref(), true, true)?, Runtime::of(&steam.effective))
         } else {
             (
                 launcher::plan(r, cfg, &extra_env, mode, splash.as_deref(), nested, launcher::mangoapp_installed())?,
@@ -850,6 +853,7 @@ impl Core {
     }
 
     async fn start(&self, r: &Resolved, plan: &Plan, current: &Current) -> Result<()> {
+        let cli = paths::self_exe_or_err()?;
         let session_id = &current.session_id;
         if !plan.post_command.trim().is_empty() {
             note_undo(
@@ -913,7 +917,7 @@ impl Core {
             // ExitType=cgroup: the unit ends with the last game process, not with the one systemd-run started.
             properties: vec![("ExitType".into(), Prop::Str("cgroup".into())), ("TimeoutStopUSec".into(), Prop::U64(budget * 1_000_000))],
             bind_to: self.scope.get().cloned(),
-            stop_post: vec![paths::self_exe().to_string_lossy().to_string(), "session-end".into(), current.id.clone(), current.session_id.clone()],
+            stop_post: vec![cli.to_string_lossy().to_string(), "session-end".into(), current.id.clone(), current.session_id.clone()],
         };
         self.host.units.start(&spec).await
     }
@@ -1450,6 +1454,22 @@ pub(crate) mod tests {
                 Undo::PreLaunch { .. } => "pre_launch",
             })
             .collect()
+    }
+
+    #[tokio::test]
+    async fn a_stale_universe_bin_does_not_become_the_units_self_call() {
+        let sb = sandbox();
+        let missing = sb._env.path().join("gone/universe");
+        std::env::set_var("UNIVERSE_BIN", &missing);
+        let (core, memory) = open().await;
+        let sid = core.launch("sample", "", "").await.unwrap();
+        let unit = format!("universe-game-sample-{sid}.service");
+        let spec = memory.spec(&unit).expect("the game unit started");
+        let cli = paths::self_exe();
+        assert_ne!(cli, missing, "a missing UNIVERSE_BIN is skipped for the running CLI");
+        assert!(paths::is_executable(&cli), "{}", cli.display());
+        assert_eq!(spec.stop_post[0], cli.to_string_lossy());
+        assert_eq!(spec.env["UNIVERSE_BIN"], cli.to_string_lossy());
     }
 
     #[tokio::test]

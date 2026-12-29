@@ -58,7 +58,7 @@ Item {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: hint.label || ""
+            text: api.language.tr((hint.label || ""), api.language.revision)
             color: hint.dim === true ? bar.muted : bar.ink
         }
     }

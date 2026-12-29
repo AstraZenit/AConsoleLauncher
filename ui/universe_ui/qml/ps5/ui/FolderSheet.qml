@@ -6,6 +6,8 @@ import "../../kit" as Kit
 Modal {
     id: sheet
 
+    sound: "open-dialog"
+
     property var shell: null
     property string title: ""
     property string zone: "list"
@@ -196,7 +198,7 @@ Modal {
             PillButton {
                 id: chip
                 y: sheet.chipRoom
-                text: modelData.label
+                text: api.language.tr((modelData.label), api.language.revision)
                 height: Theme.dp(58)
                 fontSize: Theme.sp(Theme.fontSmall)
                 focused: sheet.zone === "chips" && index === sheet.chipIndex
@@ -273,7 +275,7 @@ Modal {
                 x: Theme.dp(88)
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - Theme.dp(24)
-                text: index === 0 ? ".." : (line.entry ? line.entry.name : "")
+                text: api.language.tr((index === 0 ? ".." : (line.entry ? line.entry.name : "")), api.language.revision)
                 elide: Text.ElideMiddle
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: Theme.dp(14)

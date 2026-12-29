@@ -95,7 +95,7 @@ FocusScope {
             Sound.play(form.runImport(row.form) ? "ok" : "edge");
         } else if (row.type === "bool") {
             form.toggle(row.form);
-            Sound.play("select");
+            Sound.play(row.value ? "switch-off" : "switch-on");
         } else {
             rows.edit(row, function (value) {
                 form.setValue(row.form, value);
@@ -235,7 +235,7 @@ FocusScope {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             objectName: "setupTitle"
-            text: page.form.title
+            text: api.language.tr((page.form.title), api.language.revision)
             Accessible.role: Accessible.Heading
             Accessible.name: text
             elide: Text.ElideRight
@@ -251,7 +251,7 @@ FocusScope {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: text !== ""
-            text: page.form.loading ? "Looking at this machine…" : page.form.subtitle
+            text: api.language.tr((page.form.loading ? "Looking at this machine…" : page.form.subtitle), api.language.revision)
             color: Theme.textSecondary
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
@@ -345,7 +345,7 @@ FocusScope {
                     model: [page.backLabel, page.nextLabel]
 
                     PillButton {
-                        text: modelData
+                        text: api.language.tr((modelData), api.language.revision)
                         visible: modelData !== ""
                         width: Theme.dp(320)
                         focused: nav.activeFocus && index === nav.index

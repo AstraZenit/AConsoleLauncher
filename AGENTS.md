@@ -30,7 +30,7 @@ A screen is held to the layout check (ui/tests/layout.py: off-screen, text overf
 
 A test of a transition (a page, a menu or a list swapped) traces it frame by frame with `FocusTrace` (ui/tests/looks).
 
-The full check is `just verify` (lint and every suite; the pre-push hook runs it). To see a UI change, follow the run-ui skill (.claude/skills/run-ui/SKILL.md). `just crawl` walks every screen of each look by its keys and fails on lost focus, dead ends and pages no key reaches, in 40 to 90 minutes: it runs once on main before a release (.claude/release.md), not on each change; `just crawl-report` shows every screen before and after a change. Neither is part of `just verify`.
+The full check is `just verify` (lint and every suite; the pre-push hook runs it). To see a UI change, follow the run-ui skill (.opencode/skills/run-ui/SKILL.md). `just crawl` walks every screen of each look by its keys and fails on lost focus, dead ends and pages no key reaches, in 40 to 90 minutes: it runs once on main before a release (/release, .opencode/commands/release.md), not on each change; `just crawl-report` shows every screen before and after a change. Neither is part of `just verify`.
 
 ## Docs
 

@@ -111,7 +111,7 @@ Item {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: card.row ? card.row.gameTitle + "  ·  " + card.row.dateText + (card.row.durationText ? "  ·  " + card.row.durationText : "") : ""
+                text: api.language.tr((card.row ? card.row.gameTitle + "  ·  " + card.row.dateText + (card.row.durationText ? "  ·  " + card.row.durationText : "") : ""), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontTiny)
             }
@@ -119,7 +119,7 @@ Item {
 
         Label {
             width: parent.width
-            text: card.heading
+            text: api.language.tr((card.heading), api.language.revision)
             color: card.pending || card.blank ? Theme.textSecondary : Theme.text
             elide: Text.ElideRight
             bold: true
@@ -129,7 +129,7 @@ Item {
         Label {
             width: parent.width
             visible: text !== ""
-            text: card.line
+            text: api.language.tr((card.line), api.language.revision)
             color: card.phase === "failed" ? Theme.danger : Theme.textMuted
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontSmall)

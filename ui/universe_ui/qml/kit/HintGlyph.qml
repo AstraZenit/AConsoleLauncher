@@ -42,7 +42,7 @@ Item {
             id: capText
 
             anchors.centerIn: parent
-            text: root.keyName
+            text: api.language.tr((root.keyName), api.language.revision)
             color: root.fill
             font.family: root.face.family
             font.weight: root.face.weight

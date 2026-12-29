@@ -9,7 +9,6 @@ Window {
 
     width: 1920
     height: 1080
-    visibility: api.fullscreen ? Window.FullScreen : Window.Windowed
     color: api.theme.ground
     title: "Universe"
 

@@ -21,7 +21,7 @@ operation; a dash means the surface doesn't expose it.
 Every command behaves the same way on these four points:
 
 - **Results.** A command that changes something (`add`, `rm`, `restore`, `install`, `uninstall`,
-  `update --yes`, `set`, `config set`, `login`, `scan`, `rescan`, `migrate --apply`, `setup`, the
+  `update --yes`, `set`, `config set`, `login`, `scan`, `rescan`, `migrate --apply`, `import-faugus --apply`, `setup`, the
   `module`, `source`, `runner`, `component`, `extension`, `controller`, `network` and `bluetooth`
   verbs that change state, `media refresh|set|unset|pin`, `saves backup|restore|export` and `saves
   cloud` with an action, `data <name> move-prefix|reset-prefix|winecfg|winetricks|run|kill`,
@@ -140,8 +140,9 @@ Every command behaves the same way on these four points:
   `org.freedesktop.PowerManagement` (the idle suspend of KDE's PowerDevil and xfce4-power-manager,
   which ScreenSaver does not hold off) and a logind `idle` lock (logind's `IdleAction`, hypridle).
   No `sleep` lock: since systemd 257 it would refuse the player's own Suspend too.
-- The CLI that units and hooks call back is `$UNIVERSE_BIN`, else the running `universe`'s argv[0],
-  else (the UI's in-process core) `universe` on PATH. The Nix packages and `install.sh`'s wrappers
+- The CLI that units and hooks call back is `$UNIVERSE_BIN` when it names a runnable file, else the running
+  `universe`'s argv[0], else (the UI's in-process core) `universe` on PATH. A launch refuses with `Unavailable`
+  before any unit or hook runs if that CLI is missing or not executable. The Nix packages and `install.sh`'s wrappers
   (`~/.local/lib/universe`, beside the core's own `~/.local/share/universe`) set it along with
   `UNIVERSE_{MODULES,SOURCES}_PATH`; the AUR package puts the modules and sources under
   `/usr/share/universe`, which `XDG_DATA_DIRS` already names.
@@ -173,7 +174,8 @@ Every command behaves the same way on these four points:
 | `check_versions(id)` | `check_versions(id="")` | `universe update [name] [--all]` | asks Steam, titledb, Sony and the stores what is newer than the answers kept allow (see `version` below), keeps the answers under `$XDG_CACHE_HOME/universe/upstream.json` and judges every game by them again; `id` limits it to that game's, and then leaves alone a store asked within the last 4 hours even if it did not answer (the next check of every game asks it again). It reaches the network, so a frontend runs it off its main thread; startup never runs it, the library is judged by the answers kept |
 | `mark_current(id, build)` | `mark_current(id, build="")` | `universe update <name> --mark-current [build]` | after a game was updated by hand: writes `build` (digits), else upstream's newest build asked anew (Steam's public build id, titledb's newest title version), to `version.seen`, and returns it. `Invalid` for a game its store judges, a PS3 game or a Switch game whose emulator or ROM's name gives its title version (its files say which update it has), and one with no update channel or no Steam app id or Switch title id to ask about |
 | `import_lutris(apply)` | `import_lutris(apply)` | `universe migrate [--apply]` | a report of what it read from Lutris's own folders (`~/.config/lutris`, `~/.local/share/lutris/pga.db`, under the XDG homes): imported games, per-game env diff (`{id, lutris_env, universe_env, added, removed, changed}`), imported hours and `runners` (what Lutris's runner configs say: a wrapper script is seen through, the program is written to `[runners.<id>] exe` when it is not on PATH, its extra arguments to `args`). Without `apply` it only reports |
-| `discover()` | `discover()` | `universe discover [--json]` | what other launchers hold on this machine, nothing written: `{launchers: [{id, name, found, dir, games, titles, importable, via, detail}], gog_dirs, install_dirs: [{dir, by}]}`. `lutris` (`via: "lutris"`: the installed games `import_lutris` would add), `steam` (`via: "steam"`: the `appmanifest_*.acf` of every library in `libraryfolders.vdf`, Proton and the runtimes left out), `heroic-gog` (`via: "gog"`: `goggame-*.info` installs one level under `gog_dirs` and `paths.games_root`), `heroic-epic` (`via: "epic"`: legendary's `installed.json`, the installs whose folder is still there) and `heroic-amazon` (nile's), `itch` (`via: "itch"`: the itch app's installs, from the `caves` of its `db/butler.db`), `roms` (`via: "roms"`: the games `import_roms` would add, `dir` the folders it read). `importable` names what Universe launches itself; `titles` holds the first six. `gog_dirs` are Heroic's GOG install folders (its `gog_store/installed.json` and default install path), for the gog source's `scan_dirs` before a `scan`; `install_dirs` the folders other launchers install into (those and Lutris's `game_path`, `by` naming the launcher), that exist and are not `paths.games_root`: the choices of a first run's install folder |
+| `import_faugus(apply)` | `import_faugus(apply)` | `universe import-faugus [--apply]` | a report of what it read from Faugus Launcher's own files (`~/.local/share/faugus-launcher/games.json` and `~/.config/faugus-launcher/config.json`, under the XDG homes): `imported`, `skipped`, `updated`, `hours_imported` and `applied`. Each game keeps its executable, Wine prefix, Proton build, launch arguments (environment variables, wrappers and switches), game arguments (including a `gamescope … -- %command% …` line), MangoHud, GameMode, pre/post commands, hidden flag, store ids and Faugus's play time as a session. Without `apply` it only reports |
+| `discover()` | `discover()` | `universe discover [--json]` | what other launchers hold on this machine, nothing written: `{launchers: [{id, name, found, dir, games, titles, importable, via, detail}], gog_dirs, install_dirs: [{dir, by}]}`. `lutris` (`via: "lutris"`: the installed games `import_lutris` would add), `faugus` (`via: "faugus"`: the games in its `games.json` that `import_faugus` would add), `steam` (`via: "steam"`: the `appmanifest_*.acf` of every library in `libraryfolders.vdf`, Proton and the runtimes left out), `heroic-gog` (`via: "gog"`: `goggame-*.info` installs one level under `gog_dirs` and `paths.games_root`), `heroic-epic` (`via: "epic"`: legendary's `installed.json`, the installs whose folder is still there) and `heroic-amazon` (nile's), `itch` (`via: "itch"`: the itch app's installs, from the `caves` of its `db/butler.db`), `roms` (`via: "roms"`: the games `import_roms` would add, `dir` the folders it read). `importable` names what Universe launches itself; `titles` holds the first six. `gog_dirs` are Heroic's GOG install folders (its `gog_store/installed.json` and default install path), for the gog source's `scan_dirs` before a `scan`; `install_dirs` the folders other launchers install into (those and Lutris's `game_path`, `by` naming the launcher), that exist and are not `paths.games_root`: the choices of a first run's install folder |
 | `first_run()` | `first_run()` | — | what the first-run setup shows, one read for every frontend: `discover()`'s `{launchers, gog_dirs, install_dirs}` plus `stores: [{id, name, signed_in, launcher, games}]` and `disks: [{dir, label, kind, free, total}]` and `steam`. `stores` are the sources that count as found: signed in, or with their launcher found (`launcher` its `discover` id, empty when only signed in; `games` what that launcher holds); the others are added later, from Home. `disks` are the SD card (`kind: "sd"`, an `mmcblk` device) and the other data disks (`"disk"`) of `/proc/self/mounts` that a games folder could sit on: a writable ext4, btrfs, xfs, f2fs, vfat, exfat or ntfs filesystem of 8 GiB or more, not the system's (`/`, `/home`, `/boot`, `/var`, `/nix`…), not on the device of one of those, and not the one `paths.games_root` is already on. `steam` is `{running}` while a Steam user's library lacks Universe, on a Steam Deck outside Steam's own gamescope, and `null` otherwise; `running` says whether `steam_add()` has to close Steam first. A setup asks where games install only when `disks` is not empty; `UNIVERSE_MOUNTS` names a file in the mounts format that stands for `/proc/self/mounts` |
 | `steam_add()` | `steam_add()` | `universe steam add [--restart] [--json]` | puts Universe Big Screen in every Steam user's non-Steam games, with its art, beside what is there; the CLI's counterpart is `universe steam remove`. The core's call closes a running Steam first and starts it again (the CLI does it only with `--restart`; without it a running Steam is left alone and the notes say how to go on). Returns `{ok, blocked, users: [{user, change}], notes}`, `change` one of `added`, `updated`, `current`, `removed`, `absent`; `Unavailable` (the CLI exits 1) with the notes when any file was left alone, and when Steam has no user folder under `userdata` (never signed in), saying to open Steam, sign in once and try again |
 | `onboarded()` / `mark_onboarded()` | `onboarded()` / `mark_onboarded()` | — | whether the first-run setup ran on this machine, in any frontend: `$XDG_STATE_HOME/universe/onboarded` |
@@ -765,7 +767,7 @@ refuses to start holding one. With gamescope off — or not found: a warning, an
 the desktop as before — the plain command runs. Inside gamescope
 the HUD is gamescope's `--mangoapp` rather than the game's layer when mangoapp is installed, `launch.hdr` adds `--hdr-enabled`, and
 `PROTON_ENABLE_WAYLAND` is dropped (Proton goes X11 through gamescope's Xwayland) unless the
-arguments carry `--expose-wayland`. `doctor` checks the binary and `mangoapp`.
+arguments carry `--expose-wayland`. `ENABLE_VKBASALT`/`DISABLE_VKBASALT` (and other `VKBASALT*` variables) are moved to the game's own `env` wrapper inside gamescope, never gamescope's environment: gamescope is a Vulkan client itself and strips `ENABLE_VKBASALT` from its child. `doctor` checks the binary and `mangoapp`.
 
 ### MangoHud
 
@@ -783,6 +785,9 @@ anywhere, the HUD itself where no mangoapp draws (the desktop, or a gamescope wi
 `<state>/MangoHud.conf`: the same lines, `no_display` when mangoapp draws or the HUD is off,
 `fps_limit` ours, and where no mangoapp draws `control=universe-mangohud-<id>` (an abstract socket
 its first Vulkan instance binds; `:hud;` flips it at once, and a frozen game reads it on the thaw).
+Where mangoapp draws, that layer is only the limiter, so its conf drops the user's interaction keys
+and clears MangoHud's defaults for them (`toggle_hud=`, …, each empty): Shift_R+F12 and the other
+keys reach mangoapp alone, never a second hidden HUD that would swap with it.
 Every MangoHud also watches its conf (inotify `IN_MODIFY`) and rereads it about 100 ms after a
 write — measured: a limit rewritten mid-game holds from then on, and one written while the process
 was stopped holds from the thaw — so a write alone is a reload, and the conf has the last word over
@@ -793,7 +798,7 @@ mangoapp is told at `begin` and hidden again when the session ends (`Undo::Hud`)
 it stays hidden. `set_mangohud` flips it in game for that session alone, through `runtime()`, and
 writes no key: the next launch starts from the setting again. A frame limit changed meanwhile
 (`set_fps_limit`) rewrites the conf with the runtime state, so it keeps a HUD shown in game. The user's own `no_display` no longer hides a HUD that is on, and the
-`toggle_hud` key MangoHud itself listens to is nothing Universe types or reads.
+`toggle_hud` key MangoHud itself listens to is nothing Universe types or reads; under gamescope only mangoapp gets it, the limiter layer's copy is cleared.
 
 ### Frame rate limit
 
@@ -832,18 +837,30 @@ workarounds; the generic one does nothing there). The three upgrades are `auto`,
 upset a game or an anti-cheat; `auto` is on where the upgrade is a plain win — DLSS on NVIDIA,
 FSR 4 on RDNA 4, XeSS on Intel — and off elsewhere and when no GPU is known.
 
-`sony_pad` (game and global, `auto` by default) is how GE-Proton (11-4 and later) hands a
-PlayStation pad to the game, which it otherwise exposes as raw PlayStation HID: `xinput` sets
-`PROTON_SONY_HIDRAW_XINPUT=1` (an Xbox pad, rumble included, for a game that reads only XInput),
-`dualshock4` `PROTON_SONY_DUALSENSE_AS_DUALSHOCK4=1` (a DualSense shows up as a DualShock 4),
-`native` nothing. `auto` reads `metadata.playstation`, the PlayStation pads Steam's store page lists
-(its categories, filled by `media_refresh`): `dualsense` is native, `dualshock` a DualShock 4,
-`none` or no Steam page an Xbox pad. Any `PROTON_SONY_*` key already in the launch's environment
-(`[launch.env]`, the game's own, a pre-launch hook's) wins and the key sets nothing; GE-Proton's own
-per-game lists still apply on top, keyed on `GAMEID`. `effective.sony_pad` is what the launch
-applies (`native`, `dualshock4`, `xinput`), empty when such a key decides. A `proton` game alone:
-an emulator, even one run through Proton, a Wine or a native game gets none of it. A game form's
-row says what `auto` came to (`resolved`) and why.
+A Steam client running beside Universe advertises a virtual Steam Input pad (`28de:11ff`). Steam
+does not see a game Universe launches in its own gamescope, so it keeps that pad in its desktop
+configuration and sends it no input; Wine would still enumerate it as XInput pad 0 and hide the
+real controller behind it. Unless Steam owns the game (Game Mode), a `proton` game therefore gets
+`PROTON_NO_STEAMINPUT=1`; a value set by hand in the environment decides instead, and a `wine`,
+native or emulator game gets none of it. The controller mode `steam_input` leaves Steam Input alone
+(no forced `PROTON_NO_STEAMINPUT`) for games that need Steam Input.
+
+`sony_pad` (game and global, `native` by default) is the controller mode for Proton/Wine games:
+`native` leaves the pad as the game sees it; `steam_input` lets Steam Input handle the controller;
+`xinput` sets `PROTON_SONY_HIDRAW_XINPUT=1` (an Xbox pad, rumble included, for a game that reads only XInput);
+`dualshock4` sets `PROTON_SONY_DUALSENSE_AS_DUALSHOCK4=1` (a DualSense shows up as a DualShock 4,
+useful for DualSense owners in games that predate it). `auto` is the opt-in
+Steam-Input-style translation: it reads `metadata.playstation`, the PlayStation pads Steam's store
+page lists (its categories, filled by `media_refresh`): `dualsense` is native, `dualshock` a
+DualShock 4, `none` or no Steam page an Xbox pad. Any `PROTON_SONY_*` key already in the launch's
+environment (`[launch.env]`, the game's own, a pre-launch hook's) wins and the key sets nothing;
+GE-Proton's own per-game lists still apply on top, keyed on `GAMEID`. Builds without GE-Proton's
+`PROTON_SONY_*` switches (DW-Proton, Proton-CachyOS) ignore those variables; when `xinput` or
+`dualshock4` asks for a translation there, the launch sets `PROTON_PREFER_SDL=1` instead, so Wine's
+SDL input exposes the physical pad through XInput and DirectInput (a value set by hand decides).
+`effective.sony_pad` is what the launch applies (`native`, `steam_input`, `xinput`, `dualshock4`),
+empty when such a key decides. A `proton` game alone: an emulator, even one run through Proton, a
+Wine or a native game gets none of it. A game form's row says what `auto` came to (`resolved`) and why.
 
 `launch.proton` names a build: `proton/<name>` under the data home, then `[proton]`'s path, then a
 path as given, then `<name>` under each Proton directory — the builds Universe installed
@@ -1275,12 +1292,20 @@ started there dies with it. It then waits up to 70 s for a new `[Logged On,` in
 "Steam must be running"), one that does not sign in lets it go on (offline mode). For a Proton or Wine game the hook links the client's
 `legacycompat/steamclient.dll`, `steamclient64.dll`, `GameOverlayRenderer64.dll`, `Steam.dll` and
 `SteamService.exe` (as `steam.exe`) into the prefix's `C:\Program Files (x86)\Steam\` — Proton copies
-them there from `STEAM_COMPAT_CLIENT_INSTALL_PATH`, which umu-run leaves empty, and without them the
+them there from `STEAM_COMPAT_CLIENT_INSTALL_PATH`, which umu-run blanks, and without them the
 game's `steam_api` finds no client; a file already there (Proton's copy, in a prefix Steam made) is
-kept. A native game gets `SteamAppId` and `SteamGameId`. The launch entry's `arguments` (split as
-Windows does, quotes and all) reach the game through `UNIVERSE_GAME_ARGS` when the game's program is
-that entry's. A program wrapped in SteamStub (a `.bind` section) is logged: it restarts itself
-through Steam, outside the session.
+kept. The hook also sets `STEAM_COMPAT_CLIENT_INSTALL_PATH` to Steam's folder, and for a real Steam
+app (one with a manifest) sets `UMU_USE_STEAM=1` and `UNIVERSE_STEAM_CLIENT=1`: current
+Proton-CachyOS runs it through Proton's `steam.exe` instead of `umu.exe` and prepends
+`lsteamclient=d` to `WINEDLLOVERRIDES`; the launcher consumes `UNIVERSE_STEAM_CLIENT` and appends
+`lsteamclient=b` after every other override (Wine's list is last-wins) so the game's `SteamAPI_Init`
+can reach the running client. A non-Steam shortcut keeps `umu.exe` and Proton's disabled
+`lsteamclient`. Older Proton builds that append `lsteamclient=d` instead of prepending it still
+disable the bridge, so Steam apps want the current system Proton-CachyOS. A native game gets
+`SteamAppId` and `SteamGameId`. The launch entry's `arguments` (split as Windows does, quotes and
+all) reach the game through `UNIVERSE_GAME_ARGS` when the game's program is that entry's. A program
+wrapped in SteamStub (a `.bind` section) is logged: when it cannot reach the running client it asks
+Steam to restart itself, outside the session.
 
 `install` needs no install folder: it starts the client, opens `steam://install/<app id>` (from a
 unit of its own, so a `steam` that would start a client never becomes the source's child) and
@@ -1480,6 +1505,7 @@ index install's, for an api this Universe reads, else ""), enabled (false for a 
 | `media_status(id)` | `media_status(id)` | `universe media <name> status` | `[{id, title, entry, sgdb_key, slots: [{slot, path, default, override, origin, default_origin, kind}]}]`; `path` is what shows, `default` the fetched file under `media/`, `override` the pick under `media/picked/`; `kind ∈ picked, default, missing`; `origin` is `picked` or the provider that wrote the default (`steam`, `gamesdb`, `libretro`, `sgdb`, a source's id such as `epic`, or `generated`; empty when nobody recorded it), `default_origin` that provider whatever sits over it; `entry` (`{provider, id, name, year, verified, current}`, absent when unmatched) is the catalogue game the art is matched to — SteamGridDB's when the user's key is set (`sgdb_key`), else GOG GamesDB's — as the last refresh or candidates call cached it (offline: `name` empty until then); `id=""` does every game |
 | `media_set_slot(id, slot, path)` | `media_set_slot(…)` | `universe media <name> set <slot> <path>` | copies the file to `games/<id>/media/picked/<slot>.<ext>` (a screenshot into `media/picked/screenshots/`), replacing any file of that slot there, and returns the path; the default under `media/` stays |
 | `media_set_url(id, slot, url)` | `media_set_url(…)` | `universe media <name> set <slot> <url>` | the same from an http(s) URL, a candidate's |
+| `media_set_square_icon(id)` | `media_set_square_icon(id)` | `universe media <name> icon` | uses the game's own icon as the `square` pick: the largest picture from the executable's `RT_GROUP_ICON`/`RT_ICON` resources or from a `.ico` in the game's or executable's folder (one level down included), else the imported source's saved icon; smaller than 512 becomes 512×512, and the placed file is returned under `media/picked/square.png` |
 | `media_unset(id, slot)` | `media_unset(id, slot)` | `universe media <name> unset <slot>` | removes the pick, so the slot shows its default again; `true` when there was one |
 | `media_candidates(id, slot, page)` | `media_candidates(id, slot, page=0)` | `universe media <name> candidates <slot> [--page N]` | `{items: [{provider, id, url, thumb, score, slot, width, height, narrow}], page, more, entry, sgdb_key}`: on page 0 the slot's pictures from every keyless provider in the refresh's order (the source's, Steam's, GamesDB's — its other artworks too for a background —, libretro's; a Steam logo or a libretro picture only once the CDN has it), then with the user's key one page of SteamGridDB's, best first, English and non-NSFW only (`score` its votes × 1000; first with `keys.prefer_sgdb`); `more` says SteamGridDB has another page; for a background, `width` and `height` are the picture's (SteamGridDB's word, else read from the start of the file; 0 when unknown) and `narrow` marks one under 2.4:1, too tall for a hero, listed after the others in the same order; `entry` as in `media_status`, SteamGridDB's being the pin (`metadata.sgdb_id`), else `.sync.json`'s, else a search by title — the hit named like the title, else autocomplete's first |
 | `media_search(id, query)` | `media_search(id, query)` | `universe media <name> search [query…]` | `[{provider, id, name, year, verified, current}]`: SteamGridDB's games for the query with the user's key, else GOG GamesDB's (the title when empty), `current` on the one the art comes from — the id `media_pin` takes under `provider` when the match is wrong |
@@ -2398,7 +2424,7 @@ fsync = true
 ntsync = true                        # a sync mode off is PROTON_NO_*=1 (WINEESYNC/WINEFSYNC=0 for wine)
 wayland = true                       # PROTON_ENABLE_WAYLAND=1; dropped inside gamescope unless --expose-wayland
 hdr = false                          # PROTON_ENABLE_HDR=1, and --hdr-enabled on gamescope
-sony_pad = "auto"                    # auto | native | dualshock4 | xinput: a PlayStation pad under GE-Proton (see Proton and Wine)
+sony_pad = "native"                  # auto | native | steam_input | xinput | dualshock4: controller mode (see Proton and Wine)
 discrete_gpu = true                  # a hybrid laptop: the game and gamescope render on the stronger GPU, not the screen's (DRI_PRIME or PRIME offload, --prefer-vk-device)
 dlss_upgrade = "off"                # PROTON_DLSS_UPGRADE, PROTON_FSR4_UPGRADE, PROTON_XESS_UPGRADE, PROTON_USE_OPTISCALER
 fsr4_upgrade = "off"                # auto | on | off (or a bool): auto is on where the GPU makes it a plain win; on RDNA 3 PROTON_FSR4_RDNA3_UPGRADE instead
@@ -2707,7 +2733,19 @@ player reads (`Io`); the verb and exit code go to the log. A verb that failed be
 `launch.runner` and the platform while the game has no runner of its own; without one the game runs
 through Proton. A `game` may also carry `prefix` and `proton`, the absolute paths of the prefix the
 store keeps for it and of the Proton the store runs it with, which a game entering the library takes
-as its own. A `game` may carry `steam_appid` (the game's Steam app id, a number or its digits:
+as its own. A `game` may carry launch settings from the store: `args` (a string array for
+`launch.args`), `env` (a string map for `launch.env`), `wrapper` (`launch.wrapper`), `working_dir`
+(`launch.working_dir`, relative paths under `dir`) and `dll_overrides` (a map for
+`launch.dll_overrides`, `.dll` dropped from its keys). A new game takes them; an existing game takes
+them while its value is empty or still the one this source imported last (parked under
+`[launch_import.<source>]` in `game.toml`), so a value changed by hand stays. The **steam** source
+copies those from each game's Steam Launch Options (environment assignments, wrapper before
+`%command%`, arguments after it; the whole line when it has no `%command%`), any `workingdir`
+of its appinfo launch entry, and Steam's non-Steam shortcuts in `shortcuts.vdf` (their program,
+`StartDir`, Launch Options and the compat tool and prefix picked for their shortcut id; native
+targets run as `linux`). It reads both `appinfo.vdf` and Steam 42+'s `appcache/appinfo/*.vdf`
+shards, and compatibility tools in `compatibilitytools.d` under the Steam folder or the system
+(`STEAM_EXTRA_COMPAT_TOOLS_PATHS`, `/usr/share/steam`, `/usr/local/share/steam`, `/usr/lib/steam`). A `game` may carry `steam_appid` (the game's Steam app id, a number or its digits:
 Steam's CDN art, store page and screenshots for it, whatever the store) and `art`, slot (`box_front`,
 `square`, `banner`, `background`, `logo`) → the URL of the store's own picture for it, which the
 next `media_refresh` takes before any other provider; both land in the game's `media/.sync.json`

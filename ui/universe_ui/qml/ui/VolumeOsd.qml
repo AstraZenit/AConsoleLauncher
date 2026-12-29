@@ -78,7 +78,7 @@ Item {
                     anchors.right: percent.left
                     anchors.rightMargin: 16 * root.unit
                     anchors.baseline: percent.baseline
-                    text: api.home.volumeOutput || "Volume"
+                    text: api.language.tr((api.home.volumeOutput || "Volume"), api.language.revision)
                     color: Theme.textSecondary
                     font.family: Theme.sans
                     font.weight: Font.Medium
@@ -93,7 +93,7 @@ Item {
                     objectName: "osdPercent"
 
                     anchors.right: parent.right
-                    text: api.home.volumePercent + "%"
+                    text: api.language.tr((api.home.volumePercent + "%"), api.language.revision)
                     color: root.muted ? Theme.textFaint : Theme.text
                     font.family: Theme.sans
                     font.weight: Font.DemiBold

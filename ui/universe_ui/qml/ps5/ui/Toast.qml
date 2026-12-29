@@ -1,6 +1,7 @@
 import QtQuick
 import "../../core" as Base
 import "../core"
+import "../sound"
 
 // The console's notification: top right, dark glass, an icon and one line.
 Item {
@@ -69,11 +70,26 @@ Item {
             objectName: "notice"
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, (toast.parent ? toast.parent.width : 1920) - Theme.dp(360))
-            text: Base.Notices.text
+            text: api.language.tr((Base.Notices.text), api.language.revision)
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
             font.pixelSize: Theme.sp(Theme.fontSmall)
+        }
+    }
+
+    Connections {
+        target: Base.Notices
+        function onCurrentChanged() {
+            var notice = Base.Notices.current;
+            if (!notice)
+                return;
+            if (notice.error)
+                Sound.play("error-toast");
+            else if (notice.key || notice.kept)
+                Sound.play("interactive-toast");
+            else
+                Sound.play("informative-toast");
         }
     }
 }

@@ -839,7 +839,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: page.sources.folders.length > 0 ? page.sources.folders.join("\n") : page.gamesDir
+                    text: api.language.tr((page.sources.folders.length > 0 ? page.sources.folders.join("\n") : page.gamesDir), api.language.revision)
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -855,7 +855,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: [page.onDisk > 0 ? Format.bytes(page.onDisk) + " used" : "", page.sources.freeSpace > 0 ? Format.bytes(page.sources.freeSpace) + " free" : ""].filter(Boolean).join(" · ")
+                    text: api.language.tr(([page.onDisk > 0 ? Format.bytes(page.onDisk) + " used" : "", page.sources.freeSpace > 0 ? Format.bytes(page.sources.freeSpace) + " free" : ""].filter(Boolean).join(" · ")), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontTiny)
                 }
@@ -871,7 +871,7 @@ FocusScope {
                 Label {
                     id: said
                     width: parent.width
-                    text: jobLine.text
+                    text: api.language.tr((jobLine.text), api.language.revision)
                     wrapMode: Text.WordWrap
                     maximumLineCount: 3
                     font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -987,7 +987,7 @@ FocusScope {
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - Theme.dp(192)
-                        text: card.game ? card.game.title : ""
+                        text: api.language.tr((card.game ? card.game.title : ""), api.language.revision)
                         wrapMode: Text.WordWrap
                         horizontalAlignment: Text.AlignHCenter
                         maximumLineCount: 2
@@ -997,7 +997,7 @@ FocusScope {
                     Label {
                         x: Theme.dp(96)
                         width: parent.width - 2 * x
-                        text: page.statusOf(card.game)
+                        text: api.language.tr((page.statusOf(card.game)), api.language.revision)
                         wrapMode: Text.WordWrap
                         horizontalAlignment: Text.AlignHCenter
                         color: card.game && (card.game.pending || card.game.busy) ? Theme.accent : Theme.textSecondary
@@ -1027,7 +1027,7 @@ FocusScope {
                                 Label {
                                     width: sheetBody.width / 2 - Theme.dp(20)
                                     horizontalAlignment: Text.AlignRight
-                                    text: parent.modelData.label
+                                    text: api.language.tr((parent.modelData.label), api.language.revision)
                                     color: Theme.textSecondary
                                     font.pixelSize: Theme.sp(Theme.fontBody)
                                 }
@@ -1036,7 +1036,7 @@ FocusScope {
                                     id: fact
                                     x: sheetBody.width / 2 + Theme.dp(18)
                                     width: parent.width - x - Theme.dp(96)
-                                    text: parent.modelData.value
+                                    text: api.language.tr((parent.modelData.value), api.language.revision)
                                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                                     maximumLineCount: 3
                                     font.pixelSize: Theme.sp(Theme.fontBody)
@@ -1049,7 +1049,7 @@ FocusScope {
                         x: Theme.dp(360)
                         width: parent.width - 2 * x
                         visible: text !== ""
-                        text: card.libraryGame ? (card.libraryGame.summary || card.libraryGame.description || "") : ""
+                        text: api.language.tr((card.libraryGame ? (card.libraryGame.summary || card.libraryGame.description || "") : ""), api.language.revision)
                         wrapMode: Text.WordWrap
                         maximumLineCount: 8
                         lineHeight: 1.3
@@ -1067,7 +1067,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: frame.contentBottom + Theme.dp(34)
                 visible: page.cardActions.length === 0
-                text: "Nothing to do with this game from here."
+                text: api.language.tr(("Nothing to do with this game from here."), api.language.revision)
                 color: Theme.textMuted
                 font.pixelSize: Theme.sp(Theme.fontRow)
             }
@@ -1101,7 +1101,7 @@ FocusScope {
                         Label {
                             id: word
                             anchors.centerIn: parent
-                            text: choice.modelData.label
+                            text: api.language.tr((choice.modelData.label), api.language.revision)
                             color: choice.focused ? Theme.text : Theme.textMuted
                             font.pixelSize: Theme.sp(Theme.fontTitle)
                         }

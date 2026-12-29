@@ -286,7 +286,7 @@ FocusScope {
             model: ["Games", "Settings"]
 
             Label {
-                text: modelData
+                text: api.language.tr((modelData), api.language.revision)
                 color: index === page.tab ? Theme.text : Theme.textMuted
                 font.pixelSize: Theme.sp(Theme.fontTitle)
 
@@ -329,7 +329,7 @@ FocusScope {
             x: lens.x + lens.width + Theme.dp(16)
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - Theme.dp(40)
-            text: page.query !== "" ? page.query : page.tab === 0 ? "Search your games" : "Search every setting"
+            text: api.language.tr((page.query !== "" ? page.query : page.tab === 0 ? "Search your games" : "Search every setting"), api.language.revision)
             color: page.query !== "" ? Theme.text : Theme.textMuted
             elide: Text.ElideLeft
             fontSizeMode: Text.HorizontalFit
@@ -418,7 +418,7 @@ FocusScope {
 
         Label {
             visible: page.count === 0
-            text: page.query === "" ? (page.tab === 0 ? "Type a title." : "Type a setting's name, what it does, or its value.") : "Nothing matches “" + page.query + "”."
+            text: api.language.tr((page.query === "" ? (page.tab === 0 ? "Type a title." : "Type a setting's name, what it does, or its value.") : "Nothing matches “" + page.query + "”."), api.language.revision)
             color: Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -474,7 +474,7 @@ FocusScope {
                     anchors.topMargin: Theme.dp(12)
                     x: art.x
                     width: art.width
-                    text: modelData.title
+                    text: api.language.tr((modelData.title), api.language.revision)
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: Theme.dp(14)

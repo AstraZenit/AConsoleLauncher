@@ -101,7 +101,7 @@ Item {
 
         Text {
             width: parent.width
-            text: root.caption
+            text: api.language.tr((root.caption), api.language.revision)
             color: root.focused ? Theme.text : Theme.textSecondary
             font.family: Theme.sans
             font.weight: Font.Medium
@@ -114,7 +114,7 @@ Item {
         Text {
             width: parent.width
             visible: root.subcaption !== ""
-            text: root.subcaption
+            text: api.language.tr((root.subcaption), api.language.revision)
             color: Theme.textMuted
             font.family: Theme.sans
             font.pixelSize: Theme.sp(17)

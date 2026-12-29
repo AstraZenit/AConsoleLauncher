@@ -51,7 +51,7 @@ Item {
             objectName: "notice"
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, (toast.parent ? toast.parent.width : 1920) - Theme.dp(360))
-            text: Base.Notices.text
+            text: api.language.tr((Base.Notices.text), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
     }

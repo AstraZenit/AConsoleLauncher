@@ -202,7 +202,7 @@ Item {
             anchors.bottomMargin: frame.captionBottom
             width: Theme.dp(1000)
             visible: String(frame.logoSource) === "" || logo.status === Image.Error
-            text: frame.game ? frame.game.title : ""
+            text: api.language.tr((frame.game ? frame.game.title : ""), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.Bold

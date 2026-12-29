@@ -47,7 +47,7 @@ Item {
             objectName: "notice"
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, pill.maxWidth - Theme.dp(44) - (pill.error ? Theme.dp(22) : 0))
-            text: Notices.text
+            text: api.language.tr((Notices.text), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.Medium

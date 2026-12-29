@@ -100,7 +100,7 @@ Item {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     color: modelData.dim === true ? bar.muted : bar.ink
 
                     Kit.HintTouch {

@@ -47,14 +47,14 @@ Item {
 
         Label {
             visible: header.subtitle !== ""
-            text: header.subtitle
+            text: api.language.tr((header.subtitle), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
 
         Label {
             width: Math.min(implicitWidth, header.width - titles.x - Theme.dp(120))
-            text: header.title
+            text: api.language.tr((header.title), api.language.revision)
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
@@ -65,7 +65,7 @@ Item {
         anchors.rightMargin: Theme.dp(120)
         anchors.verticalCenter: glyph.verticalCenter
         width: Math.max(0, Math.min(implicitWidth, header.width - anchors.rightMargin - titles.x - titles.width - Theme.dp(40)))
-        text: header.trailing
+        text: api.language.tr((header.trailing), api.language.revision)
         color: Theme.textSecondary
         elide: Text.ElideMiddle
         fontSizeMode: Text.HorizontalFit

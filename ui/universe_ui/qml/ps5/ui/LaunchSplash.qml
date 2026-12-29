@@ -107,7 +107,7 @@ Item {
             anchors.centerIn: parent
             visible: picture.status !== Image.Ready
             width: parent.width - Theme.dp(400)
-            text: splash.game ? splash.game.title : ""
+            text: api.language.tr((splash.game ? splash.game.title : ""), api.language.revision)
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             maximumLineCount: 2

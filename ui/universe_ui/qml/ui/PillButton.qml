@@ -83,7 +83,7 @@ Rectangle {
 
         Text {
             textFormat: Text.PlainText
-            text: root.label
+            text: api.language.tr((root.label), api.language.revision)
             color: root.ink
             font.family: Theme.sans
             font.weight: root.ghost ? Font.Medium : Font.DemiBold

@@ -19,7 +19,7 @@ Kit.SettingsSearchPage {
     Label {
         x: Theme.dp(Theme.edge)
         y: Theme.dp(65) - height / 2
-        text: "Settings"
+        text: api.language.tr(("Settings"), api.language.revision)
         bold: true
         font.pixelSize: Theme.sp(Theme.fontTitle)
     }
@@ -47,7 +47,7 @@ Kit.SettingsSearchPage {
             x: lens.x + lens.width + Theme.dp(16)
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - count.width - Theme.dp(60)
-            text: page.search.query
+            text: api.language.tr((page.search.query), api.language.revision)
             elide: Text.ElideLeft
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
@@ -59,7 +59,7 @@ Kit.SettingsSearchPage {
             x: queryText.x
             anchors.verticalCenter: parent.verticalCenter
             visible: page.search.query === ""
-            text: page.placeholder
+            text: api.language.tr((page.placeholder), api.language.revision)
             color: Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
@@ -79,7 +79,7 @@ Kit.SettingsSearchPage {
             anchors.rightMargin: Theme.dp(22)
             anchors.verticalCenter: parent.verticalCenter
             visible: !page.blank
-            text: page.counted
+            text: api.language.tr((page.counted), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -155,7 +155,7 @@ Kit.SettingsSearchPage {
         y: rows.y + Theme.dp(12)
         width: rows.width
         visible: text !== ""
-        text: page.about
+        text: api.language.tr((page.about), api.language.revision)
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
         lineHeight: 1.25

@@ -54,6 +54,21 @@ def test_slots_carry_both_layers_and_a_pick_sits_over_the_default(api, fake):
     assert all(os.path.exists(QUrl(s["url"]).toLocalFile()) for s in form.slots if s["url"]), "unloaded, a slot names the pick removed"
 
 
+def test_square_can_be_picked_from_the_game_icon(api, fake):
+    form = api.screens.artwork
+    form.load("dead-cells")
+    settle(form)
+    seen = []
+    said = record(form.message)
+    form.applied.connect(seen.append)
+    form.useGameIcon("square")
+    settle(form)
+    row = form.slot("square")
+    assert seen == ["square"] and len(said) == 1 and "icon" in str(said[0]).lower()
+    assert row["kind"] == "picked" and row["hasOverride"] and row["hasDefault"]
+    assert fake.core._game("dead-cells")["overrides"]["square"].endswith("/media/picked/square.png")
+
+
 def test_search_and_pin_reload_the_candidates(api, fake):
     form = api.screens.artwork
     form.load("dead-cells")

@@ -297,7 +297,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: parent.width * 0.06
                         visible: art.status !== Image.Ready
-                        text: spot.modelData.title
+                        text: api.language.tr((spot.modelData.title), api.language.revision)
                         color: Theme.text
                         font.family: Theme.sans
                         font.weight: Font.Medium
@@ -440,7 +440,7 @@ Item {
                 x: Theme.dp(speech.icon === "" ? 34 : 114)
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: Theme.dp(10)
-                text: speech.game ? Crowd.line(speech.game.playTime) : ""
+                text: api.language.tr((speech.game ? Crowd.line(speech.game.playTime) : ""), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(48)
@@ -469,7 +469,7 @@ Item {
                 objectName: "speechTitle"
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, Theme.dp(560))
-                text: speech.game ? speech.game.title : ""
+                text: api.language.tr((speech.game ? speech.game.title : ""), api.language.revision)
                 color: "white"
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap

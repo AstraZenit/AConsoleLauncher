@@ -13,7 +13,7 @@ use crate::dialogs::signin;
 use crate::jobs::Kind;
 use crate::window::Window;
 
-const IMPORTERS: [&str; 2] = ["lutris", "roms"];
+const IMPORTERS: [&str; 3] = ["lutris", "faugus", "roms"];
 
 fn plural_games(n: usize) -> String {
     ngettext("{} game", "{} games", n as u32).replace("{}", &n.to_string())
@@ -159,6 +159,7 @@ fn pick_detail(item: &Item, sources: &[Value]) -> String {
 fn where_they_go(via: &str) -> String {
     match via {
         "lutris" => gettext("They join the library with their play time."),
+        "faugus" => gettext("They join the library with their launch settings and play time."),
         "roms" => gettext("The games your emulators list join the library."),
         _ => gettext("Universe plays and updates them."),
     }
@@ -869,7 +870,7 @@ fn runners_group(this: &Rc<Onboarding>) -> adw::PreferencesGroup {
     group
 }
 
-/// Lutris, the emulators' folders and a folder the player pointed at are imported; another launcher's installs are
+/// Lutris, Faugus, the emulators' folders and a folder the player pointed at are imported; another launcher's installs are
 /// adopted by the scan of the store `via` names, turned on first when `enable` says it is off (the GOG store's scan reads
 /// Heroic's GOG folders too). The count, and the `(id, title)` of the games whose art is still to fetch.
 async fn bring_in(via: &str, dir: &str, gog_dirs: Vec<String>, enable: bool) -> Result<(usize, Vec<(String, String)>), String> {
@@ -877,6 +878,10 @@ async fn bring_in(via: &str, dir: &str, gog_dirs: Vec<String>, enable: bool) -> 
     backend::pinned(move |core| async move {
         match via.as_str() {
             "lutris" => match core.import_lutris(true).await {
+                Ok(r) => Ok((r.imported.len(), crate::jobs::titled(&core, r.imported).await)),
+                Err(e) => Err(e),
+            },
+            "faugus" => match core.import_faugus(true).await {
                 Ok(r) => Ok((r.imported.len(), crate::jobs::titled(&core, r.imported).await)),
                 Err(e) => Err(e),
             },
@@ -1101,6 +1106,7 @@ mod tests {
             serde_json::json!({"id": "steam", "available": false, "missing": ["steam"]}),
         ];
         assert_eq!(unusable("lutris", &sources), None, "an importer needs no store");
+        assert_eq!(unusable("faugus", &sources), None, "Faugus is an importer too");
         assert_eq!(unusable("epic", &sources), None, "a store that is off is turned on");
         assert_eq!(unusable("steam", &sources).as_deref(), Some("needs steam"));
         assert_eq!(unusable("itch", &sources).as_deref(), Some("itch is not available here"));

@@ -12,6 +12,17 @@ Modal {
     property int index: 0
     property int dangerIndex: -1
 
+    sound: dangerIndex >= 0 ? "open-error-dialog" : "open-dialog"
+
+    function choiceSound(i) {
+        var label = String(buttons[i] || "").trim().toLowerCase();
+        if (["no", "cancel", "back", "keep"].indexOf(label) >= 0)
+            return "no-dialog";
+        if (["yes", "ok", "confirm", "continue", "remove", "delete", "close", "log out", "try again"].indexOf(label) >= 0)
+            return "yes-dialog";
+        return "neutral-dialog";
+    }
+
     readonly property var hints: []
 
     function show(spec, done) {
@@ -43,7 +54,7 @@ Modal {
         if (event.isAutoRepeat && !arrow)
             return;
         if (api.keys.isAccept(event)) {
-            Sound.play("ok");
+            Sound.play(choiceSound(index));
             finish(index);
         } else if (api.keys.isCancel(event)) {
             Sound.play("back");
@@ -89,7 +100,7 @@ Modal {
 
             Label {
                 width: parent.width
-                text: dialog.message
+                text: api.language.tr((dialog.message), api.language.revision)
                 wrapMode: Text.Wrap
                 lineHeight: 1.2
                 font.pixelSize: Theme.sp(Theme.fontTitle)
@@ -98,7 +109,7 @@ Modal {
             Label {
                 width: parent.width
                 visible: dialog.detail !== ""
-                text: dialog.detail
+                text: api.language.tr((dialog.detail), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
                 wrapMode: Text.Wrap
@@ -135,7 +146,7 @@ Modal {
 
             PillButton {
                 objectName: "dialogButton"
-                text: modelData
+                text: api.language.tr((modelData), api.language.revision)
                 focused: dialog.open && index === dialog.index
                 danger: index === dialog.dangerIndex
                 height: Theme.dp(64)

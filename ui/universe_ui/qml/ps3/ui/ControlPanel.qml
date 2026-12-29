@@ -95,7 +95,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Theme.dp(20)
             width: Math.min(implicitWidth, parent.width - Theme.dp(30))
-            text: panel.current ? panel.current.label : ""
+            text: api.language.tr((panel.current ? panel.current.label : ""), api.language.revision)
             color: panel.current && panel.current.dim ? Theme.textDisabled : Theme.text
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }

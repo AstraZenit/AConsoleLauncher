@@ -33,7 +33,7 @@ Item {
             y: 16 * root.unit
             anchors.right: percent.left
             anchors.rightMargin: 12 * root.unit
-            text: api.home.volumeOutput
+            text: api.language.tr((api.home.volumeOutput), api.language.revision)
             color: Theme.text
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
@@ -50,7 +50,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 24 * root.unit
             y: 16 * root.unit
-            text: api.home.volumePercent + "%"
+            text: api.language.tr((api.home.volumePercent + "%"), api.language.revision)
             color: api.home.muted ? Theme.textSecondary : Theme.text
             opacity: api.home.muted ? 0.6 : 1
             font.family: Theme.sans

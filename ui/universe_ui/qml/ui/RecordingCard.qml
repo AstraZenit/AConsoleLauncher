@@ -18,7 +18,7 @@ Column {
     visible: recording !== null
 
     CapsLabel {
-        text: "RECORDING"
+        text: api.language.tr(("RECORDING"), api.language.revision)
         tracking: 0.11
         color: card.focused ? Theme.textSecondary : Theme.textMuted
     }
@@ -114,7 +114,7 @@ Column {
 
             Text {
                 width: parent.width
-                text: card.recording ? card.recording.durationText + "  ·  " + card.recording.sizeText : ""
+                text: api.language.tr((card.recording ? card.recording.durationText + "  ·  " + card.recording.sizeText : ""), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -126,7 +126,7 @@ Column {
 
             Text {
                 width: parent.width
-                text: card.recording ? card.recording.dateText : ""
+                text: api.language.tr((card.recording ? card.recording.dateText : ""), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(22)
@@ -137,7 +137,7 @@ Column {
 
             Text {
                 width: parent.width
-                text: card.recording ? card.recording.path.split("/").pop() : ""
+                text: api.language.tr((card.recording ? card.recording.path.split("/").pop() : ""), api.language.revision)
                 color: Theme.textFaint
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(20)

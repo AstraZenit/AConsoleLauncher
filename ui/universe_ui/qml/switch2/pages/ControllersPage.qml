@@ -107,7 +107,7 @@ Kit.ControllersPage {
                 id: historyTitle
                 x: Theme.dp(24)
                 y: Theme.dp(20)
-                text: "History"
+                text: api.language.tr(("History"), api.language.revision)
                 color: Theme.padHistoryNote
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -115,7 +115,7 @@ Kit.ControllersPage {
             Label {
                 anchors.centerIn: parent
                 visible: page.inputs.length === 0
-                text: page.controller.connected ? "Press anything on the pad" : "Connect a controller"
+                text: api.language.tr((page.controller.connected ? "Press anything on the pad" : "Connect a controller"), api.language.revision)
                 color: Theme.padHistoryNote
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -159,7 +159,7 @@ Kit.ControllersPage {
                             anchors.right: gap.left
                             anchors.rightMargin: Theme.dp(8)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: entry.label || ""
+                            text: api.language.tr((entry.label || ""), api.language.revision)
                             color: parent.ink
                             elide: Text.ElideRight
                             fontSizeMode: Text.HorizontalFit
@@ -172,7 +172,7 @@ Kit.ControllersPage {
                             anchors.right: parent.right
                             anchors.rightMargin: Theme.dp(12)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: entry.dt === null || entry.dt === undefined ? "" : "+" + entry.dt + " ms"
+                            text: api.language.tr((entry.dt === null || entry.dt === undefined ? "" : "+" + entry.dt + " ms"), api.language.revision)
                             color: parent.doubled ? Theme.barOrange : Theme.padHistoryGap
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }
@@ -192,7 +192,7 @@ Kit.ControllersPage {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !page.walking
-            text: page.controller.connected ? "Controllers" : "Connect a controller"
+            text: api.language.tr((page.controller.connected ? "Controllers" : "Connect a controller"), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -218,7 +218,7 @@ Kit.ControllersPage {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Pair New Controller · or plug one in with a USB cable"
+                    text: api.language.tr(("Pair New Controller · or plug one in with a USB cable"), api.language.revision)
                     color: Theme.accent
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -253,7 +253,7 @@ Kit.ControllersPage {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.name + (modelData.bus ? " · " + (modelData.bus === "bluetooth" ? "Bluetooth" : modelData.bus === "usb" ? "USB" : modelData.bus) : "")
+                    text: api.language.tr((modelData.name + (modelData.bus ? " · " + (modelData.bus === "bluetooth" ? "Bluetooth" : modelData.bus === "usb" ? "USB" : modelData.bus) : "")), api.language.revision)
                 }
 
                 Battery {
@@ -268,7 +268,7 @@ Kit.ControllersPage {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: page.controller.connected && page.learning && !page.walking
-            text: "Press the button on the controller"
+            text: api.language.tr(("Press the button on the controller"), api.language.revision)
             color: Theme.accent
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -276,7 +276,7 @@ Kit.ControllersPage {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: page.walking
-            text: page.walking ? page.step.prompt || "" : ""
+            text: api.language.tr((page.walking ? page.step.prompt || "" : ""), api.language.revision)
             color: Theme.accent
             font.pixelSize: Theme.sp(Theme.fontBody)
         }
@@ -284,7 +284,7 @@ Kit.ControllersPage {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: page.walking
-            text: page.walking ? "Step " + page.step.index + " of " + page.step.count + " · skipped in " + page.step.seconds + " s" : ""
+            text: api.language.tr((page.walking ? "Step " + page.step.index + " of " + page.step.count + " · skipped in " + page.step.seconds + " s" : ""), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -313,7 +313,7 @@ Kit.ControllersPage {
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: modelData.action !== "Left" || page.step.back === true
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontSmall)
 
                     Kit.Touch {
@@ -330,7 +330,7 @@ Kit.ControllersPage {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             visible: page.controller.connected && !page.learning && page.unknownCode !== ""
-            text: page.unknownCode + " is not one of the pad's buttons yet: learn it from a row"
+            text: api.language.tr((page.unknownCode + " is not one of the pad's buttons yet: learn it from a row"), api.language.revision)
             color: Theme.accent
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -338,7 +338,7 @@ Kit.ControllersPage {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: page.controller.connected && !page.learning && page.unknownCode === "" && page.controller.unboundSlots.length > 0
-            text: "Dashed buttons have no code on this connection: learn them"
+            text: api.language.tr(("Dashed buttons have no code on this connection: learn them"), api.language.revision)
             color: Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }

@@ -8,6 +8,8 @@ import "../../kit" as Kit
 Modal {
     id: popup
 
+    sound: "open-option-menu"
+
     property string title: ""
     property var items: []
     property int index: 0
@@ -94,13 +96,14 @@ Modal {
         if (event.isAutoRepeat)
             return;
         if (api.keys.isAccept(event)) {
-            Sound.play(items[index] && items[index].toggle !== undefined ? "select" : "ok");
+            var item = items[index];
+            Sound.play(item && item.sound ? item.sound : item && item.toggle !== undefined ? item.toggle === true ? "switch-off" : "switch-on" : "ok");
             finish(index);
         } else if (api.keys.isFilters(event) && alt !== "") {
             Sound.play("ok");
             finish(index, true);
         } else if (api.keys.isCancel(event) || api.keys.isMenu(event)) {
-            Sound.play("back");
+            Sound.play("close-option-menu");
             api.keys.dropHold();
             finish(-1);
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
@@ -162,7 +165,7 @@ Modal {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x * 2
                 visible: popup.title !== ""
-                text: popup.title
+                text: api.language.tr((popup.title), api.language.revision)
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -287,7 +290,7 @@ Modal {
 
                         Label {
                             width: parent.width
-                            text: row.item.label || ""
+                            text: api.language.tr((row.item.label || ""), api.language.revision)
                             color: row.item.danger ? Theme.danger : Theme.text
                             elide: Text.ElideRight
                             fontSizeMode: Text.HorizontalFit
@@ -297,7 +300,7 @@ Modal {
                         Label {
                             width: parent.width
                             visible: row.item.detail !== undefined && row.item.detail !== ""
-                            text: row.item.detail || ""
+                            text: api.language.tr((row.item.detail || ""), api.language.revision)
                             color: Theme.textSecondary
                             wrapMode: Text.WordWrap
                             maximumLineCount: 3

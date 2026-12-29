@@ -67,7 +67,7 @@ FocusScope {
             anchors.topMargin: sheet.pad
             anchors.horizontalCenter: parent.horizontalCenter
             width: sheet.inner
-            text: sheet.title
+            text: api.language.tr((sheet.title), api.language.revision)
             color: Theme.textSecondary
             font.family: Theme.sans
             font.weight: Font.Medium

@@ -392,7 +392,7 @@ Item {
             anchors.horizontalCenterOffset: button.spec.kind === "stick" ? button.leanX * button.spec.r * art.k * button.lean : 0
             anchors.verticalCenterOffset: button.spec.kind === "stick" ? button.leanY * button.spec.r * art.k * button.lean : button.spec.kind === "trigger" ? (15 - button.box.h / 2) * art.k : 0
             visible: button.glyph.symbol === "" && button.glyph.text !== "" && button.spec.kind !== "arm"
-            text: button.glyph.text
+            text: api.language.tr((button.glyph.text), api.language.revision)
             color: button.markColor
             font.family: Theme.sans
             font.weight: Font.DemiBold
@@ -425,7 +425,7 @@ Item {
                     anchors.horizontalCenter: readout.below ? parent.horizontalCenter : undefined
                     anchors.left: readout.below || button.leftSide ? undefined : parent.left
                     anchors.right: !readout.below && button.leftSide ? parent.right : undefined
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     color: Theme.text
                     font.family: Theme.sans
                     font.weight: Font.DemiBold

@@ -26,7 +26,7 @@ FocusScope {
     readonly property real entrySpacing: Theme.dp(3)
     readonly property real headerHeight: Math.max(Theme.dp(30), Theme.sp(16) * 1.25 + Theme.dp(8))
 
-    implicitHeight: column.height
+    implicitHeight: flick.height
 
     function step(d) {
         var n = sections.length;
@@ -75,116 +75,139 @@ FocusScope {
         }
     }
 
-    Column {
-        id: column
+    Flickable {
+        id: flick
 
         width: parent.width
-        spacing: list.entrySpacing
+        height: Math.min(column.height, list.room)
+        contentWidth: width
+        contentHeight: column.height
+        interactive: false
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        // Keep the picked entry in view when the list is taller than the room it has.
+        contentY: {
+            if (list.room === Infinity)
+                return 0;
+            var entry = entries.itemAt(list.current);
+            if (!entry)
+                return 0;
+            var centered = entry.y + entry.height / 2 - flick.height / 2;
+            return Math.max(0, Math.min(Math.max(0, column.height - flick.height), centered));
+        }
 
-        Repeater {
-            model: list.sections
+        Column {
+            id: column
 
-            Column {
-                readonly property string header: modelData.group && (index === 0 || list.sections[index - 1].group !== modelData.group) ? modelData.group : ""
-                readonly property bool active: index === list.current
-                readonly property bool focused: active && list.activeFocus
-                readonly property string badge: index < list.badges.length ? String(list.badges[index] || "") : ""
-                readonly property color ink: focused ? Theme.onLight : Theme.text
+            width: parent.width
+            spacing: list.entrySpacing
 
-                width: parent.width
+            Repeater {
+                id: entries
+                model: list.sections
 
-                CapsLabel {
-                    visible: parent.header !== ""
-                    x: Theme.dp(18)
-                    height: visible ? list.headerHeight : 0
-                    verticalAlignment: Text.AlignBottom
-                    bottomPadding: Theme.dp(6)
-                    text: parent.header.toUpperCase()
-                    size: Theme.sp(16)
-                }
+                Column {
+                    readonly property string header: modelData.group && (index === 0 || list.sections[index - 1].group !== modelData.group) ? modelData.group : ""
+                    readonly property bool active: index === list.current
+                    readonly property bool focused: active && list.activeFocus
+                    readonly property string badge: index < list.badges.length ? String(list.badges[index] || "") : ""
+                    readonly property color ink: focused ? Theme.onLight : Theme.text
 
-                Item {
                     width: parent.width
-                    height: list.entryHeight
 
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.dp(14)
-                        color: focused ? Theme.text : active ? Qt.rgba(1, 1, 1, 0.09) : "transparent"
+                    CapsLabel {
+                        visible: parent.header !== ""
+                        x: Theme.dp(18)
+                        height: visible ? list.headerHeight : 0
+                        verticalAlignment: Text.AlignBottom
+                        bottomPadding: Theme.dp(6)
+                        text: api.language.tr((parent.header.toUpperCase()), api.language.revision)
+                        size: Theme.sp(16)
+                    }
 
-                        Behavior on color {
-                            ColorEase {}
-                        }
+                    Item {
+                        width: parent.width
+                        height: list.entryHeight
 
-                        Pointer {
-                            current: focused
+                        Rectangle {
+                            anchors.fill: parent
                             radius: Theme.dp(14)
-                            onPicked: {
-                                list.forceActiveFocus();
-                                if (!active)
-                                    list.requested(index);
+                            color: focused ? Theme.text : active ? Qt.rgba(1, 1, 1, 0.09) : "transparent"
+
+                            Behavior on color {
+                                ColorEase {}
+                            }
+
+                            Pointer {
+                                current: focused
+                                radius: Theme.dp(14)
+                                onPicked: {
+                                    list.forceActiveFocus();
+                                    if (!active)
+                                        list.requested(index);
+                                }
                             }
                         }
-                    }
 
-                    MenuGlyph {
-                        id: icon
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.dp(18)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Theme.sp(22)
-                        height: width
-                        kind: modelData.icon
-                        tint: focused ? Theme.onLight : active ? Theme.text : Theme.textSecondary
-                    }
-
-                    Text {
-                        textFormat: Text.PlainText
-                        anchors.left: icon.right
-                        anchors.leftMargin: Theme.dp(16)
-                        anchors.right: badgePill.visible ? badgePill.left : changedDot.visible ? changedDot.left : parent.right
-                        anchors.rightMargin: Theme.dp(16)
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.name
-                        color: ink
-                        font.family: Theme.sans
-                        font.weight: active ? Font.DemiBold : Font.Medium
-                        font.pixelSize: Theme.sp(21)
-                        elide: Text.ElideRight
-                    }
-
-                    Rectangle {
-                        id: changedDot
-                        visible: modelData.changed === true && badge === ""
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.dp(20)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Theme.dp(10)
-                        height: width
-                        radius: width / 2
-                        color: focused ? Theme.accentOnLight : Theme.accent
-                    }
-
-                    Rectangle {
-                        id: badgePill
-                        visible: badge !== ""
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.dp(14)
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(height, badgeText.width + Theme.dp(16))
-                        height: Theme.dp(26)
-                        radius: height / 2
-                        color: focused ? Theme.onLight : Qt.rgba(1, 1, 1, 0.14)
+                        MenuGlyph {
+                            id: icon
+                            anchors.left: parent.left
+                            anchors.leftMargin: Theme.dp(18)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Theme.sp(22)
+                            height: width
+                            kind: modelData.icon
+                            tint: focused ? Theme.onLight : active ? Theme.text : Theme.textSecondary
+                        }
 
                         Text {
-                            id: badgeText
                             textFormat: Text.PlainText
-                            anchors.centerIn: parent
-                            text: badge
-                            color: Theme.text
+                            anchors.left: icon.right
+                            anchors.leftMargin: Theme.dp(16)
+                            anchors.right: badgePill.visible ? badgePill.left : changedDot.visible ? changedDot.left : parent.right
+                            anchors.rightMargin: Theme.dp(16)
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: api.language.tr((modelData.name), api.language.revision)
+                            color: ink
                             font.family: Theme.sans
-                            font.weight: Font.DemiBold
-                            font.pixelSize: Theme.sp(17)
+                            font.weight: active ? Font.DemiBold : Font.Medium
+                            font.pixelSize: Theme.sp(21)
+                            elide: Text.ElideRight
+                        }
+
+                        Rectangle {
+                            id: changedDot
+                            visible: modelData.changed === true && badge === ""
+                            anchors.right: parent.right
+                            anchors.rightMargin: Theme.dp(20)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Theme.dp(10)
+                            height: width
+                            radius: width / 2
+                            color: focused ? Theme.accentOnLight : Theme.accent
+                        }
+
+                        Rectangle {
+                            id: badgePill
+                            visible: badge !== ""
+                            anchors.right: parent.right
+                            anchors.rightMargin: Theme.dp(14)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.max(height, badgeText.width + Theme.dp(16))
+                            height: Theme.dp(26)
+                            radius: height / 2
+                            color: focused ? Theme.onLight : Qt.rgba(1, 1, 1, 0.14)
+
+                            Text {
+                                id: badgeText
+                                textFormat: Text.PlainText
+                                anchors.centerIn: parent
+                                text: api.language.tr((badge), api.language.revision)
+                                color: Theme.text
+                                font.family: Theme.sans
+                                font.weight: Font.DemiBold
+                                font.pixelSize: Theme.sp(17)
+                            }
                         }
                     }
                 }

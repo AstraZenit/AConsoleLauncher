@@ -303,7 +303,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             visible: modelData.action !== "backspace"
-                            text: modelData.shift !== undefined ? keyboard.valueOf(modelData).toUpperCase() : modelData.label
+                            text: api.language.tr((modelData.shift !== undefined ? keyboard.valueOf(modelData).toUpperCase() : modelData.label), api.language.revision)
                             color: key.selected ? Theme.onLight : Theme.text
                             font.family: Theme.sans
                             font.weight: key.selected ? Font.DemiBold : Font.Medium

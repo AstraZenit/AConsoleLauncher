@@ -22,7 +22,7 @@ Column {
 
     CapsLabel {
         visible: text !== ""
-        text: strip.label
+        text: api.language.tr((strip.label), api.language.revision)
         tracking: 0.11
         color: strip.focused ? Theme.textSecondary : Theme.textMuted
     }

@@ -203,7 +203,7 @@ Modal {
 
         Label {
             y: Theme.dp(10)
-            text: sheet.title
+            text: api.language.tr((sheet.title), api.language.revision)
             color: sheet.ink
             font.pixelSize: Theme.sp(40)
         }
@@ -214,7 +214,7 @@ Modal {
             x: Theme.dp(8)
             y: valueText.y + Theme.dp(74) * field.g
             visible: sheet.pair
-            text: sheet.pair ? sheet.labels[0] : ""
+            text: api.language.tr((sheet.pair ? sheet.labels[0] : ""), api.language.revision)
             color: sheet.typing === 0 ? sheet.ink : sheet.inkIdle
             font.pixelSize: Theme.dp(Theme.fontTiny) * field.g
             font.letterSpacing: Theme.dp(2)
@@ -226,7 +226,7 @@ Modal {
             y: sheet.pair ? Theme.dp(90) * field.g : Theme.dp(185) * field.g
             width: parent.width - Theme.dp(140)
             visible: sheet.pair
-            text: sheet.typing === 0 ? sheet.text : sheet.values[0]
+            text: api.language.tr((sheet.typing === 0 ? sheet.text : sheet.values[0]), api.language.revision)
             color: sheet.typing === 0 ? sheet.ink : sheet.inkIdle
             elide: Text.ElideLeft
             fontSizeMode: Text.HorizontalFit
@@ -242,7 +242,7 @@ Modal {
             y: field.lineY + line - height
             width: sheet.secret ? valueText.width : parent.width - x - Theme.dp(24)
             visible: !sheet.pair
-            text: sheet.pair ? "" : sheet.masked
+            text: api.language.tr((sheet.pair ? "" : sheet.masked), api.language.revision)
             lines: 2 + Math.max(0, Math.floor(field.room / line))
             color: sheet.ink
             font: valueText.font
@@ -285,7 +285,7 @@ Modal {
             x: Theme.dp(8)
             y: secondText.y + Theme.dp(74) * field.g
             visible: sheet.pair
-            text: sheet.pair ? sheet.labels[1] : ""
+            text: api.language.tr((sheet.pair ? sheet.labels[1] : ""), api.language.revision)
             color: sheet.typing === 1 ? sheet.ink : sheet.inkIdle
             font.pixelSize: Theme.dp(Theme.fontTiny) * field.g
             font.letterSpacing: Theme.dp(2)
@@ -297,7 +297,7 @@ Modal {
             y: Theme.dp(210) * field.g
             width: parent.width - Theme.dp(140)
             visible: sheet.pair
-            text: sheet.typing === 1 ? sheet.text : sheet.values[1]
+            text: api.language.tr((sheet.typing === 1 ? sheet.text : sheet.values[1]), api.language.revision)
             color: sheet.typing === 1 ? sheet.ink : sheet.inkIdle
             elide: Text.ElideLeft
             fontSizeMode: Text.HorizontalFit
@@ -326,7 +326,7 @@ Modal {
         Label {
             anchors.right: parent.right
             y: (sheet.pair ? secondText.y : field.lineY) + Theme.dp(80) * field.g
-            text: sheet.text.length + "/" + sheet.max
+            text: api.language.tr((sheet.text.length + "/" + sheet.max), api.language.revision)
             color: sheet.ink
             font.pixelSize: sheet.pair ? Theme.dp(30) * field.g : Theme.sp(30)
         }
@@ -346,7 +346,7 @@ Modal {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: sheet.revealed ? "Hide" : "Show"
+                text: api.language.tr((sheet.revealed ? "Hide" : "Show"), api.language.revision)
                 color: sheet.ink
                 font.pixelSize: Theme.sp(30)
             }

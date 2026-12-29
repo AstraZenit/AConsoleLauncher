@@ -97,7 +97,7 @@ Modal {
 
             Label {
                 width: parent.width
-                text: dialog.message
+                text: api.language.tr((dialog.message), api.language.revision)
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: Theme.sp(52)
                 wrapMode: Text.Wrap
@@ -107,7 +107,7 @@ Modal {
             Label {
                 width: parent.width
                 visible: dialog.detail !== ""
-                text: dialog.detail
+                text: api.language.tr((dialog.detail), api.language.revision)
                 horizontalAlignment: Text.AlignHCenter
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -162,7 +162,7 @@ Modal {
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, parent.width - Theme.dp(50))
                     elide: Text.ElideRight
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     color: button.danger ? "white" : Theme.text
                 }
 

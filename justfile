@@ -7,7 +7,7 @@ export UNIVERSE_STATE_HOME := dev / "state"
 export UNIVERSE_CACHE_HOME := dev / "cache"
 export UNIVERSE_MODULES_PATH := justfile_directory() / "modules"
 export UNIVERSE_SOURCES_PATH := justfile_directory() / "sources"
-export UNIVERSE_BIN := justfile_directory() / "target/debug/universe"
+export UNIVERSE_BIN := justfile_directory() / "target/debug/universe-run"
 export RUST_LOG := env("RUST_LOG", "info")
 export VIRTUAL_ENV := justfile_directory() / ".venv"
 
@@ -20,9 +20,15 @@ setup: build env
     @git config core.hooksPath .githooks
     @{{ nix }} target/debug/universe doctor
 
-# Build the CLI (debug)
+# Build the CLI (debug). On a host whose Nix store lives outside `/nix` (rootless nix-portable), systemd units run
+# outside the bwrap namespace and cannot load a binary whose interpreter is in `/nix/store`: point it at the host's loader.
+# `UNIVERSE_BIN` names a tiny wrapper so a plain `cargo build`/`cargo test` relinking with the Nix interpreter still works
+# for running sessions; the binary itself is patched too for direct host use.
 build:
     @{{ nix }} cargo build
+    @printf '%s\n' '#!/bin/sh' 'bin="$(dirname "$0")/universe"' 'if "$bin" --version >/dev/null 2>&1; then exec "$bin" "$@"; fi' 'exec /lib64/ld-linux-x86-64.so.2 "$bin" "$@"' > target/debug/universe-run
+    @chmod +x target/debug/universe-run
+    @if [ ! -d /nix/store ] && [ -x target/debug/universe ] && ! target/debug/universe --version >/dev/null 2>&1; then cp target/debug/universe target/debug/universe.host && {{ nix }} patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath target/debug/universe.host && mv -f target/debug/universe.host target/debug/universe; fi
 
 # .venv on the dev shell's Python: the core extension via maturin, universe_ui editable; a no-op while nothing it builds from is newer than the last install
 develop:
@@ -47,7 +53,7 @@ cli *args: build env
 
 # Host UI on the in-process core; flags pass through (--windowed, --no-gamepad, --keys "…")
 ui *args: build develop env
-    @{{ nix }} {{ ui_bin }} {{ args }}
+    @{{ nix }} bash -c 'export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"; ui="$1"; shift; exec "$ui" "$@"' _ "{{ ui_bin }}" {{ args }}
 
 # Host UI on a fixture library, no core — for UI work
 ui-fake *args: develop

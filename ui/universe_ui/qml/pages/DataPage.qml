@@ -151,7 +151,7 @@ FocusScope {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: page.store.loading ? "Reading the game's folders…" : page.store.error
+            text: api.language.tr((page.store.loading ? "Reading the game's folders…" : page.store.error), api.language.revision)
             color: Theme.textMuted
             font.family: Theme.sans
             font.pixelSize: Theme.sp(26)

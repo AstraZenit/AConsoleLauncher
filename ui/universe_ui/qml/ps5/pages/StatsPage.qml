@@ -190,7 +190,7 @@ FocusScope {
         Label {
             id: heading
             objectName: "statsTitle"
-            text: Stats.title(page.recap)
+            text: api.language.tr((Stats.title(page.recap)), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontPage)
         }
 
@@ -226,12 +226,12 @@ FocusScope {
                     spacing: Theme.dp(4)
 
                     Label {
-                        text: modelData.value
+                        text: api.language.tr((modelData.value), api.language.revision)
                         bold: true
                         font.pixelSize: Theme.sp(40)
                     }
                     Label {
-                        text: modelData.label
+                        text: api.language.tr((modelData.label), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
@@ -276,7 +276,7 @@ FocusScope {
                         id: dayName
                         anchors.bottom: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Stats.barLabel(page.recap, modelData.start, index)
+                        text: api.language.tr((Stats.barLabel(page.recap, modelData.start, index)), api.language.revision)
                         color: parent.phase === "now" ? Theme.text : Theme.textMuted
                         bold: parent.phase === "now"
                         font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -290,7 +290,7 @@ FocusScope {
         anchors.horizontalCenter: ranking.horizontalCenter
         y: ranking.y + Theme.dp(40)
         visible: page.games.length === 0
-        text: "No games played in this period."
+        text: api.language.tr(("No games played in this period."), api.language.revision)
         color: Theme.textSecondary
     }
 
@@ -362,7 +362,7 @@ FocusScope {
                 anchors.right: side.left
                 anchors.rightMargin: Theme.dp(22)
                 anchors.verticalCenter: parent.verticalCenter
-                text: modelData.title
+                text: api.language.tr((modelData.title), api.language.revision)
                 elide: Text.ElideRight
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: Theme.dp(14)
@@ -378,12 +378,12 @@ FocusScope {
 
                 Label {
                     anchors.right: parent.right
-                    text: page.hours(modelData.seconds)
+                    text: api.language.tr((page.hours(modelData.seconds)), api.language.revision)
                     bold: true
                 }
                 Label {
                     anchors.right: parent.right
-                    text: Stats.count(modelData.days_played, "day", "days")
+                    text: api.language.tr((Stats.count(modelData.days_played, "day", "days")), api.language.revision)
                     visible: modelData.days_played > 0
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -393,6 +393,6 @@ FocusScope {
     }
 
     TabHint {
-        text: "Switch Period"
+        text: api.language.tr(("Switch Period"), api.language.revision)
     }
 }

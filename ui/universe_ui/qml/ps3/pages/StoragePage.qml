@@ -99,7 +99,7 @@ FocusScope {
 
         Label {
             width: parent.width
-            text: "Storage Settings"
+            text: api.language.tr(("Storage Settings"), api.language.revision)
             wrapMode: Text.WordWrap
             font.pixelSize: Theme.sp(Theme.fontRow)
         }
@@ -107,7 +107,7 @@ FocusScope {
         Label {
             width: parent.width
             visible: text !== ""
-            text: page.store.free !== "" ? page.store.free + " free" : ""
+            text: api.language.tr((page.store.free !== "" ? page.store.free + " free" : ""), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }

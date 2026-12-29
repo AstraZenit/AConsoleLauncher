@@ -39,7 +39,7 @@ Item {
     Label {
         id: label
         x: strip.edge
-        text: strip.title
+        text: api.language.tr((strip.title), api.language.revision)
         font.pixelSize: Theme.sp(26)
     }
 

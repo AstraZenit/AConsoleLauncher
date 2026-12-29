@@ -99,7 +99,7 @@ Modal {
 
             Label {
                 width: parent.width
-                text: dialog.message
+                text: api.language.tr((dialog.message), api.language.revision)
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.sp(34)
                 font.weight: Font.Bold
@@ -108,7 +108,7 @@ Modal {
             Label {
                 width: parent.width
                 visible: dialog.detail !== ""
-                text: dialog.detail
+                text: api.language.tr((dialog.detail), api.language.revision)
                 color: Theme.textSecondary
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
@@ -164,7 +164,7 @@ Modal {
                 Label {
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, parent.width - Theme.dp(20))
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: Theme.dp(14)

@@ -78,7 +78,7 @@ Window {
 
         Text {
             width: parent.width
-            text: failure.retried ? "Universe still can't start" : "Universe can't start"
+            text: api.language.tr((failure.retried ? "Universe still can't start" : "Universe can't start"), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.Bold
@@ -89,7 +89,7 @@ Window {
         Text {
             objectName: "reason"
             width: parent.width
-            text: failure.reason
+            text: api.language.tr((failure.reason), api.language.revision)
             textFormat: Text.PlainText
             color: Theme.textSecondary
             font.family: "monospace"
@@ -101,7 +101,7 @@ Window {
 
         Text {
             width: parent.width
-            text: failure.keptAt ? "Your old settings are in " + failure.keptAt + "." : failure.offersDefaults ? "Fix it from a terminal or another computer and try again, or start with default settings. Universe keeps this file next to the new one." : "Fix it from a terminal or another computer, then try again."
+            text: api.language.tr((failure.keptAt ? "Your old settings are in " + failure.keptAt + "." : failure.offersDefaults ? "Fix it from a terminal or another computer and try again, or start with default settings. Universe keeps this file next to the new one." : "Fix it from a terminal or another computer, then try again."), api.language.revision)
             textFormat: Text.PlainText
             color: Theme.textHint
             font.family: Theme.sans

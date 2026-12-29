@@ -84,9 +84,10 @@ pub fn title_of(path: &Path) -> String {
     words.join(" ").trim_end_matches(['-', ' ']).trim().to_string()
 }
 
-/// Added by hand or imported from Lutris: a store that finds it installed takes it over.
+/// Added by hand or imported from Lutris: a store that finds it installed takes it over. A Faugus import keeps its own
+/// launch settings: a non-Steam Steam shortcut with the same title does not claim it back.
 fn unclaimed(g: &Game) -> bool {
-    matches!(g.source.kind.as_str(), "manual" | "")
+    matches!(g.source.kind.as_str(), "manual" | "") && !g.extra.contains_key("faugus")
 }
 
 fn real(p: &Path) -> PathBuf {
@@ -307,6 +308,8 @@ pub struct Core {
     /// HOME's runtime changes run one at a time: each rewrites MangoHud's conf from the state the last one left.
     runtime_changes: tokio::sync::Mutex<()>,
     media_stop: std::sync::atomic::AtomicBool,
+    /// The interface language game descriptions are fetched in (`en` until a frontend sets one).
+    language: std::sync::RwLock<String>,
     thumbs: crate::thumbs::Maker,
     pub(crate) host: Host,
     pub(crate) component_jobs: std::sync::Mutex<BTreeMap<String, std::sync::Arc<std::sync::atomic::AtomicBool>>>,
@@ -318,6 +321,127 @@ pub struct Core {
     pub(crate) ear: std::sync::Mutex<Option<std::sync::Arc<crate::voice::Ear>>>,
     notice: tokio::sync::watch::Sender<Option<crate::desktop::notify::Notice>>,
     noticing: tokio::sync::Mutex<()>,
+}
+
+fn launch_strings(v: &serde_json::Value) -> Vec<String> {
+    v.as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect()
+}
+
+fn launch_map(v: &serde_json::Value) -> BTreeMap<String, String> {
+    v.as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(k, v)| match v {
+            serde_json::Value::String(s) => Some((k.clone(), s.clone())),
+            serde_json::Value::Number(n) => Some((k.clone(), n.to_string())),
+            serde_json::Value::Bool(b) => Some((k.clone(), b.to_string())),
+            _ => None,
+        })
+        .collect()
+}
+
+fn toml_strings(v: &[String]) -> toml::Value {
+    toml::Value::Array(v.iter().cloned().map(toml::Value::String).collect())
+}
+
+fn toml_map(v: &BTreeMap<String, String>) -> toml::Value {
+    toml::Value::Table(v.iter().map(|(k, val)| (k.clone(), toml::Value::String(val.clone()))).collect())
+}
+
+/// Copies a source's launch settings into a new game, or into one whose value is still empty or was last imported by
+/// that source; a value changed by hand wins. The imported snapshot is parked under `[launch_import.<source>]`.
+fn import_launch(game: &mut Game, source: &str, fresh: bool, field: impl Fn(&str) -> Option<serde_json::Value>) {
+    let mut marker = game
+        .extra
+        .get("launch_import")
+        .and_then(toml::Value::as_table)
+        .and_then(|t| t.get(source))
+        .and_then(toml::Value::as_table)
+        .cloned()
+        .unwrap_or_default();
+    let mut changed = false;
+    let mut take = |name: &str, current: &toml::Value, next: toml::Value| -> bool {
+        let empty = current.as_array().is_some_and(Vec::is_empty)
+            || current.as_table().is_some_and(toml::Table::is_empty)
+            || current.as_str().is_some_and(str::is_empty);
+        let accepted = fresh || empty || marker.get(name) == Some(current);
+        if accepted {
+            marker.insert(name.to_string(), next);
+            changed = true;
+        }
+        accepted
+    };
+    if let Some(v) = field("args") {
+        let args = launch_strings(&v);
+        if !args.is_empty() && take("args", &toml_strings(&game.launch.args), toml_strings(&args)) {
+            game.launch.args = args;
+        }
+    }
+    let mut imported_env = field("env").map(|v| launch_map(&v)).unwrap_or_default();
+    let mut imported_wrapper = field("wrapper").and_then(|v| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string)).unwrap_or_default();
+    let lifts = crate::lutris::lift_import(&mut imported_env, &mut imported_wrapper);
+    let mut accepted_lifts = false;
+    let mut changed_lifts = false;
+    if !imported_env.is_empty() && take("env", &toml_map(&game.launch.env), toml_map(&imported_env)) {
+        game.launch.env = imported_env;
+        accepted_lifts = true;
+    }
+    if !imported_wrapper.is_empty() && take("wrapper", &toml::Value::String(game.launch.wrapper.clone()), toml::Value::String(imported_wrapper.clone())) {
+        game.launch.wrapper = imported_wrapper;
+        accepted_lifts = true;
+    }
+    if accepted_lifts && crate::lutris::adopt_lifts(&mut game.launch, &lifts) {
+        changed_lifts = true;
+    }
+    if let Some(v) = field("working_dir") {
+        let wd = v.as_str().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("").to_string();
+        if !wd.is_empty() && take("working_dir", &toml::Value::String(game.launch.working_dir.clone()), toml::Value::String(wd.clone())) {
+            game.launch.working_dir = wd;
+        }
+    }
+    if let Some(v) = field("dll_overrides") {
+        let overrides: BTreeMap<String, String> =
+            launch_map(&v).into_iter().map(|(k, val)| (k.trim_end_matches(".dll").trim_end_matches(".DLL").to_string(), val)).collect();
+        if !overrides.is_empty() && take("dll_overrides", &toml_map(&game.launch.dll_overrides), toml_map(&overrides)) {
+            game.launch.dll_overrides = overrides;
+        }
+    }
+    if changed_lifts {
+        changed = true;
+    }
+    // A store's prefix and Proton are taken when the game enters, and later only while the value is still the one
+    // imported last: clearing one by hand keeps it empty, as other sources' scans have always been held to.
+    for (name, value) in [("prefix", field("prefix")), ("proton", field("proton"))] {
+        let Some(next) = value.and_then(|v| v.as_str().map(String::from)).filter(|s| Path::new(s).is_absolute()) else { continue };
+        let current = match name {
+            "prefix" => &game.launch.prefix,
+            _ => &game.launch.proton,
+        };
+        let current_value = toml::Value::String(current.clone());
+        let accepted = fresh || marker.get(name).map_or(current.is_empty(), |old| old == &current_value);
+        if !accepted {
+            continue;
+        }
+        let next_value = toml::Value::String(next.clone());
+        if marker.get(name) != Some(&next_value) {
+            marker.insert(name.to_string(), next_value);
+            changed = true;
+        }
+        if name == "prefix" {
+            if game.launch.prefix != next {
+                game.launch.prefix = next;
+                changed = true;
+            }
+        } else if game.launch.proton != next {
+            game.launch.proton = next;
+            changed = true;
+        }
+    }
+    if changed {
+        let mut all = game.extra.get("launch_import").and_then(toml::Value::as_table).cloned().unwrap_or_default();
+        all.insert(source.to_string(), toml::Value::Table(marker));
+        game.extra.insert("launch_import".into(), toml::Value::Table(all));
+    }
 }
 
 impl Core {
@@ -340,6 +464,7 @@ impl Core {
             freezes: tokio::sync::Mutex::new(()),
             runtime_changes: tokio::sync::Mutex::new(()),
             media_stop: std::sync::atomic::AtomicBool::new(false),
+            language: std::sync::RwLock::new("en".to_string()),
             thumbs: crate::thumbs::Maker::default(),
             host,
             component_jobs: std::sync::Mutex::new(BTreeMap::new()),
@@ -810,12 +935,94 @@ impl Core {
     }
 
     pub async fn import_lutris(&self, apply: bool) -> Result<crate::lutris::Report> {
+        self.import_lutris_with(apply, None, crate::lutris::ImportOptions::default()).await
+    }
+
+    pub async fn import_lutris_with(&self, apply: bool, ids: Option<Vec<String>>, opts: crate::lutris::ImportOptions) -> Result<crate::lutris::Report> {
         let config = self.config.read().await.clone();
-        let report = crate::lutris::import(&config, apply)?;
+        let report = crate::lutris::import_with(&config, apply, ids.as_deref(), opts)?;
         if apply {
             self.reload_all().await;
         }
         Ok(report)
+    }
+
+    pub async fn lutris_candidates(&self) -> Result<Vec<crate::lutris::Candidate>> {
+        crate::lutris::candidates()
+    }
+
+    pub async fn import_faugus(&self, apply: bool) -> Result<crate::faugus::Report> {
+        self.import_faugus_with(apply, None, crate::lutris::ImportOptions::default()).await
+    }
+
+    pub async fn import_faugus_with(&self, apply: bool, ids: Option<Vec<String>>, opts: crate::lutris::ImportOptions) -> Result<crate::faugus::Report> {
+        let config = self.config.read().await.clone();
+        let report = crate::faugus::import_with(&config, apply, ids.as_deref(), opts)?;
+        if apply {
+            self.reload_all().await;
+        }
+        Ok(report)
+    }
+
+    pub async fn faugus_candidates(&self) -> Result<Vec<crate::lutris::Candidate>> {
+        crate::faugus::candidates()
+    }
+
+    /// Installed games a source can add, for the import picker. `in_library` is whether the library already has it.
+    pub async fn source_candidates(&self, source: &str) -> Result<Vec<crate::lutris::Candidate>> {
+        let m = self.source(source).await?;
+        if let Err(e) = self.fetch_source_library(&m, false).await {
+            tracing::warn!("{source}: library unavailable, scanning without ownership: {e}");
+        }
+        let events = self.run_verb(&m, "scan", &[], None).await?;
+        let library: std::collections::HashSet<(String, String)> =
+            self.games.read().await.iter().map(|g| (g.game.source.kind.clone(), g.game.source.id.clone())).collect();
+        let mut out = Vec::new();
+        for g in Self::game_events(&events) {
+            let sid = g.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            let title = g.get("title").and_then(|v| v.as_str()).unwrap_or(sid);
+            let installed = g.get("installed").and_then(|v| v.as_bool()).unwrap_or(true);
+            if sid.is_empty() || !installed {
+                continue;
+            }
+            out.push(crate::lutris::Candidate {
+                id: sid.to_string(),
+                title: title.to_string(),
+                in_library: library.contains(&(source.to_string(), sid.to_string())),
+            });
+        }
+        out.sort_by_key(|a| a.title.to_lowercase());
+        out.dedup_by(|a, b| a.id == b.id);
+        Ok(out)
+    }
+
+    /// Imports only the chosen games of one source (`ids` empty: all), optionally leaving their launch options out.
+    pub async fn source_scan_selected(&self, source: &str, ids: Vec<String>, launch: bool) -> Result<Vec<String>> {
+        let m = self.source(source).await?;
+        if let Err(e) = self.fetch_source_library(&m, false).await {
+            tracing::warn!("{source}: library unavailable, scanning without ownership: {e}");
+        }
+        let events = self.run_verb(&m, "scan", &[], None).await?;
+        let had: std::collections::HashSet<String> =
+            self.games.read().await.iter().filter(|g| g.game.source.kind == m.id()).map(|g| g.game.id.clone()).collect();
+        let mut found: Vec<String> = Vec::new();
+        for mut g in Self::game_events(&events) {
+            let sid = g.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            if !ids.is_empty() && !ids.contains(&sid) {
+                continue;
+            }
+            if !launch {
+                g.remove("env");
+                g.remove("wrapper");
+                g.remove("args");
+            }
+            if let Ok(Some(id)) = self.apply_source_game(m.id(), &g, true, Arrival::Found).await {
+                if !had.contains(&id) && !found.contains(&id) {
+                    found.push(id);
+                }
+            }
+        }
+        Ok(found)
     }
 
     pub(crate) fn hook_env_base(&self, r: &Resolved) -> HookEnv {
@@ -2649,6 +2856,7 @@ impl Core {
             (existing, taken)
         };
         let was_in = existing.as_ref().is_some_and(|g| g.removed_at.is_empty());
+        let mut fresh = false;
         let mut game = match existing {
             Some(g) if g.source.kind == source || claim => g,
             Some(_) => return Ok(None),
@@ -2656,6 +2864,7 @@ impl Core {
                 if !arriving {
                     return Ok(None);
                 }
+                fresh = true;
                 let mut ng = Game::new(&title);
                 ng.id = free_id(&ng.id, source, &sid, &taken);
                 let (prefix, proton) = (field("prefix"), field("proton"));
@@ -2701,6 +2910,26 @@ impl Core {
             game.source.kind = source.into();
         }
         game.source.id = sid;
+        let nested = g.get("launch").and_then(|v| v.as_object()).cloned();
+        let launch_field = |key: &str| g.get(key).cloned().or_else(|| nested.as_ref().and_then(|o| o.get(key)).cloned());
+        let dir_for_wd = dir.clone();
+        import_launch(&mut game, source, fresh, |key| {
+            let value = launch_field(key)?;
+            if key == "working_dir" {
+                let text = value.as_str()?.trim();
+                if text.is_empty() {
+                    return None;
+                }
+                let path = Path::new(text);
+                let full = if path.is_absolute() || dir_for_wd.is_empty() {
+                    text.to_string()
+                } else {
+                    Path::new(&dir_for_wd).join(path).to_string_lossy().into_owned()
+                };
+                return Some(serde_json::Value::String(full));
+            }
+            Some(value)
+        });
         // umu-run's GAMEID and STORE pick the game's protonfixes.
         for (key, value) in [(&mut game.launch.umu_id, field("umu_id")), (&mut game.launch.store, field("store"))] {
             if key.is_empty() {
@@ -3224,6 +3453,7 @@ impl Core {
     async fn refresh_media_of(&self, ids: &[String], force: bool, mut progress: Option<Progress<'_, '_>>, stoppable: bool) -> Result<(usize, usize)> {
         use std::sync::atomic::Ordering;
         let cfg = self.config.read().await.clone();
+        let language = self.language.read().map(|l| l.clone()).unwrap_or_else(|_| "en".to_string());
         let total = ids.len();
         let mut changed = 0;
         if stoppable {
@@ -3239,13 +3469,47 @@ impl Core {
             }
             let cfg = cfg.clone();
             let game = r.game.clone();
-            match crate::media::refresh(&cfg, &game, force).await {
+            match crate::media::refresh_in(&cfg, &game, force, &language).await {
                 Ok(true) => {
                     changed += 1;
                     let _ = self.reload_game(gid).await;
                 }
                 Ok(false) => {}
                 Err(e) => tracing::warn!("media {gid}: {e}"),
+            }
+        }
+        Ok((changed, total))
+    }
+
+    /// Reads every game's description and store details in the interface language `code`; returns (changed, total).
+    /// Each language is asked of Steam once and cached in the game's media folder, so switching back needs no network.
+    pub async fn set_language(&self, code: &str, mut progress: Option<Progress<'_, '_>>) -> Result<(usize, usize)> {
+        use std::sync::atomic::Ordering;
+        let code = code.trim();
+        let code = if code.is_empty() { "en" } else { code };
+        if let Ok(mut language) = self.language.write() {
+            *language = code.to_string();
+        }
+        let cfg = self.config.read().await.clone();
+        let games: Vec<(String, Game)> =
+            self.games.read().await.iter().filter(|g| g.game.removed_at.is_empty()).map(|g| (g.game.id.clone(), g.game.clone())).collect();
+        let total = games.len();
+        let mut changed = 0;
+        self.media_stop.store(false, Ordering::SeqCst);
+        for (i, (gid, game)) in games.iter().enumerate() {
+            if self.media_stop.load(Ordering::SeqCst) {
+                break;
+            }
+            if let Some(p) = progress.as_mut() {
+                p(i as u64, total as u64, &game.title);
+            }
+            match crate::media::refresh_language(&cfg, game, code).await {
+                Ok(true) => {
+                    changed += 1;
+                    let _ = self.reload_game(gid).await;
+                }
+                Ok(false) => {}
+                Err(e) => tracing::warn!("language {gid}: {e}"),
             }
         }
         Ok((changed, total))
@@ -3267,6 +3531,14 @@ impl Core {
         let game = r.game.clone();
         let (slot, url) = (slot.to_string(), url.to_string());
         let placed = crate::media::set_slot_url(&game, &slot, &url).await?;
+        self.reload_game(id).await?;
+        Ok(placed.to_string_lossy().into())
+    }
+
+    /// Use the game's own icon as the square cover pick.
+    pub async fn media_set_square_icon(&self, id: &str) -> Result<String> {
+        let r = self.get(id).await?;
+        let placed = crate::media::set_square_from_icon(&r.game)?;
         self.reload_game(id).await?;
         Ok(placed.to_string_lossy().into())
     }
@@ -4092,6 +4364,84 @@ scan) for i in 1 2 3; do echo "{\"event\":\"game\",\"id\":\"$i\",\"title\":\"Gam
         core.remove("own", true).await.unwrap();
         assert!(store.is_dir(), "the store's prefix stays");
         assert!(!prefixes.join("own").exists(), "Universe's own goes to the trash");
+    }
+
+    #[tokio::test]
+    async fn a_sources_launch_settings_import_fill_new_and_existing_games_and_manual_edits_stay() {
+        let dir = fake_source("");
+        let run = dir.path().join("sources/fake/run");
+        let write = |args: &str, env: &str, wrapper: &str| {
+            std::fs::write(
+                &run,
+                format!(
+                    "#!/bin/sh\ncase \"$1\" in\nscan) echo '{{\"event\":\"game\",\"id\":\"1\",\"title\":\"Configured\",\"owned\":true,\"installed\":true,\"dir\":\"/g/Configured\",\"exe\":\"g.exe\",\"args\":{args},\"env\":{env},\"wrapper\":\"{wrapper}\",\"working_dir\":\"bin\",\"dll_overrides\":{{\"d3d11.dll\":\"n,b\"}}}}' ;;\nesac\necho '{{\"event\":\"done\"}}'\n"
+                ),
+            )
+            .unwrap();
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&run, std::fs::Permissions::from_mode(0o755)).unwrap();
+        };
+        write(r#"["-a","b c"]"#, r#"{"MAKO_PROFILE":"2x FG"}"#, "/opt/mako-launch");
+        let core = open().await;
+        assert_eq!(core.source_scan("fake", None).await.unwrap(), ["configured"]);
+        let g = core.get("configured").await.unwrap().game;
+        assert_eq!(g.launch.args, ["-a", "b c"]);
+        assert_eq!(g.launch.env["MAKO_PROFILE"], "2x FG");
+        assert_eq!(g.launch.wrapper, "/opt/mako-launch");
+        assert_eq!(g.launch.working_dir, "/g/Configured/bin", "a relative working directory is under the install");
+        assert_eq!(g.launch.dll_overrides["d3d11"], "n,b");
+
+        write(r#"["-new"]"#, r#"{"MAKO_PROFILE":"3x FG"}"#, "/opt/mako2");
+        core.source_scan("fake", None).await.unwrap();
+        let g = core.get("configured").await.unwrap().game;
+        assert_eq!(
+            (g.launch.args.as_slice(), g.launch.env["MAKO_PROFILE"].as_str(), g.launch.wrapper.as_str()),
+            (&["-new".to_string()][..], "3x FG", "/opt/mako2"),
+            "an unedited import follows Steam"
+        );
+
+        core.set("configured", "launch.wrapper", "my-wrapper").await.unwrap();
+        write(r#"["-newer"]"#, r#"{"MAKO_PROFILE":"4x FG"}"#, "/opt/mako3");
+        core.source_scan("fake", None).await.unwrap();
+        let g = core.get("configured").await.unwrap().game;
+        assert_eq!((g.launch.env["MAKO_PROFILE"].as_str(), g.launch.wrapper.as_str()), ("4x FG", "my-wrapper"), "a value set by hand stays");
+        assert_eq!(g.launch.args, ["-newer"]);
+    }
+
+    #[tokio::test]
+    async fn an_existing_store_game_takes_its_changed_prefix_and_proton_until_edited() {
+        let dir = fake_source("");
+        let run = dir.path().join("sources/fake/run");
+        let write = |prefix: &str, proton: &str| {
+            std::fs::write(
+                &run,
+                format!(
+                    "#!/bin/sh\ncase \"$1\" in\nscan) echo '{{\"event\":\"game\",\"id\":\"1\",\"title\":\"Old\",\"owned\":true,\"installed\":true,\"dir\":\"/g/Old\",\"exe\":\"old.exe\",\"prefix\":\"{prefix}\",\"proton\":\"{proton}\"}}' ;;\nesac\necho '{{\"event\":\"done\"}}'\n"
+                ),
+            )
+            .unwrap();
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&run, std::fs::Permissions::from_mode(0o755)).unwrap();
+        };
+        write("/p/one", "/pr/one");
+        let mut old = Game::new("Old");
+        old.source.kind = "fake".into();
+        old.source.id = "1".into();
+        old.launch.exe = "/g/Old/old.exe".into();
+        old.save().unwrap();
+        let core = open().await;
+        core.source_scan("fake", None).await.unwrap();
+        let g = core.get("old").await.unwrap().game;
+        assert_eq!((g.launch.prefix.as_str(), g.launch.proton.as_str()), ("/p/one", "/pr/one"), "a game from before the import takes them when empty");
+        write("/p/two", "/pr/two");
+        core.source_scan("fake", None).await.unwrap();
+        let g = core.get("old").await.unwrap().game;
+        assert_eq!((g.launch.prefix.as_str(), g.launch.proton.as_str()), ("/p/two", "/pr/two"), "an unedited pick follows the store");
+        core.set("old", "launch.proton", "").await.unwrap();
+        write("/p/three", "/pr/three");
+        core.source_scan("fake", None).await.unwrap();
+        let g = core.get("old").await.unwrap().game;
+        assert_eq!((g.launch.prefix.as_str(), g.launch.proton.as_str()), ("/p/three", ""), "a value cleared by hand stays cleared");
     }
 
     #[tokio::test]

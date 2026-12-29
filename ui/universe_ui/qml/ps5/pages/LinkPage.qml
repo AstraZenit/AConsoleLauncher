@@ -52,14 +52,14 @@ FocusScope {
 
         Label {
             width: parent.width
-            text: "There is no browser here. Scan this with your phone to search on " + (page.site.label || "") + "."
+            text: api.language.tr(("There is no browser here. Scan this with your phone to search on " + (page.site.label || "") + "."), api.language.revision)
             wrapMode: Text.WordWrap
         }
 
         Label {
             objectName: "linkUrl"
             width: parent.width
-            text: page.site.url || ""
+            text: api.language.tr((page.site.url || ""), api.language.revision)
             color: Theme.textSecondary
             wrapMode: Text.WrapAnywhere
             maximumLineCount: 4

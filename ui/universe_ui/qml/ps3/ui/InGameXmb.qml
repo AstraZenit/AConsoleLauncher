@@ -866,7 +866,7 @@ FocusScope {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, xmb.width * 0.6)
-                    text: "For " + (xmb.session && xmb.session.title ? xmb.session.title : "this game") + " only"
+                    text: api.language.tr(("For " + (xmb.session && xmb.session.title ? xmb.session.title : "this game") + " only"), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -879,7 +879,7 @@ FocusScope {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "All Games"
+                    text: api.language.tr(("All Games"), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
             }

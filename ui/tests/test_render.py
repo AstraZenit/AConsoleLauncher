@@ -2827,6 +2827,36 @@ def test_game_updates_lists_the_games_behind_and_behind_y_the_ones_to_confirm(lo
     until(lambda: "the-technomancer" not in shown(), "confirmed, it leaves the list")
 
 
+@pytest.mark.parametrize("look", ["reprise"], indirect=True)
+def test_game_defaults_imports_from_steam_from_its_row(look, api, fake, monkeypatch):
+    calls = []
+    monkeypatch.setattr(fake.core, "scan", lambda source, progress=None: (calls.append(source), ["guilty-gear-strive"])[1])
+    settings = look.settings("launch")
+    rows = content_rows(settings)
+    row = next(r for r in rows if r.get("key") == "import_from")
+    assert (row["label"], row["display"], row["type"], row["choices"]) == ("Import from:", "Steam, Faugus, Lutris", "enum", ["Steam", "Faugus", "Lutris"])
+    activate(settings, rows, key="import_from")
+    menu = look.value_menu(settings)
+    until(lambda: menu.property("open") is True, "A opens the import choices")
+    look.press(Qt.Key.Key_Return)
+    until(lambda: calls == ["steam"], "picking Steam scans it")
+    until(lambda: (notices(look.engine)() or {}).get("text") == "Imported 1 game from Steam", "it says what arrived")
+
+
+@pytest.mark.parametrize("look", ["reprise"], indirect=True)
+def test_game_defaults_imports_from_faugus_from_its_row(look, api, fake):
+    fake.core._data["faugus"] = {"imported": ["configured"], "hours_imported": {"configured": 1.5}}
+    settings = look.settings("launch")
+    rows = content_rows(settings)
+    activate(settings, rows, key="import_from")
+    menu = look.value_menu(settings)
+    until(lambda: menu.property("open") is True, "A opens the import choices")
+    look.press(Qt.Key.Key_Down)
+    look.press(Qt.Key.Key_Return)
+    until(lambda: api.allGames.byId("configured") is not None, "picking Faugus brings its games in")
+    until(lambda: (notices(look.engine)() or {}).get("text") == "Imported 1 game from Faugus · 2 h of play", "it says what arrived and their play time")
+
+
 @pytest.mark.parametrize("look", CONSOLES, indirect=True)
 def test_the_consoles_updates_list_the_games_updated_by_hand_and_behind_a_switch_the_ones_to_confirm(look, api, fake):
     fake.core._game("the-technomancer")["version"] = dict(UNSURE)

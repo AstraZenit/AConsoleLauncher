@@ -239,7 +239,7 @@ FocusScope {
     Text {
         anchors.centerIn: parent
         visible: page.rows.length === 0
-        text: "No screenshots yet — X in the dock, or the pad's screenshot button."
+        text: api.language.tr(("No screenshots yet — X in the dock, or the pad's screenshot button."), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(26)

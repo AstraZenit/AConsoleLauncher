@@ -76,7 +76,7 @@ FocusScope {
 
         Text {
             width: parent.width
-            text: "No browser here. Scan this with your phone to search on " + (page.site.label || "") + "."
+            text: api.language.tr(("No browser here. Scan this with your phone to search on " + (page.site.label || "") + "."), api.language.revision)
             color: Theme.text
             lineHeight: 1.2
             wrapMode: Text.WordWrap
@@ -87,7 +87,7 @@ FocusScope {
         Text {
             objectName: "linkUrl"
             width: parent.width
-            text: page.site.url || ""
+            text: api.language.tr((page.site.url || ""), api.language.revision)
             color: Theme.textSecondary
             lineHeight: 1.2
             wrapMode: Text.WrapAnywhere

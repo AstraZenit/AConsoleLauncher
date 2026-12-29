@@ -81,14 +81,14 @@ FocusScope {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             maximumLineCount: 2
-            text: page.line ? page.line.title : page.game ? page.game.title : ""
+            text: api.language.tr((page.line ? page.line.title : page.game ? page.game.title : ""), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
 
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: page.entries.length === 0
-            text: "Not played yet"
+            text: api.language.tr(("Not played yet"), api.language.revision)
             color: Theme.textSecondary
         }
 
@@ -112,7 +112,7 @@ FocusScope {
 
                         width: parent.width / 2 - Theme.dp(20)
                         horizontalAlignment: Text.AlignRight
-                        text: parent.modelData.label
+                        text: api.language.tr((parent.modelData.label), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontRow)
                     }
@@ -122,7 +122,7 @@ FocusScope {
 
                         x: parent.width / 2 + Theme.dp(18)
                         width: parent.width - x - Theme.dp(96)
-                        text: parent.modelData.value
+                        text: api.language.tr((parent.modelData.value), api.language.revision)
                         font.pixelSize: Theme.sp(Theme.fontRow)
                     }
                 }

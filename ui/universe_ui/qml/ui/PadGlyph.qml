@@ -112,7 +112,7 @@ Item {
     Text {
         anchors.centerIn: canvas
         visible: root.art === null && root.spec.symbol === "" && root.spec.text !== ""
-        text: root.spec.text
+        text: api.language.tr((root.spec.text), api.language.revision)
         color: root.ink
         font.family: Theme.sans
         font.weight: Font.DemiBold

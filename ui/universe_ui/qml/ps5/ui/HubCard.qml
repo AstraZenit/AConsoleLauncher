@@ -115,7 +115,7 @@ Item {
         anchors.margins: Theme.dp(24)
         anchors.topMargin: card.badge !== "" ? Theme.dp(80) : Theme.dp(24)
         visible: card.body !== ""
-        text: card.body
+        text: api.language.tr((card.body), api.language.revision)
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
         elide: Text.ElideRight
@@ -141,7 +141,7 @@ Item {
         Label {
             width: parent.width
             visible: card.caption !== ""
-            text: card.caption
+            text: api.language.tr((card.caption), api.language.revision)
             color: Theme.textSecondary
             wrapMode: Text.WordWrap
             maximumLineCount: 2
@@ -152,7 +152,7 @@ Item {
         Label {
             width: parent.width
             visible: card.title !== ""
-            text: card.title
+            text: api.language.tr((card.title), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight

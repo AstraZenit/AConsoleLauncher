@@ -30,7 +30,7 @@ Item {
         x: Theme.dp(163)
         y: frame.titleY - height / 2
         width: parent.width - x - Theme.dp(96)
-        text: frame.title
+        text: api.language.tr((frame.title), api.language.revision)
         font.pixelSize: Theme.sp(Theme.fontRow)
     }
 

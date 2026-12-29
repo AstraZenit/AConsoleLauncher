@@ -47,6 +47,13 @@ FocusScope {
 
     // The first setup's choices come here: a file to pick, or the stores to choose among.
     function begin(start) {
+        if (start && start.indexOf("import:") === 0) {
+            var key = start.slice(7).toLowerCase();
+            activate(-1, {
+                key: key
+            });
+            return;
+        }
         if (start === "file") {
             activate(0, form.row(0));
             return;
@@ -79,8 +86,12 @@ FocusScope {
             if (ready)
                 api.screens.sources.pick(row.source);
             page.installRequested(row.source, ready ? "install" : "source");
+        } else if (row.key === "steam") {
+            importSource("steam");
         } else if (row.key === "lutris") {
-            importLutris();
+            importSource("lutris");
+        } else if (row.key === "faugus") {
+            importSource("faugus");
         } else if (row.key === "bring_back") {
             Sound.enter();
             cards.swapping = true;
@@ -112,39 +123,197 @@ FocusScope {
         });
     }
 
-    function importLutris() {
-        if (form.lutrisError !== "") {
-            Sound.edge();
-            page.message("Lutris was not found: " + form.lutrisError);
-            return;
-        }
-        if (!form.lutris) {
-            Sound.panel();
+    property var importSelection: ({})
+    property var importOptions: ({
+            launch: true,
+            playtime: true,
+            artwork: true
+        })
+    property string importSourceKey: ""
+
+    function gamesOf(key) {
+        return key === "steam" ? form.steam : key === "lutris" ? form.lutris : form.faugus;
+    }
+
+    function importErrorOf(key) {
+        return key === "steam" ? form.steamError : key === "lutris" ? form.lutrisError : form.faugusError;
+    }
+
+    function importName(key) {
+        return key === "steam" ? "Steam" : key === "lutris" ? "Lutris" : "Faugus";
+    }
+
+    function previewOf(key) {
+        if (key === "steam")
+            form.previewSteam();
+        else if (key === "lutris")
             form.previewLutris();
-            return;
-        }
-        var n = form.lutris.imported.length;
-        if (n === 0) {
+        else
+            form.previewFaugus();
+    }
+
+    function importSource(key) {
+        var err = importErrorOf(key);
+        if (err !== "") {
             Sound.edge();
-            page.message("Nothing new in Lutris");
+            page.message(importName(key) + " was not found: " + err);
             return;
         }
-        confirm.ask({
-            message: "Import " + n + (n === 1 ? " game" : " games") + " from Lutris?",
-            detail: "Their hours and artwork come along. Games already in the library are left as they are.",
-            yes: "Import"
-        }, function (yes) {
-            if (yes)
-                form.importLutris();
+        var games = gamesOf(key);
+        if (!games) {
+            Sound.panel();
+            previewOf(key);
+            return;
+        }
+        if (games.length === 0) {
+            Sound.edge();
+            page.message("Nothing new in " + importName(key));
+            return;
+        }
+        importSourceKey = key;
+        importSelection = ({});
+        openImportMenu(key, games);
+    }
+
+    function chooseFromMenu(title, labels, acts, onAct) {
+        editor.edit({
+            type: "enum",
+            key: "import_menu",
+            label: title,
+            value: labels[0],
+            choices: labels
+        }, function (value) {
+            var i = labels.indexOf(String(value));
+            if (i >= 0)
+                onAct(acts[i]);
         });
+    }
+
+    function selectedCount(games) {
+        return games.filter(function (g) {
+            return importSelection[g.id] === true;
+        }).length;
+    }
+
+    function openImportMenu(key, games) {
+        var n = selectedCount(games);
+        var opts = importOptions;
+        var labels = ["Import all (" + games.length + ")", "Import selected (" + n + ")", (opts.launch ? "✓ " : "") + "Launch settings (Mako/vkBasalt → checks)", (opts.playtime ? "✓ " : "") + "Play time", (opts.artwork ? "✓ " : "") + "Artwork", "Select all games", "Clear selection"];
+        var acts = ["all", "selected", "opt:launch", "opt:playtime", "opt:artwork", "sel-all", "sel-none"];
+        games.forEach(function (g) {
+            labels.push((importSelection[g.id] === true ? "✓ " : "• ") + g.title + (g.in_library ? "  (in library)" : ""));
+            acts.push("toggle:" + g.id);
+        });
+        chooseFromMenu("Import from " + importName(key) + " · " + n + " selected", labels, acts, function (act) {
+            handleImportMenu(key, games, act);
+        });
+    }
+
+    function openImportFor(key) {
+        if (page.form.busy || page.importSourceKey !== key)
+            return;
+        var games = gamesOf(key);
+        if (games && games.length > 0)
+            openImportMenu(key, games);
+    }
+
+    function handleImportMenu(key, games, act) {
+        if (!act)
+            return;
+        if (act === "all") {
+            runImport(key, games.map(function (g) {
+                return g.id;
+            }));
+            return;
+        }
+        if (act === "selected") {
+            var ids = games.filter(function (g) {
+                return importSelection[g.id] === true;
+            }).map(function (g) {
+                return g.id;
+            });
+            if (ids.length === 0) {
+                Sound.edge();
+                page.message("Select at least one game");
+                openImportMenu(key, games);
+                return;
+            }
+            runImport(key, ids);
+            return;
+        }
+        if (act === "opt:launch" || act === "opt:playtime" || act === "opt:artwork") {
+            var which = act.slice(4);
+            var next = Object.assign({}, importOptions);
+            next[which] = !next[which];
+            importOptions = next;
+            openImportMenu(key, games);
+            return;
+        }
+        if (act === "sel-all") {
+            var all = {};
+            games.forEach(function (g) {
+                all[g.id] = true;
+            });
+            importSelection = all;
+            openImportMenu(key, games);
+            return;
+        }
+        if (act === "sel-none") {
+            importSelection = ({});
+            openImportMenu(key, games);
+            return;
+        }
+        if (act.indexOf("toggle:") === 0) {
+            var id = act.slice(7);
+            var sel = Object.assign({}, importSelection);
+            if (sel[id])
+                delete sel[id];
+            else
+                sel[id] = true;
+            importSelection = sel;
+            openImportMenu(key, games);
+        }
+    }
+
+    function runImport(key, ids) {
+        Sound.enter();
+        var o = importOptions;
+        importSelection = ({});
+        importSourceKey = "";
+        if (key === "steam")
+            form.importSteam(ids, o.launch, o.playtime, o.artwork);
+        else if (key === "lutris")
+            form.importLutris(ids, o.launch, o.playtime, o.artwork);
+        else
+            form.importFaugus(ids, o.launch, o.playtime, o.artwork);
+    }
+
+    function importLutris() {
+        importSource("lutris");
+    }
+
+    function importFaugus() {
+        importSource("faugus");
+    }
+
+    function importSteam() {
+        importSource("steam");
     }
 
     Connections {
         target: page.form
         // A preview that just came back answers the press that asked for it.
         function onLutrisChanged() {
-            if (page.form.lutris && !page.form.busy && cards.currentRow && cards.currentRow.key === "lutris" && cards.activeFocus)
-                page.importLutris();
+            if (page.form.lutris && !page.form.busy)
+                page.openImportFor("lutris");
+        }
+        function onFaugusChanged() {
+            if (page.form.faugus && !page.form.busy)
+                page.openImportFor("faugus");
+        }
+        function onSteamChanged() {
+            if (page.form.steam && !page.form.busy)
+                page.openImportFor("steam");
         }
     }
 
@@ -167,7 +336,7 @@ FocusScope {
 
             Text {
                 width: parent.width
-                text: "Add a game"
+                text: api.language.tr(("Add a game"), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Bold
@@ -180,7 +349,7 @@ FocusScope {
             Text {
                 width: parent.width
                 visible: page.form.busy
-                text: "Reading the Lutris library…"
+                text: api.language.tr(("Reading the Lutris library…"), api.language.revision)
                 color: Theme.textMuted
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(21)

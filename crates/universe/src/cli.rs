@@ -357,7 +357,13 @@ pub enum Cmd {
         #[arg(long)]
         apply: bool,
     },
-    /// What other launchers (Lutris, Steam, Heroic) and the emulators' own folders hold on this machine, and what can be imported
+    /// Import the configured Faugus Launcher games (report only without --apply)
+    ImportFaugus {
+        /// Write the games, their launch settings and hours instead of reporting
+        #[arg(long)]
+        apply: bool,
+    },
+    /// What other launchers (Lutris, Faugus, Steam, Heroic) and the emulators' own folders hold on this machine, and what can be imported
     Discover,
     /// Check prerequisites of the core, the enabled modules and sources; past a config.toml that does not read, on the defaults
     Doctor,
@@ -566,6 +572,8 @@ pub enum MediaCmd {
         /// Image file or http(s) URL, placed under the game's media/picked/
         source: String,
     },
+    /// Use the game's own .ico icon (from its executable or a file beside it) as the square cover
+    Icon,
     /// Remove a slot's pick, so it shows the fetched default again
     Unset {
         #[arg(value_parser = MEDIA_SLOTS)]
@@ -2208,6 +2216,10 @@ pub async fn run(cli: Cli) -> anyhow::Result<()> {
                     };
                     done(json, format!("{id}: {slot} → {placed}"), serde_json::json!({"id": id, "slot": slot, "path": placed}))?;
                 }
+                MediaCmd::Icon => {
+                    let placed = core.media_set_square_icon(&id).await?;
+                    done(json, format!("{id}: square → {placed}"), serde_json::json!({"id": id, "slot": "square", "path": placed}))?;
+                }
                 MediaCmd::Unset { slot } => {
                     let gone = core.media_unset(&id, &slot).await?;
                     let said = if gone { format!("{id}: {slot} override removed") } else { format!("{id}: {slot} had no override") };
@@ -2479,6 +2491,36 @@ pub async fn run(cli: Cli) -> anyhow::Result<()> {
                 }
             }
             println!("{t}");
+            if !apply {
+                println!("{}", "run with --apply to write games/*/game.toml".dimmed());
+            }
+        }
+        Cmd::ImportFaugus { apply } => {
+            let imported = core.import_faugus(apply).await?;
+            if apply {
+                fetch_art(&core, json, &imported.imported).await;
+            }
+            let report = serde_json::to_value(imported)?;
+            if json && apply {
+                let n = report["imported"].as_array().map_or(0, |a| a.len());
+                return done(json, format!("imported {n}"), &report);
+            }
+            if json {
+                return print_json(&report);
+            }
+            let n = |k: &str| report[k].as_array().map(|a| a.len()).unwrap_or(0);
+            println!(
+                "{} imported {}, skipped (already present) {}, updated {}",
+                if apply { "applied:" } else { "dry run:" },
+                n("imported"),
+                n("skipped"),
+                n("updated")
+            );
+            if let Some(h) = report["hours_imported"].as_object() {
+                for (k, v) in h {
+                    println!("  hours {k}: {v}");
+                }
+            }
             if !apply {
                 println!("{}", "run with --apply to write games/*/game.toml".dimmed());
             }

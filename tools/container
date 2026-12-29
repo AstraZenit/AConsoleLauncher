@@ -70,7 +70,7 @@ tty=()
     -e CARGO_HOME=/cache/cargo -e CARGO_TARGET_DIR=/cache/target -e PIP_CACHE_DIR=/cache/pip -e SMOKE_OUT=/out/desktop-smoke -e DISTRO_OUT=/out \
     "$image" bash -c '
         mkdir -p /src /cache/cargo /cache/target
-        tar -C /repo --exclude=./target --exclude=./.venv --exclude="./.dev*" --exclude=./.git --exclude=./.claude -cf - . | tar -C /src -xf -
+        tar -C /repo --exclude=./target --exclude=./.venv --exclude="./.dev*" --exclude=./.git --exclude=./.opencode -cf - . | tar -C /src -xf -
         chown -R ci /src /cache /out
         cd /src
         runuser -u ci -- env HOME=/home/ci "$@"

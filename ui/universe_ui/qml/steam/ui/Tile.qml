@@ -145,7 +145,7 @@ Item {
             anchors.centerIn: parent
             width: parent.width - Math.round(Theme.dp(40) * tile.titleScale)
             visible: !tile.empty && tile.shown === "none"
-            text: tile.empty ? "" : tile.game.title
+            text: api.language.tr((tile.empty ? "" : tile.game.title), api.language.revision)
             color: Theme.artInk
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap

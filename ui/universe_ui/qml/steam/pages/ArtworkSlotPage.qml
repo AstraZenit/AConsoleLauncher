@@ -66,7 +66,7 @@ Kit.ArtworkSlotPage {
                 Label {
                     anchors.centerIn: parent
                     visible: entry.kind === "more" || entry.kind === "key"
-                    text: "+"
+                    text: api.language.tr(("+"), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontTitle)
                     color: Theme.textSecondary
                 }
@@ -83,7 +83,7 @@ Kit.ArtworkSlotPage {
                 anchors.topMargin: Theme.dp(Theme.ringRoom) + Theme.dp(4)
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: entry.caption
+                text: api.language.tr((entry.caption), api.language.revision)
                 color: entry.kind === "now" && page.picked ? Theme.accent : Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontTiny)
                 lineHeight: 1.2

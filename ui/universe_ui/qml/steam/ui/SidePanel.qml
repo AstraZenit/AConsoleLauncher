@@ -55,7 +55,7 @@ Item {
         Label {
             width: parent.width
             visible: panel.subtitle !== ""
-            text: panel.subtitle.toUpperCase()
+            text: api.language.tr((panel.subtitle.toUpperCase()), api.language.revision)
             color: Theme.textMuted
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -65,7 +65,7 @@ Item {
 
         Label {
             width: parent.width
-            text: panel.title
+            text: api.language.tr((panel.title), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight

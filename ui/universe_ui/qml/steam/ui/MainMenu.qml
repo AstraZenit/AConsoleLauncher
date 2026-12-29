@@ -171,7 +171,7 @@ Drawer {
                                 anchors.bottomMargin: Theme.dp(8)
                                 width: parent.width - x * 2
                                 visible: line.starts && text !== ""
-                                text: line.entry.section || ""
+                                text: api.language.tr((line.entry.section || ""), api.language.revision)
                                 elide: Text.ElideRight
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -256,7 +256,7 @@ Drawer {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: (column.iconed ? mainMenu.sideWidth : column.width) - x - Theme.dp(48)
                                     opacity: column.iconed ? (column.width - mainMenu.railWidth) / (mainMenu.sideWidth - mainMenu.railWidth) : 1
-                                    text: line.entry.label
+                                    text: api.language.tr((line.entry.label), api.language.revision)
                                     wrapMode: Text.WordWrap
                                     maximumLineCount: 2
                                     elide: Text.ElideRight
@@ -315,7 +315,7 @@ Drawer {
                 width: parent.width - x * 2
                 anchors.verticalCenter: parent.verticalCenter
                 visible: logo.status !== Image.Ready
-                text: mainMenu.game ? mainMenu.game.title : mainMenu.title
+                text: api.language.tr((mainMenu.game ? mainMenu.game.title : mainMenu.title), api.language.revision)
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3

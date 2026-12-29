@@ -93,7 +93,7 @@ Item {
         x: Math.round((bubble.plateWidth - width) / 2)
         y: Math.round((bubble.below ? bubble.point : 0) + (bubble.plateHeight - height) / 2)
         width: Math.min(implicitWidth, Theme.dp(826))
-        text: bubble.text
+        text: api.language.tr((bubble.text), api.language.revision)
         color: Theme.hc("#383b3a", "#101010", "#101010")
         font.family: Theme.sans
         font.weight: Font.Medium

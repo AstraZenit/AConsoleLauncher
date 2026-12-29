@@ -412,13 +412,13 @@ FocusScope {
             spacing: Theme.dp(4)
 
             CapsLabel {
-                text: page.runner !== "" ? "RUNNER" : page.source !== "" ? "SOURCE" : page.updates ? "GAME DEFAULTS" : page.store ? "GET MORE" : page.addon !== "" ? "ADD-ON" : "MODULE"
+                text: api.language.tr((page.runner !== "" ? "RUNNER" : page.source !== "" ? "SOURCE" : page.updates ? "GAME DEFAULTS" : page.store ? "GET MORE" : page.addon !== "" ? "ADD-ON" : "MODULE"), api.language.revision)
             }
 
             Text {
                 textFormat: Text.PlainText
                 width: parent.width
-                text: page.info ? page.info.name || "" : ""
+                text: api.language.tr((page.info ? page.info.name || "" : ""), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Bold
@@ -431,7 +431,7 @@ FocusScope {
             Text {
                 width: parent.width
                 visible: text !== ""
-                text: page.info ? Details.metaLine(page.info, "#e0655a") : ""
+                text: api.language.tr((page.info ? Details.metaLine(page.info, "#e0655a") : ""), api.language.revision)
                 textFormat: Text.StyledText
                 color: Theme.textMuted
                 font.family: Theme.sans
@@ -445,7 +445,7 @@ FocusScope {
                 textFormat: Text.PlainText
                 width: parent.width
                 visible: text !== ""
-                text: page.info ? page.info.description || "" : ""
+                text: api.language.tr((page.info ? page.info.description || "" : ""), api.language.revision)
                 color: Theme.textMuted
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(21)

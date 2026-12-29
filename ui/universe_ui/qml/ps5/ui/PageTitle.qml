@@ -47,7 +47,7 @@ Item {
         anchors.verticalCenter: header.badged ? slot.verticalCenter : undefined
         y: header.badged ? 0 : Theme.dp(72)
         width: trailingText.x - x - Theme.dp(40)
-        text: header.title
+        text: api.language.tr((header.title), api.language.revision)
         elide: Text.ElideRight
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Theme.dp(14)
@@ -60,7 +60,7 @@ Item {
         anchors.rightMargin: Theme.dp(Theme.columnRight)
         y: header.badged ? slot.y + (slot.height - height) / 2 : Theme.dp(84)
         width: Math.max(0, Math.min(implicitWidth, header.width - anchors.rightMargin - titleText.x - Math.min(titleText.implicitWidth, header.width / 2) - Theme.dp(40)))
-        text: header.trailing
+        text: api.language.tr((header.trailing), api.language.revision)
         elide: Text.ElideMiddle
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Theme.dp(14)

@@ -245,13 +245,19 @@ FocusScope {
                 icon: "download",
                 label: "Fetch missing art",
                 action: "fetch"
-            },
-            {
-                icon: "folder",
-                label: "Use a file…",
-                action: "file"
             }
         ];
+        if (currentSlot === "square")
+            items.push({
+                icon: "image",
+                label: "Use the game icon",
+                action: "icon"
+            });
+        items.push({
+            icon: "folder",
+            label: "Use a file…",
+            action: "file"
+        });
         if (picked)
             items.push({
                 icon: "refresh",
@@ -274,6 +280,10 @@ FocusScope {
             } else if (action === "fetch") {
                 Sound.enter();
                 form.refresh();
+                page.forceActiveFocus();
+            } else if (action === "icon") {
+                Sound.enter();
+                form.useGameIcon("square");
                 page.forceActiveFocus();
             } else if (action === "file") {
                 if (api.keys.mode === "pad")
@@ -402,7 +412,7 @@ FocusScope {
             anchors.top: artFrame.bottom
             anchors.topMargin: Theme.dp(22)
             width: artFrame.width + page.cardGap - Theme.dp(16)
-            text: card.modelData.label
+            text: api.language.tr((card.modelData.label), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.DemiBold
@@ -417,7 +427,7 @@ FocusScope {
             anchors.top: artFrame.bottom
             anchors.topMargin: Theme.dp(54)
             width: artFrame.width + page.cardGap - Theme.dp(16)
-            text: page.uses[card.modelData.slot] || ""
+            text: api.language.tr((page.uses[card.modelData.slot] || ""), api.language.revision)
             color: Theme.textMuted
             font.family: Theme.sans
             font.pixelSize: Theme.sp(18)
@@ -561,7 +571,7 @@ FocusScope {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: page.form.entryDiffers
-                text: page.form.entry
+                text: api.language.tr((page.form.entry), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -574,7 +584,7 @@ FocusScope {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: page.candidates.length === 0
-                text: page.form.candidatesBusy ? "Fetching…" : page.form.matched ? "Nothing for this slot" : "No match"
+                text: api.language.tr((page.form.candidatesBusy ? "Fetching…" : page.form.matched ? "Nothing for this slot" : "No match"), api.language.revision)
                 color: Theme.textMuted
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(19)
@@ -670,7 +680,7 @@ FocusScope {
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: page.form.candidatesBusy ? "…" : "+"
+                                text: api.language.tr((page.form.candidatesBusy ? "…" : "+"), api.language.revision)
                                 color: Theme.text
                                 font.family: Theme.sans
                                 font.weight: Font.Bold
@@ -679,7 +689,7 @@ FocusScope {
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "more"
+                                text: api.language.tr(("more"), api.language.revision)
                                 color: Theme.textSecondary
                                 font.family: Theme.sans
                                 font.pixelSize: Theme.sp(19)
@@ -694,7 +704,7 @@ FocusScope {
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "+"
+                                text: api.language.tr(("+"), api.language.revision)
                                 color: Theme.text
                                 font.family: Theme.sans
                                 font.weight: Font.Bold
@@ -704,7 +714,7 @@ FocusScope {
                             Text {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
-                                text: "Add a SteamGridDB key for more art"
+                                text: api.language.tr(("Add a SteamGridDB key for more art"), api.language.revision)
                                 color: Theme.textSecondary
                                 font.family: Theme.sans
                                 font.pixelSize: Theme.sp(17)
@@ -726,7 +736,7 @@ FocusScope {
                             Text {
                                 id: votes
                                 anchors.centerIn: parent
-                                text: cand ? (cand.votes > 0 ? "▲ " + cand.votes : cand.providerLabel) : ""
+                                text: api.language.tr((cand ? (cand.votes > 0 ? "▲ " + cand.votes : cand.providerLabel) : ""), api.language.revision)
                                 color: Theme.text
                                 font.family: Theme.sans
                                 font.weight: Font.DemiBold
@@ -802,7 +812,7 @@ FocusScope {
             anchors.topMargin: Theme.dp(12)
             anchors.horizontalCenter: parent.horizontalCenter
             width: hits.inner
-            text: page.searching ? "Searching " + page.form.catalogue + "…" : page.form.searchError !== "" ? page.form.searchError : page.form.hits.length === 0 ? "Nothing matched — Y searches with another name." : "The candidates and the next fetch follow the one you pick."
+            text: api.language.tr((page.searching ? "Searching " + page.form.catalogue + "…" : page.form.searchError !== "" ? page.form.searchError : page.form.hits.length === 0 ? "Nothing matched — Y searches with another name." : "The candidates and the next fetch follow the one you pick."), api.language.revision)
             color: Theme.textSecondary
             font.family: Theme.sans
             font.pixelSize: Theme.sp(21)
@@ -864,7 +874,7 @@ FocusScope {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Math.min(implicitWidth, parent.width - (current.visible ? current.width + parent.spacing : 0))
-                            text: modelData.name
+                            text: api.language.tr((modelData.name), api.language.revision)
                             color: lit ? Theme.onLight : Theme.text
                             font.family: Theme.sans
                             font.weight: Font.DemiBold
@@ -890,7 +900,7 @@ FocusScope {
                         anchors.right: parent.right
                         anchors.rightMargin: Theme.dp(22)
                         anchors.verticalCenter: parent.verticalCenter
-                        text: (modelData.year > 0 ? modelData.year + "  " : "") + (modelData.verified ? "✓  " : "") + "#" + modelData.id
+                        text: api.language.tr(((modelData.year > 0 ? modelData.year + "  " : "") + (modelData.verified ? "✓  " : "") + "#" + modelData.id), api.language.revision)
                         color: lit ? Qt.rgba(0.063, 0.067, 0.086, 0.7) : Theme.textMuted
                         font.family: Theme.sans
                         font.pixelSize: Theme.sp(19)

@@ -50,7 +50,7 @@ Item {
             anchors.rightMargin: 12 * root.unit
             anchors.top: parent.top
             anchors.topMargin: 15 * root.unit
-            text: api.home.volumeOutput
+            text: api.language.tr((api.home.volumeOutput), api.language.revision)
             color: "#ffffff"
             font.family: Theme.family
             elide: Text.ElideRight
@@ -67,7 +67,7 @@ Item {
             anchors.rightMargin: 28 * root.unit
             anchors.top: parent.top
             anchors.topMargin: 15 * root.unit
-            text: api.home.volumePercent + "%"
+            text: api.language.tr((api.home.volumePercent + "%"), api.language.revision)
             color: "#b8ffffff"
             font.family: Theme.family
             opacity: api.home.muted ? 0.45 : 1

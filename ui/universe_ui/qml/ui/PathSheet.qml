@@ -189,7 +189,7 @@ Sheet {
         anchors.topMargin: Theme.dp(10)
         anchors.horizontalCenter: parent.horizontalCenter
         width: sheet.inner
-        text: sheet.browser.display(sheet.browser.path)
+        text: api.language.tr((sheet.browser.display(sheet.browser.path)), api.language.revision)
         color: Theme.text
         font.family: Theme.sans
         font.weight: Font.Bold
@@ -263,7 +263,7 @@ Sheet {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.dp(20)
                 anchors.verticalCenter: parent.verticalCenter
-                text: row.up ? (sheet.browser.atRoot ? "/" : "‹ ..") : (row.entry ? row.entry.name : "")
+                text: api.language.tr((row.up ? (sheet.browser.atRoot ? "/" : "‹ ..") : (row.entry ? row.entry.name : "")), api.language.revision)
                 color: row.up && sheet.browser.atRoot ? (row.focused ? row.ink : Theme.textMuted) : row.ink
                 font.family: Theme.sans
                 font.weight: row.focused ? Font.DemiBold : Font.Medium
@@ -278,7 +278,7 @@ Sheet {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: sheet.rowHeight / 2
             visible: sheet.entries.length === 0
-            text: sheet.files ? "Nothing here." : "No folders here."
+            text: api.language.tr((sheet.files ? "Nothing here." : "No folders here."), api.language.revision)
             color: Theme.textMuted
             font.family: Theme.sans
             font.pixelSize: Theme.sp(22)

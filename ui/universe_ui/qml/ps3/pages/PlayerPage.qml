@@ -292,7 +292,7 @@ FocusScope {
 
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: page.gone ? "This recording is gone." : "This recording cannot be played."
+            text: api.language.tr((page.gone ? "This recording is gone." : "This recording cannot be played."), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
 
@@ -300,7 +300,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(implicitWidth, page.width - Theme.dp(400))
             visible: page.row !== null
-            text: page.row ? page.row.path : ""
+            text: api.language.tr((page.row ? page.row.path : ""), api.language.revision)
             color: Theme.textSecondary
             elide: Text.ElideMiddle
             font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -359,20 +359,20 @@ FocusScope {
 
             Label {
                 width: parent.width
-                text: page.row ? page.row.gameTitle : ""
+                text: api.language.tr((page.row ? page.row.gameTitle : ""), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontTitle)
             }
 
             Label {
                 width: parent.width
-                text: page.row ? [page.row.dateText, page.row.sizeText, page.siblings.length > 1 ? (page.at + 1) + " / " + page.siblings.length : ""].filter(Boolean).join("   ") : ""
+                text: api.language.tr((page.row ? [page.row.dateText, page.row.sizeText, page.siblings.length > 1 ? (page.at + 1) + " / " + page.siblings.length : ""].filter(Boolean).join("   ") : ""), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
 
             Label {
                 width: parent.width
                 visible: page.details
-                text: page.row ? page.row.path : ""
+                text: api.language.tr((page.row ? page.row.path : ""), api.language.revision)
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 maximumLineCount: 3
                 font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -390,7 +390,7 @@ FocusScope {
             Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignRight
-                text: page.entry ? page.entry.title || "" : ""
+                text: api.language.tr((page.entry ? page.entry.title || "" : ""), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
                 bold: true
             }
@@ -399,7 +399,7 @@ FocusScope {
                 width: parent.width
                 horizontalAlignment: Text.AlignRight
                 visible: text !== ""
-                text: page.entry && page.entry.next_up ? "Next up: " + page.entry.next_up : ""
+                text: api.language.tr((page.entry && page.entry.next_up ? "Next up: " + page.entry.next_up : ""), api.language.revision)
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3
                 font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -425,7 +425,7 @@ FocusScope {
             Label {
                 id: clockText
                 x: Theme.dp(44)
-                text: page.stamp(page.shownPos) + " / " + page.stamp(page.duration)
+                text: api.language.tr((page.stamp(page.shownPos) + " / " + page.stamp(page.duration)), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
 

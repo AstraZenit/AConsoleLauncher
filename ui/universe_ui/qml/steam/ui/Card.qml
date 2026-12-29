@@ -17,7 +17,7 @@ Column {
     z: focused ? 2 : 1
 
     Label {
-        text: card.entry.label
+        text: api.language.tr((card.entry.label), api.language.revision)
         color: Theme.newsLabel
         font.pixelSize: Theme.sp(Theme.fontTiny)
         font.weight: Font.ExtraBold
@@ -78,7 +78,7 @@ Column {
             Label {
                 width: parent.width
                 visible: text !== ""
-                text: card.entry.meta || ""
+                text: api.language.tr((card.entry.meta || ""), api.language.revision)
                 color: Theme.textMuted
                 elide: Text.ElideRight
                 font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -86,7 +86,7 @@ Column {
 
             Label {
                 width: parent.width
-                text: card.entry.title || ""
+                text: api.language.tr((card.entry.title || ""), api.language.revision)
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -97,7 +97,7 @@ Column {
             Label {
                 width: parent.width
                 visible: text !== ""
-                text: card.entry.sub || ""
+                text: api.language.tr((card.entry.sub || ""), api.language.revision)
                 color: Theme.textSecondary
                 elide: Text.ElideRight
                 font.pixelSize: Theme.sp(Theme.fontSmall)

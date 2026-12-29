@@ -140,6 +140,18 @@ def appinfo_bytes(apps, version=29):
     return struct.pack("<IIq", 0x07564429, 1, 16 + len(entries)) + bytes(entries) + table
 
 
+def shard_bytes(apps, index=0, shards=1):
+    strings, entries, data = [], [], bytearray()
+    for appid, fields in apps.items():
+        blob = b"\0" * 20 + kv_bytes({"appinfo": {"appid": appid, **fields}}, strings)
+        entries.append((appid, len(data), len(blob)))
+        data += blob
+    table = b"".join(name.encode() + b"\0" for name in strings)
+    index_bytes = b"".join(struct.pack("<4I", appid, offset, size, 0) for appid, offset, size in entries)
+    header = struct.pack("<11I", 0x0756442A, 1, index, shards, len(entries), len(index_bytes), len(strings), len(table), len(data), 0, 0)
+    return header + index_bytes + table + bytes(data)
+
+
 def manifest_text(appid, name, installdir, flags=4, depots=(), **extra):
     fields = {"appid": appid, "name": name, "StateFlags": flags, "installdir": installdir, "LastOwner": STEAMID, **extra}
     lines = ['"AppState"', "{", *(f'\t"{k}"\t\t"{v}"' for k, v in fields.items())]
@@ -329,6 +341,164 @@ def test_a_windows_depot_picks_the_windows_program_and_steams_prefix(src, env, r
     settings(shared_prefix=False)
     _, events, _ = run("scan")
     assert {"prefix", "proton"}.isdisjoint(games(events)["48700"]), "off, the game gets a prefix of Universe's own"
+
+
+def write_localconfig(env, options, account=ACCOUNT):
+    folder = env["root"] / "userdata" / account / "config"
+    folder.mkdir(parents=True, exist_ok=True)
+    apps = "\n".join(f'\t\t\t\t\t"{appid}"\n\t\t\t\t\t{{\n\t\t\t\t\t\t"LaunchOptions"\t\t{json.dumps(value)}\n\t\t\t\t\t}}' for appid, value in options.items())
+    (folder / "localconfig.vdf").write_text(
+        '"UserLocalConfigStore"\n{\n\t"Software"\n\t{\n\t\t"Valve"\n\t\t{\n\t\t\t"Steam"\n\t\t\t{\n'
+        f'\t\t\t\t"apps"\n\t\t\t\t{{\n{apps}\n\t\t\t\t}}\n'
+        "\t\t\t}\n\t\t}\n\t}\n}\n"
+    )
+
+
+def test_scan_imports_each_games_steam_launch_options(src, env, run):
+    install(env["root"], 582160, "Assassin's Creed Origins", "Assassins Creed Origins", files=("ACOrigins.exe",))
+    write_localconfig(env, {582160: "MAKO_PROFILE='2x FG' '/opt/mako-launch' %command% -dx11 \"--foo bar\"", 48700: "-windowed -novid"})
+    write_localconfig(env, {582160: "-other %command%"}, account="1001")
+    _, events, _ = run("scan")
+    found = games(events)
+    origins = found["582160"]
+    assert origins["env"] == {"MAKO_PROFILE": "2x FG"}
+    assert origins["wrapper"] == "/opt/mako-launch"
+    assert origins["args"] == ["-dx11", "--foo bar"]
+    assert "args" not in found["480"] and "env" not in found["480"], "a game with no saved launch options gets none"
+    warband = found["48700"]
+    assert warband["args"] == ["-windowed", "-novid"] and "wrapper" not in warband and "env" not in warband
+
+
+def test_scan_reads_launch_working_directory_and_skips_broken_options(src, env, run):
+    apps = {
+        **APPS,
+        582160: {
+            **APPS[582160],
+            "config": {
+                **APPS[582160]["config"],
+                "launch": {
+                    "0": {**APPS[582160]["config"]["launch"]["0"], "workingdir": "Binaries"},
+                    "1": APPS[582160]["config"]["launch"]["1"],
+                },
+            },
+        },
+    }
+    (env["root"] / "appcache" / "appinfo.vdf").write_bytes(appinfo_bytes(apps))
+    install(env["root"], 582160, "Assassin's Creed Origins", "Assassins Creed Origins", files=("ACOrigins.exe",))
+    write_localconfig(env, {582160: "'unterminated %command%"})
+    code, events, err = run("scan")
+    assert code == 0
+    origins = games(events)["582160"]
+    assert origins["working_dir"] == str(env["root"] / "steamapps" / "common" / "Assassins Creed Origins" / "Binaries")
+    assert not any(k in origins for k in ("args", "env", "wrapper")), "broken quoting imports nothing"
+    assert "launch options ignored" in err
+
+
+def test_a_launch_entry_marked_with_a_beta_key_is_used_when_it_is_the_only_one(src, env, run, tmp_path):
+    folder = tmp_path / "game"
+    folder.mkdir()
+    (folder / "GGST.exe").write_bytes(b"MZ")
+    beta = {"config": {"launch": {"0": {"executable": "GGST.exe", "type": "default", "config": {"oslist": "windows", "BetaKey": "debug"}}}}}
+    assert src.launch_entry(beta, "windows", folder)["executable"] == "GGST.exe", "Steam marks some release entries with a beta key"
+    both = {
+        "config": {
+            "launch": {
+                "0": {"executable": "GGST.exe", "type": "default", "config": {"oslist": "windows", "BetaKey": "debug"}},
+                "1": {"executable": "GGST.exe", "type": "default", "config": {"oslist": "windows"}},
+            }
+        }
+    }
+    assert src.launch_entry(both, "windows", folder)["config"].get("BetaKey") is None, "a release entry still wins over a beta one"
+
+
+def test_launch_options_without_command_are_arguments_and_config_vdf_is_the_fallback(src, env, run):
+    config = env["root"] / "config" / "config.vdf"
+    text = config.read_text()
+    config.write_text(
+        text.replace(
+            '"CompatToolMapping"',
+            '"apps"\n\t\t\t\t{\n\t\t\t\t\t"48700"\n\t\t\t\t\t{\n\t\t\t\t\t\t"LaunchOptions"\t\t"-legacy"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t"CompatToolMapping"',
+            1,
+        )
+    )
+    _, events, _ = run("scan")
+    assert games(events)["48700"]["args"] == ["-legacy"]
+
+
+def test_scan_imports_nonsteam_shortcuts_with_their_compat_tool_and_launch_options(src, env, run, monkeypatch):
+    external = env["tmp"] / "External" / "FIFA 22"
+    external.mkdir(parents=True)
+    (external / "FIFA22.exe").write_bytes(b"MZ")
+    tool = env["tmp"] / "compat" / "proton-cachyos-slr"
+    tool.mkdir(parents=True)
+    (tool / "proton").write_text("")
+    (tool / "compatibilitytool.vdf").write_text(
+        '"compatibilitytools"\n{\n\t"compat_tools"\n\t{\n\t\t"proton-cachyos-slr"\n\t\t{\n\t\t\t"install_path"\t\t"."\n\t\t}\n\t}\n}\n'
+    )
+    monkeypatch.setenv("STEAM_EXTRA_COMPAT_TOOLS_PATHS", str(tool.parent))
+    compat = env["root"] / "steamapps" / "compatdata" / "2845056375"
+    compat.mkdir(parents=True)
+    config = env["root"] / "config" / "config.vdf"
+    config.write_text(
+        '"InstallConfigStore"\n{\n\t"Software"\n\t{\n\t\t"Valve"\n\t\t{\n\t\t\t"Steam"\n\t\t\t{\n'
+        '\t\t\t\t"CompatToolMapping"\n\t\t\t\t{\n\t\t\t\t\t"2845056375"\n\t\t\t\t\t{\n'
+        '\t\t\t\t\t\t"name"\t\t"proton-cachyos-slr"\n\t\t\t\t\t}\n\t\t\t\t\t"0"\n\t\t\t\t\t{\n'
+        '\t\t\t\t\t\t"name"\t\t"GE-Proton10-1"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n'
+    )
+    # The shortcut's appid is a signed int32 in shortcuts.vdf; Steam keys its compat mapping by the unsigned id.
+    src.compat_mapping.cache_clear()
+    home_script = env["tmp"] / "native-game"
+    home_script.write_text("#!/bin/sh\n")
+    shortcuts = {
+        "0": {
+            "appid": -1449910921,
+            "AppName": "FIFA 22",
+            "Exe": '"' + str(external / "FIFA22.exe") + '"',
+            "StartDir": '"' + str(external) + '/"',
+            "LaunchOptions": "MAKO_PROFILE='2x FG' '/home/astra/.local/bin/mako-launch' %command%",
+        },
+        "1": {
+            "appid": -1709495235,
+            "appname": "Native Shortcut",
+            "exe": '"' + str(home_script) + '"',
+            "StartDir": '"' + str(env["tmp"]) + '/"',
+            "LaunchOptions": "--fullscreen",
+        },
+    }
+    folder = env["root"] / "userdata" / ACCOUNT / "config"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "shortcuts.vdf").write_bytes(kv_bytes({"shortcuts": shortcuts}))
+    _, events, _ = run("scan")
+    found = games(events)
+    fifa = found[str(2845056375)]
+    assert fifa["title"] == "FIFA 22"
+    assert (fifa["dir"], fifa["exe"]) == (str(external), "FIFA22.exe")
+    assert fifa["working_dir"] == str(external)
+    assert fifa["env"] == {"MAKO_PROFILE": "2x FG"}
+    assert fifa["wrapper"] == "/home/astra/.local/bin/mako-launch"
+    assert fifa["proton"] == str(tool)
+    assert fifa["prefix"] == str(compat)
+    assert "runner" not in fifa, "a Windows shortcut runs through Proton"
+    native = found[str(2585472061)]
+    assert (native["runner"], native["args"], native["working_dir"]) == ("linux", ["--fullscreen"], str(env["tmp"]))
+    assert {"prefix", "proton"}.isdisjoint(native)
+
+
+def test_scan_reads_the_sharded_appinfo_steam_writes_since_version_42(src, env, run):
+    (env["root"] / "appcache" / "appinfo.vdf").unlink()
+    folder = env["root"] / "appcache" / "appinfo"
+    folder.mkdir()
+    items = list(APPS.items())
+    (folder / "appinfo_00.vdf").write_bytes(shard_bytes(dict(items[::2]), 0, 2))
+    (folder / "appinfo_01.vdf").write_bytes(shard_bytes(dict(items[1::2]), 1, 2))
+    install(env["root"], 582160, "Assassin's Creed Origins", "Assassins Creed Origins", files=("ACOrigins.exe",))
+    code, events, _ = run("scan")
+    assert code == 0
+    found = games(events)
+    assert found["480"]["exe"] == "SteamworksExample.exe"
+    assert (found["48700"]["runner"], found["48700"]["exe"]) == ("linux", "mb_warband_linux"), "the Linux entry, from its shard"
+    assert found["582160"]["exe"] == "ACOrigins.exe"
+    assert found["480"]["proton"].endswith("Proton 10.0"), "the SteamPlay manifest in its own shard still picks Proton"
 
 
 def test_library_lists_the_owned_games_with_the_installed_ones(web, src, env, run, monkeypatch):
@@ -526,6 +696,9 @@ def test_pre_launch_links_steams_client_into_the_prefix_and_hands_the_arguments(
     env_file = hook_env(env, monkeypatch, "582160", "proton", folder / "ACOrigins.exe", prefix)
     assert src.main(["pre-launch"]) == 0
     assert shlex.split(env_lines(env_file)["UNIVERSE_GAME_ARGS"]) == ["-uplay_steam_mode", "C:\\a b"], "Windows quoting, backslashes kept"
+    assert env_lines(env_file)["STEAM_COMPAT_CLIENT_INSTALL_PATH"] == str(env["root"])
+    assert env_lines(env_file)["UMU_USE_STEAM"] == "1", "a Steam game runs through Proton's steam.exe so SteamAPI finds the client"
+    assert env_lines(env_file)["UNIVERSE_STEAM_CLIENT"] == "1", "the launcher re-enables lsteamclient after Proton disables it"
     steam_dir = prefix / "drive_c" / "Program Files (x86)" / "Steam"
     assert os.readlink(steam_dir / "steamclient.dll") == str(env["root"] / "legacycompat" / "steamclient.dll")
     assert os.readlink(steam_dir / "steam.exe") == str(env["root"] / "legacycompat" / "SteamService.exe")
@@ -554,6 +727,19 @@ def test_pre_launch_names_the_app_to_a_native_game_and_warns_of_steamstub(src, e
     wrapped.write_bytes(pe_with(b".rdata"))
     src.main(["pre-launch"])
     assert "SteamStub" not in capsys.readouterr().err
+
+
+def test_pre_launch_keeps_a_nonsteam_shortcut_on_proton_s_umu_path(src, env, monkeypatch, client):
+    folder = env["tmp"] / "external"
+    folder.mkdir()
+    exe = folder / "Game.exe"
+    exe.write_bytes(b"MZ")
+    env_file = hook_env(env, monkeypatch, "2845056375", "proton", exe, env["tmp"] / "pfx-shortcut")
+    assert src.main(["pre-launch"]) == 0
+    lines = env_lines(env_file)
+    assert lines["STEAM_COMPAT_CLIENT_INSTALL_PATH"] == str(env["root"])
+    assert "UMU_USE_STEAM" not in lines, "a shortcut has no Steam app to enter through steam.exe"
+    assert "UNIVERSE_STEAM_CLIENT" not in lines, "and keeps Proton's lsteamclient disabled"
 
 
 def test_pre_launch_starts_steam_and_cancels_the_launch_when_it_cannot(src, env, capsys, monkeypatch):

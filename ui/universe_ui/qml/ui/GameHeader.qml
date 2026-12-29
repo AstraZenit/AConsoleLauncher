@@ -10,12 +10,12 @@ Column {
     spacing: Theme.dp(4)
 
     CapsLabel {
-        text: root.label
+        text: api.language.tr((root.label), api.language.revision)
     }
 
     Text {
         width: parent.width
-        text: root.game ? root.game.title : ""
+        text: api.language.tr((root.game ? root.game.title : ""), api.language.revision)
         color: Theme.text
         font.family: Theme.sans
         font.weight: Font.Bold

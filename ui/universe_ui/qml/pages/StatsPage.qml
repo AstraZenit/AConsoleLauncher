@@ -161,7 +161,7 @@ FocusScope {
                     Text {
                         id: chipText
                         anchors.centerIn: parent
-                        text: Stats.NAMES[modelData]
+                        text: api.language.tr((Stats.NAMES[modelData]), api.language.revision)
                         color: parent.on ? Theme.onLight : Theme.textSecondary
                         font.family: Theme.sans
                         font.weight: parent.on ? Font.DemiBold : Font.Medium
@@ -177,7 +177,7 @@ FocusScope {
             objectName: "statsTitle"
             anchors.top: chips.bottom
             anchors.topMargin: Theme.dp(26)
-            text: Stats.title(page.recap)
+            text: api.language.tr((Stats.title(page.recap)), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.Bold
@@ -215,14 +215,14 @@ FocusScope {
                     spacing: Theme.dp(3)
 
                     Text {
-                        text: modelData.value
+                        text: api.language.tr((modelData.value), api.language.revision)
                         color: Theme.text
                         font.family: Theme.sans
                         font.weight: Font.Bold
                         font.pixelSize: Theme.sp(48)
                     }
                     Text {
-                        text: modelData.label
+                        text: api.language.tr((modelData.label), api.language.revision)
                         color: Theme.textMuted
                         font.family: Theme.sans
                         font.pixelSize: Theme.sp(21)
@@ -260,7 +260,7 @@ FocusScope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: bar.top
                         anchors.bottomMargin: Theme.dp(8)
-                        text: Stats.barValue(page.recap, modelData.seconds)
+                        text: api.language.tr((Stats.barValue(page.recap, modelData.seconds)), api.language.revision)
                         color: Theme.textMuted
                         font.family: Theme.sans
                         font.pixelSize: Theme.sp(18)
@@ -282,7 +282,7 @@ FocusScope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Theme.dp(10)
-                        text: Stats.barLabel(page.recap, modelData.start, index)
+                        text: api.language.tr((Stats.barLabel(page.recap, modelData.start, index)), api.language.revision)
                         color: parent.phase === "now" ? Theme.text : parent.phase === "future" ? Theme.textFaint : Theme.textMuted
                         font.family: Theme.sans
                         font.weight: parent.phase === "now" ? Font.Bold : Font.Medium
@@ -300,7 +300,7 @@ FocusScope {
         anchors.leftMargin: Theme.dp(4)
         anchors.top: parent.top
         anchors.topMargin: Theme.dp(34)
-        text: "MOST PLAYED"
+        text: api.language.tr(("MOST PLAYED"), api.language.revision)
     }
 
     Text {
@@ -310,7 +310,7 @@ FocusScope {
         horizontalAlignment: Text.AlignHCenter
         lineHeight: 1.2
         wrapMode: Text.WordWrap
-        text: page.recap.previous || page.recap.next ? "Nothing played in this period." : "Games you play show up here with their time."
+        text: api.language.tr((page.recap.previous || page.recap.next ? "Nothing played in this period." : "Games you play show up here with their time."), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(24)
@@ -364,7 +364,7 @@ FocusScope {
                 width: Theme.dp(34)
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignHCenter
-                text: index + 1
+                text: api.language.tr((index + 1), api.language.revision)
                 color: entry.lit ? Qt.rgba(0.063, 0.067, 0.086, 0.55) : Theme.textMuted
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -403,7 +403,7 @@ FocusScope {
 
                 Text {
                     anchors.right: parent.right
-                    text: Stats.hm(modelData.seconds)
+                    text: api.language.tr((Stats.hm(modelData.seconds)), api.language.revision)
                     color: entry.lit ? Theme.onLight : Theme.text
                     font.family: Theme.sans
                     font.weight: Font.DemiBold
@@ -411,7 +411,7 @@ FocusScope {
                 }
                 Text {
                     anchors.right: parent.right
-                    text: Stats.count(modelData.days_played, "day", "days")
+                    text: api.language.tr((Stats.count(modelData.days_played, "day", "days")), api.language.revision)
                     visible: modelData.days_played > 0
                     color: entry.lit ? Qt.rgba(0.063, 0.067, 0.086, 0.6) : Theme.textMuted
                     font.family: Theme.sans
@@ -429,7 +429,7 @@ FocusScope {
 
                 Text {
                     width: parent.width
-                    text: modelData.title
+                    text: api.language.tr((modelData.title), api.language.revision)
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: Theme.dp(14)
@@ -555,11 +555,11 @@ FocusScope {
                     spacing: Theme.dp(6)
 
                     CapsLabel {
-                        text: "RECORDS"
+                        text: api.language.tr(("RECORDS"), api.language.revision)
                     }
                     Text {
                         width: parent.width
-                        text: page.row ? page.row.title : ""
+                        text: api.language.tr((page.row ? page.row.title : ""), api.language.revision)
                         elide: Text.ElideRight
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: Theme.dp(14)
@@ -583,7 +583,7 @@ FocusScope {
 
                             Text {
                                 width: parent.width
-                                text: modelData.value
+                                text: api.language.tr((modelData.value), api.language.revision)
                                 elide: Text.ElideRight
                                 fontSizeMode: Text.HorizontalFit
                                 minimumPixelSize: Theme.dp(14)
@@ -595,7 +595,7 @@ FocusScope {
                                 verticalAlignment: Text.AlignBottom
                             }
                             Text {
-                                text: modelData.label
+                                text: api.language.tr((modelData.label), api.language.revision)
                                 color: Theme.textMuted
                                 font.family: Theme.sans
                                 font.pixelSize: Theme.sp(20)

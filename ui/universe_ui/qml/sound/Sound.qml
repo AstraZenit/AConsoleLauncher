@@ -5,6 +5,7 @@ SoundPool {
     dir: Qt.resolvedUrl("../assets/sounds/")
     // The singleton outlives a switch to another look, whose folder is not ours.
     overrides: api && api.theme && api.theme.current === "reprise" ? api.theme.soundFiles : ({})
+    volume: api && api.sound ? api.sound.effectsVolume / 100 : 1.0
     // Restarting a playing SoundEffect rebuilds its pulse stream and clicks, so a burst spreads over voices.
     poolSizes: ({
             tick: 6,

@@ -18,7 +18,7 @@ Kit.FormPage {
     Label {
         x: Theme.dp(98)
         y: Math.min(Theme.dp(40), Theme.dp(72) - height)
-        text: page.kind.toUpperCase()
+        text: api.language.tr((page.kind.toUpperCase()), api.language.revision)
         color: Theme.textMuted
         font.letterSpacing: Theme.dp(2)
         font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -60,7 +60,7 @@ Kit.FormPage {
             id: metaLine
             width: parent.width
             visible: text !== ""
-            text: page.metaLine(Theme.danger)
+            text: api.language.tr((page.metaLine(Theme.danger)), api.language.revision)
             textFormat: Text.StyledText
             color: Theme.textSecondary
             elide: Text.ElideRight
@@ -73,7 +73,7 @@ Kit.FormPage {
             id: description
             width: parent.width
             visible: text !== ""
-            text: page.info.description || ""
+            text: api.language.tr((page.info.description || ""), api.language.revision)
             color: Theme.textMuted
             wrapMode: Text.WordWrap
             maximumLineCount: 3

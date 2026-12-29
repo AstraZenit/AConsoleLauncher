@@ -113,7 +113,7 @@ Item {
                 Text {
                     id: lengthText
                     anchors.centerIn: parent
-                    text: root.durationText
+                    text: api.language.tr((root.durationText), api.language.revision)
                     color: "#f2f3f5"
                     font.family: Theme.sans
                     font.weight: Font.DemiBold
@@ -163,7 +163,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: Theme.dp(18)
-                text: root.heading
+                text: api.language.tr((root.heading), api.language.revision)
                 color: "#f2f3f5"
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -196,7 +196,7 @@ Item {
                 anchors.topMargin: Theme.dp(10)
                 anchors.left: parent.left
                 anchors.right: parent.right
-                text: root.heading
+                text: api.language.tr((root.heading), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -214,7 +214,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: lengthLine.visible ? lengthLine.top : parent.bottom
                 anchors.bottomMargin: lengthLine.visible ? Theme.dp(6) : 0
-                text: root.excerpt
+                text: api.language.tr((root.excerpt), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(18)
@@ -228,7 +228,7 @@ Item {
                 id: lengthLine
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                text: root.durationText
+                text: api.language.tr((root.durationText), api.language.revision)
                 visible: root.durationText !== ""
                 color: Theme.textMuted
                 font.family: Theme.sans

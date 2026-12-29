@@ -22,7 +22,7 @@ Kit.FormPage {
 
         Label {
             width: parent.width
-            text: page.info.name || ""
+            text: api.language.tr((page.info.name || ""), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             font.pixelSize: Theme.sp(Theme.fontRow)
@@ -31,7 +31,7 @@ Kit.FormPage {
         Label {
             width: parent.width
             visible: text !== ""
-            text: [page.info.meta || "", page.info.warning || ""].filter(t => t !== "").join("\n")
+            text: api.language.tr(([page.info.meta || "", page.info.warning || ""].filter(t => t !== "").join("\n")), api.language.revision)
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             maximumLineCount: 6
             color: Theme.textSecondary
@@ -41,7 +41,7 @@ Kit.FormPage {
         Label {
             width: parent.width
             visible: text !== ""
-            text: page.info.description || ""
+            text: api.language.tr((page.info.description || ""), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 4
             color: Theme.textSecondary

@@ -9,6 +9,6 @@ __pycache__/
 /.dev-*
 /.crawl
 /.layout-findings
-/.claude/settings.local.json
+/.opencode/worktrees
 /site/src/assets/media/
 /site/public/media/

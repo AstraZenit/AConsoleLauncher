@@ -93,7 +93,7 @@ FocusScope {
                     anchors.left: parent.right
                     anchors.leftMargin: Theme.dp(22)
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.label || ""
+                    text: api.language.tr((modelData.label || ""), api.language.revision)
                     opacity: button.focused ? 1.0 : 0.0
                     font.pixelSize: Theme.sp(Theme.fontSmall)
 

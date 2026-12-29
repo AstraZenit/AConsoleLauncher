@@ -310,7 +310,7 @@ FocusScope {
                 width: parent.width
                 topPadding: menu.centered ? 0 : Theme.dp(9)
                 bottomPadding: Theme.dp(menu.centered ? 12 : 9)
-                text: menu.title
+                text: api.language.tr((menu.title), api.language.revision)
                 color: menu.centered ? Theme.text : Theme.textSecondary
                 font.family: Theme.sans
                 font.weight: menu.centered ? Font.DemiBold : Font.Medium
@@ -330,7 +330,7 @@ FocusScope {
                 width: parent.width
                 visible: menu.note !== ""
                 bottomPadding: Theme.dp(10)
-                text: menu.note
+                text: api.language.tr((menu.note), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(21)
@@ -343,7 +343,7 @@ FocusScope {
                     id: noteLine
                     textFormat: Text.PlainText
                     visible: false
-                    text: "X"
+                    text: api.language.tr(("X"), api.language.revision)
                     font: noteText.font
                     lineHeight: noteText.lineHeight
                 }

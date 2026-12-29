@@ -35,7 +35,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         visible: list.rows.length === 0
-        text: list.store.loading ? "Asking the store…" : list.store.error !== "" ? list.store.error : "This game lists no achievements."
+        text: api.language.tr((list.store.loading ? "Asking the store…" : list.store.error !== "" ? list.store.error : "This game lists no achievements."), api.language.revision)
         color: Theme.textMuted
         font.family: Theme.sans
         font.pixelSize: Theme.sp(26)
@@ -53,7 +53,7 @@ Item {
 
         Text {
             id: count
-            text: list.store.unlocked + " / " + list.store.total
+            text: api.language.tr((list.store.unlocked + " / " + list.store.total), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.DemiBold
@@ -85,7 +85,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: count.verticalCenter
             visible: list.store.error !== ""
-            text: list.store.error
+            text: api.language.tr((list.store.error), api.language.revision)
             color: Theme.danger
             font.family: Theme.sans
             font.pixelSize: Theme.sp(20)

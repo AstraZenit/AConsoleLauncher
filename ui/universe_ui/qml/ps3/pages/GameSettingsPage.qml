@@ -23,7 +23,7 @@ Kit.GameSettingsPage {
         x: Theme.dp(96)
         y: Theme.dp(72)
         width: Theme.dp(420)
-        text: page.game ? page.game.title : ""
+        text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
         wrapMode: Text.WordWrap
         maximumLineCount: 3
         font.pixelSize: Theme.sp(Theme.fontRow)

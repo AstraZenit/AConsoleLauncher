@@ -46,7 +46,7 @@ Item {
     Label {
         id: label
         anchors.centerIn: parent
-        text: tab.text
+        text: api.language.tr((tab.text), api.language.revision)
         color: tab.current || tab.focused ? Theme.text : Qt.rgba(1, 1, 1, 0.5)
         bold: tab.bold
         font.pixelSize: tab.fontSize

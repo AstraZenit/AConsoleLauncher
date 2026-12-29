@@ -87,11 +87,18 @@ FocusScope {
                 act: "file"
             }
         ];
+        if (slot === "square")
+            items.splice(2, 0, {
+                label: "Use the game icon",
+                act: "icon"
+            });
         shell.menu(current.label, items, function (act) {
             if (act === "fetch")
                 form.refresh();
             else if (act === "search")
                 Artwork.search(shell, form);
+            else if (act === "icon")
+                form.useGameIcon("square");
             else if (act === "file")
                 shell.browse({
                     title: "Use a file for the " + label,
@@ -199,13 +206,13 @@ FocusScope {
 
                 Label {
                     width: parent.width - stateLabel.width - Theme.dp(24)
-                    text: row.entry.label
+                    text: api.language.tr((row.entry.label), api.language.revision)
                     elide: Text.ElideRight
                 }
 
                 Label {
                     width: parent.width
-                    text: row.entry.use
+                    text: api.language.tr((row.entry.use), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                     wrapMode: Text.WordWrap
@@ -217,7 +224,7 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.dp(28)
                 y: words.y
-                text: row.entry.kindLabel
+                text: api.language.tr((row.entry.kindLabel), api.language.revision)
                 color: row.ink
                 font.pixelSize: Theme.sp(30)
             }

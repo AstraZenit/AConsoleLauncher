@@ -1074,7 +1074,7 @@ FocusScope {
 
         Label {
             id: clockLabel
-            text: Theme.clock
+            text: api.language.tr((Theme.clock), api.language.revision)
             color: Theme.textSecondary
             font.family: Theme.clockSans
             font.pixelSize: Theme.dp(Theme.fontClock)
@@ -1137,7 +1137,7 @@ FocusScope {
 
     IconBubble {
         z: 4
-        text: !page.activeFocus || page.inPlaza || page.moving ? "" : page.zone === "dock" ? page.dockItems[page.dockIndex].label : page.zone === "user" ? "Daily Log" : ""
+        text: api.language.tr((!page.activeFocus || page.inPlaza || page.moving ? "" : page.zone === "dock" ? page.dockItems[page.dockIndex].label : page.zone === "user" ? "Daily Log" : ""), api.language.revision)
         below: page.zone === "user"
         bounds: page.width
         tip: page.zone === "user" ? Qt.point(user.x + user.width / 2, user.y + user.height + Theme.dp(8)) : Qt.point(grid.originX + Theme.dp([341, 591, 840, 1082, 1332, 1576][page.dockIndex]), Theme.dp(990 - 80))
@@ -1212,7 +1212,7 @@ FocusScope {
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, parent.width - Theme.dp(60))
                 elide: Text.ElideRight
-                text: page.folderEntry ? page.folderEntry.folder : ""
+                text: api.language.tr((page.folderEntry ? page.folderEntry.folder : ""), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Medium

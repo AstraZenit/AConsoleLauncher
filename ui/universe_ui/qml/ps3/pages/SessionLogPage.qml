@@ -53,7 +53,7 @@ Kit.SessionLogPage {
         width: parent.width - Theme.dp(400)
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: page.status
+        text: api.language.tr((page.status), api.language.revision)
         color: page.store.logError !== "" ? Theme.danger : Theme.textSecondary
     }
 
@@ -98,7 +98,7 @@ Kit.SessionLogPage {
 
                     Label {
                         width: Theme.sp(110)
-                        text: entry.modelData.time
+                        text: api.language.tr((entry.modelData.time), api.language.revision)
                         color: Theme.textMuted
                         font.family: "monospace"
                         font.pixelSize: page.textSize
@@ -106,7 +106,7 @@ Kit.SessionLogPage {
 
                     Label {
                         width: page.sourceWidth
-                        text: entry.modelData.source
+                        text: api.language.tr((entry.modelData.source), api.language.revision)
                         color: entry.modelData.error ? Theme.danger : entry.modelData.warning ? Theme.trophyGold : Theme.textSecondary
                         font.family: "monospace"
                         font.pixelSize: page.textSize
@@ -116,7 +116,7 @@ Kit.SessionLogPage {
 
                     Label {
                         width: parent.width - Theme.sp(110) - Theme.dp(32) - page.sourceWidth
-                        text: entry.modelData.message
+                        text: api.language.tr((entry.modelData.message), api.language.revision)
                         color: entry.modelData.error ? Theme.danger : Theme.text
                         font.family: "monospace"
                         font.pixelSize: page.textSize

@@ -51,6 +51,9 @@ pub struct Effective {
     /// What a PlayStation pad is to a Proton game (`native`, `dualshock4`, `xinput`), `auto` resolved; empty when a `PROTON_SONY_*` of `env` decides.
     pub sony_pad: String,
     pub mangohud: bool,
+    pub vkbasalt: bool,
+    pub mako: bool,
+    pub mako_profile: String,
     pub pause_on_home: bool,
     pub gamescope: bool,
     pub gamescope_args: String,
@@ -306,12 +309,15 @@ pub fn resolve_with(game: Game, config: &Config, modules: &[crate::modules::Modu
         sony_pad: if sony_by_hand(env.keys()).is_some() {
             String::new()
         } else {
-            match [&game.launch.sony_pad, &config.launch.sony_pad].into_iter().find(|s| !s.is_empty()).map_or("auto", String::as_str) {
+            match [&game.launch.sony_pad, &config.launch.sony_pad].into_iter().find(|s| !s.is_empty()).map_or("native", String::as_str) {
                 "auto" => sony_pad_auto(&game.metadata.playstation).into(),
                 set => set.into(),
             }
         },
         mangohud: game.launch.mangohud.unwrap_or(config.launch.mangohud),
+        vkbasalt: game.launch.vkbasalt.unwrap_or(config.launch.vkbasalt),
+        mako: game.launch.mako.unwrap_or(config.launch.mako),
+        mako_profile: if !game.launch.mako_profile.is_empty() { game.launch.mako_profile.clone() } else { config.launch.mako_profile.clone() },
         pause_on_home: game.launch.pause_on_home.unwrap_or(config.launch.pause_on_home),
         gamescope,
         gamescope_args: game.launch.gamescope_args.clone(),

@@ -193,7 +193,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         width: parent.width - Theme.dp(24) * 2
-                        text: root.game ? root.game.title : ""
+                        text: api.language.tr((root.game ? root.game.title : ""), api.language.revision)
                         color: Theme.text
                         font.family: Theme.sans
                         font.weight: Font.DemiBold
@@ -241,7 +241,7 @@ Item {
 
                     CapsLabel {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.markText
+                        text: api.language.tr((root.markText), api.language.revision)
                         color: Theme.text
                         size: Theme.sp(13)
                     }

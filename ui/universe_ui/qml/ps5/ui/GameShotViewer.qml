@@ -94,7 +94,7 @@ FocusScope {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.dp(44)
         visible: viewer.open && viewer.images.length > 1
-        text: (viewer.index + 1) + " / " + viewer.images.length
+        text: api.language.tr(((viewer.index + 1) + " / " + viewer.images.length), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontSmall)
     }

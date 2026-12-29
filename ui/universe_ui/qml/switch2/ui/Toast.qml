@@ -44,7 +44,7 @@ Item {
         anchors.right: parent.right
         anchors.margins: Theme.dp(32)
         anchors.verticalCenter: parent.verticalCenter
-        text: Base.Notices.text
+        text: api.language.tr((Base.Notices.text), api.language.revision)
         font.pixelSize: Theme.sp(Theme.fontSmall)
         elide: Text.ElideRight
         fontSizeMode: Text.HorizontalFit

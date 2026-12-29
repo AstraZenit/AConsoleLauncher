@@ -82,6 +82,42 @@
     "advanced": false
   },
   {
+    "key": "vkbasalt",
+    "type": "bool",
+    "default": false,
+    "choices": [],
+    "label": "vkBasalt",
+    "section": "Overlay",
+    "scope": "both",
+    "runners": [],
+    "description": "Enable the vkBasalt post-processing layer for the game (CAS/sharpening/effects). Requires vkBasalt to be installed.",
+    "advanced": false
+  },
+  {
+    "key": "mako",
+    "type": "bool",
+    "default": false,
+    "choices": [],
+    "label": "Mako frame generation",
+    "section": "Overlay",
+    "scope": "both",
+    "runners": [],
+    "description": "Launch the game through mako-launch so MAKO frame generation can be used. Requires MAKO to be installed.",
+    "advanced": false
+  },
+  {
+    "key": "mako_profile",
+    "type": "string",
+    "default": "",
+    "choices": [],
+    "label": "Mako profile",
+    "section": "Overlay",
+    "scope": "both",
+    "runners": [],
+    "description": "MAKO profile name to use when Mako frame generation is enabled (MAKO_PROFILE). Empty uses MAKO's current profile.",
+    "advanced": false
+  },
+  {
     "key": "fps_limit",
     "type": "fps",
     "default": "auto",
@@ -316,20 +352,21 @@
   {
     "key": "sony_pad",
     "type": "enum",
-    "default": "auto",
+    "default": "native",
     "choices": [
       "auto",
       "native",
-      "dualshock4",
-      "xinput"
+      "steam_input",
+      "xinput",
+      "dualshock4"
     ],
-    "label": "PlayStation controller",
+    "label": "Controller mode",
     "section": "Proton",
     "scope": "both",
     "runners": [
       "proton"
     ],
-    "description": "How GE-Proton hands a PlayStation controller to a Windows game. Native keeps its buttons and haptics, but a game made for Xbox pads sees nothing; an Xbox pad works in any game that takes one. Auto goes by the game's Steam page.",
+    "description": "How a controller reaches a Windows game. Native keeps it as the game sees it. Steam Input lets Steam handle the controller (useful when a game needs Steam Input). Xbox/XInput presents an Xbox pad for games that only read XInput. DualSense as DualShock 4 is for a DualSense in games that predate it. Auto goes by the game's Steam page.",
     "advanced": false
   },
   {

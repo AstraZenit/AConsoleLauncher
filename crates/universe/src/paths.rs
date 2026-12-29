@@ -189,23 +189,53 @@ pub fn session_log_dir(id: &str, session_id: &str) -> PathBuf {
     game_logs_dir(id).join(session_id)
 }
 
-/// The CLI for hooks and ExecStopPost: $UNIVERSE_BIN, else argv[0] (makeWrapper's `exec -a "$0"` keeps the wrapper path where current_exe() would not);
-/// inside another program (the UI's Python), `universe` on PATH.
+/// A regular file the current user may execute.
+pub fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    path.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
+
+/// The CLI for hooks and ExecStopPost: $UNIVERSE_BIN when it names a runnable file, else argv[0] (makeWrapper's `exec -a "$0"` keeps the wrapper path where current_exe() would not);
+/// inside another program (the UI's Python), `universe` on PATH. A stale path never shadows a runnable one.
 pub fn self_exe() -> PathBuf {
-    if let Some(p) = std::env::var_os("UNIVERSE_BIN").filter(|p| !p.is_empty()) {
-        return PathBuf::from(p);
+    let configured = std::env::var_os("UNIVERSE_BIN").filter(|p| !p.is_empty()).map(PathBuf::from);
+    if let Some(p) = configured.as_ref().filter(|p| is_executable(p)) {
+        return p.clone();
     }
-    let embedded = std::env::current_exe().ok().and_then(|e| e.file_name().map(|n| !n.to_string_lossy().starts_with("universe"))).unwrap_or(false);
-    if let Some(cli) = embedded.then(|| crate::runners::on_path("universe")).flatten() {
-        return cli;
+    let current = std::env::current_exe().ok();
+    let embedded = current.as_ref().and_then(|e| e.file_name()).is_some_and(|n| !n.to_string_lossy().starts_with("universe"));
+    if embedded {
+        if let Some(cli) = crate::runners::on_path("universe").filter(|p| is_executable(p)) {
+            return cli;
+        }
+        return configured.or_else(|| current.clone()).unwrap_or_else(|| PathBuf::from("universe"));
     }
     let argv0 = std::env::args_os().next().map(PathBuf::from).unwrap_or_default();
     let resolved = if argv0.components().count() > 1 {
         std::env::current_dir().ok().map(|d| d.join(&argv0))
     } else {
-        std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join(&argv0)).find(|p| p.is_file()))
+        std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join(&argv0)).find(|p| is_executable(p)))
     };
-    resolved.filter(|p| p.is_file()).or_else(|| std::env::current_exe().ok()).unwrap_or(argv0)
+    if let Some(p) = resolved.as_ref().filter(|p| is_executable(p)) {
+        return p.clone();
+    }
+    if let Some(p) = current.as_ref().filter(|p| is_executable(p)) {
+        return p.clone();
+    }
+    configured.or(resolved).or(current).unwrap_or(argv0)
+}
+
+/// The CLI a launch's units and hooks will run, refused before anything happens when it cannot be executed.
+pub fn self_exe_or_err() -> crate::Result<PathBuf> {
+    let exe = self_exe();
+    if is_executable(&exe) {
+        Ok(exe)
+    } else {
+        Err(crate::Error::Unavailable(format!(
+            "Universe's own executable {} is missing or not executable: rebuild or reinstall Universe (or point UNIVERSE_BIN at its CLI)",
+            exe.display()
+        )))
+    }
 }
 
 fn system_dirs(var: &str, sub: &str) -> Vec<PathBuf> {

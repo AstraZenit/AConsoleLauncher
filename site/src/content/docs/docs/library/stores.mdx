@@ -53,7 +53,15 @@ Install Steam first. Steam downloads your games, and Universe starts them.
 - **Update** waits for Steam. If nothing happens, start it from Steam's Downloads page.
 - **Cancel install** only stops watching, and Steam keeps downloading.
 - To get deleted files back, verify them from the game's **Properties** › **Installed Files** in Steam.
-- Games with Steam's DRM restart through Steam, outside Universe.
+- Each game's Steam **Launch Options** (environment variables, a wrapper before `%command%` and the
+  arguments after it), its Proton compatibility tool, its working folder and its prefix are copied
+  into its Universe launch settings when it is added or scanned; Game settings › Launch keeps them,
+  and edits made there are not overwritten by a later scan.
+- Non-Steam games added to Steam are imported too, with their program, **Start in** folder, Launch
+  Options and compatibility tool.
+- To copy them again for the games already in your library, open Settings › **Game defaults**,
+  pick **Import from:**, then **Steam**. The same menu can bring in **Faugus**'s configured games.
+- Games with Steam's DRM stay in Universe while Steam is running; if one asks Steam to restart it, that restart runs outside Universe.
 - Linux builds that need Steam's runtime don't start, which means most of them on NixOS.
 - Games shared with you can't be added.
 - **Share Steam's prefix** (on) keeps saves where Steam keeps them. Steam Cloud then syncs at Steam's next launch.

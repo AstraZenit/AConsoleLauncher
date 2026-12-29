@@ -234,6 +234,20 @@ class CoreClient(QObject):
     def game(self, ident):
         return self._guarded({}, self._core.get, ident)
 
+    @Slot(str)
+    def setLanguage(self, code):
+        """Reads each game's description and store details in the interface language `code`, in the background; the library follows when done."""
+        code = str(code or "en")
+        self._language = code
+        seq = getattr(self, "_language_seq", 0) + 1
+        self._language_seq = seq
+
+        def done(_):
+            if seq == getattr(self, "_language_seq", 0):
+                self.libraryChanged.emit([])
+
+        self._call_async(lambda: self._core.set_language(code, None), done)
+
     @Slot(str, result="QVariant")
     def resolve(self, query):
         return self._guarded([], self._core.resolve, query)
@@ -281,6 +295,10 @@ class CoreClient(QObject):
     @Slot(bool, result="QVariant")
     def importLutris(self, apply):
         return self._guarded({}, self._core.import_lutris, apply)
+
+    @Slot(bool, result="QVariant")
+    def importFaugus(self, apply):
+        return self._guarded({}, self._core.import_faugus, apply)
 
     @Slot(result="QVariant")
     def discover(self):
@@ -546,6 +564,33 @@ class CoreClient(QObject):
 
     def volumeAsync(self, change, value, on_reply):
         self._call_async(lambda: self._core.volume(change, int(value)), on_reply)
+
+    def gameVolumeAsync(self, change, value, on_reply):
+        def work():
+            import shutil
+            import subprocess
+
+            ch = str(change or "up")
+            try:
+                step = max(0, min(100, int(value or 5)))
+            except (TypeError, ValueError):
+                step = 5
+            if not shutil.which("pactl"):
+                return {"ids": [], "error": "pactl not found"}
+            out = subprocess.check_output(["pactl", "list", "short", "sink-inputs"], text=True)
+            ids = [line.split()[0] for line in out.splitlines() if line.split()]
+            for sid in ids:
+                if ch == "mute":
+                    subprocess.call(["pactl", "set-sink-input-mute", sid, "toggle"])
+                elif ch == "set":
+                    subprocess.call(["pactl", "set-sink-input-volume", sid, f"{step}%"])
+                elif ch == "down":
+                    subprocess.call(["pactl", "set-sink-input-volume", sid, f"-{step}%"])
+                else:
+                    subprocess.call(["pactl", "set-sink-input-volume", sid, f"+{step}%"])
+            return {"ids": ids}
+
+        self._call_async(work, on_reply)
 
     def outputsAsync(self, on_reply):
         self._call_async(self._core.outputs, on_reply)
@@ -965,6 +1010,13 @@ class CoreClient(QObject):
     @Slot(str, str, str, result=str)
     def mediaSetUrl(self, ident, slot, url):
         placed = self._guarded("", self._core.media_set_url, ident, slot, url)
+        if placed:
+            self.mediaChanged.emit(ident)
+        return placed
+
+    @Slot(str, result=str)
+    def mediaSetSquareIcon(self, ident):
+        placed = self._guarded("", self._core.media_set_square_icon, ident)
         if placed:
             self.mediaChanged.emit(ident)
         return placed

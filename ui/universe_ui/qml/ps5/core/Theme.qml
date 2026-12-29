@@ -121,6 +121,10 @@ QtObject {
     readonly property int durQuick: 120
     readonly property int durChrome: 150
     readonly property int durSplash: 250
+    // The home world's own slow drift and zoom, as the Universe look's backdrop.
+    readonly property int durWorldZoom: 26000
+    readonly property int durWorldDriftX: 29000
+    readonly property int durWorldDriftY: 31000
 
     // The Control Center: the dim and the first two cards at once, then a card every 230 ms, each fading in 100 ms.
     readonly property int durDim: 100

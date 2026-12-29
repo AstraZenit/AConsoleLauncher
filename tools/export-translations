@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Write the built-in translation tables as JSON packs: tools/export-translations [OUT_DIR].
+
+Without OUT_DIR it writes `ui/universe_ui/translations/es-419.json`; another directory is useful for checking the
+export without changing the running source of truth.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "ui"))
+
+from universe_ui import translations_es  # noqa: E402  # pyright: ignore[reportMissingImports]
+
+
+def main():
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "ui" / "universe_ui" / "translations"
+    out.mkdir(parents=True, exist_ok=True)
+    pack = {
+        "code": "es-419",
+        "label": "Español (Latinoamérica)",
+        "strings": translations_es.ES_419,
+        "patterns": [[pattern, replacement] for pattern, replacement in translations_es.PATTERNS],
+    }
+    path = out / "es-419.json"
+    path.write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {path} ({len(pack['strings'])} strings, {len(pack['patterns'])} patterns)")
+
+
+if __name__ == "__main__":
+    main()

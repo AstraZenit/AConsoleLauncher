@@ -17,7 +17,7 @@ MediaPlayer {
     readonly property MediaDevices devices: MediaDevices {}
     readonly property AudioOutput sound: AudioOutput {
         device: music.devices.defaultAudioOutput
-        volume: 0.28
+        volume: api.sound.musicVolume / 100
         muted: !music.shouldPlay || api.home.muted
     }
 

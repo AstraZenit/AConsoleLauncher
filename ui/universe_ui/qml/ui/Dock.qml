@@ -680,7 +680,7 @@ FocusScope {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "REC " + Format.clockTime(dock.elapsed)
+                    text: api.language.tr(("REC " + Format.clockTime(dock.elapsed)), api.language.revision)
                     color: "#e5484d"
                     font.family: Theme.sans
                     font.weight: Font.DemiBold
@@ -703,14 +703,14 @@ FocusScope {
                 Text {
                     x: Theme.dp(1)
                     y: Theme.dp(2)
-                    text: clock.text
+                    text: api.language.tr((clock.text), api.language.revision)
                     color: Qt.rgba(0, 0, 0, 0.5)
                     font: clock.font
                 }
 
                 Text {
                     id: clock
-                    text: Theme.clock
+                    text: api.language.tr((Theme.clock), api.language.revision)
                     color: Qt.rgba(0.949, 0.953, 0.961, 0.85)
                     font.family: Theme.sans
                     font.weight: Font.Medium
@@ -750,7 +750,7 @@ FocusScope {
                 Text {
                     anchors.centerIn: parent
                     visible: !dock.game || (!dock.game.assets.square.toString() && !dock.game.assets.boxFront.toString())
-                    text: dock.session && dock.session.title ? dock.session.title.charAt(0) : ""
+                    text: api.language.tr((dock.session && dock.session.title ? dock.session.title.charAt(0) : ""), api.language.revision)
                     color: Theme.textMuted
                     font.family: Theme.sans
                     font.weight: Font.DemiBold
@@ -779,7 +779,7 @@ FocusScope {
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: dock.loading ? "LOADING" : dock.paused ? "PAUSED" : "PLAYING"
+                        text: api.language.tr((dock.loading ? "LOADING" : dock.paused ? "PAUSED" : "PLAYING"), api.language.revision)
                         color: Qt.rgba(0.949, 0.953, 0.961, 0.72)
                         font.family: Theme.sans
                         font.weight: Font.DemiBold
@@ -790,7 +790,7 @@ FocusScope {
 
                 Text {
                     width: Theme.dp(300)
-                    text: dock.session ? dock.session.title : ""
+                    text: api.language.tr((dock.session ? dock.session.title : ""), api.language.revision)
                     color: Theme.text
                     font.family: Theme.sans
                     font.weight: Font.DemiBold
@@ -919,7 +919,7 @@ FocusScope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.top
                         anchors.bottomMargin: Theme.dp(16)
-                        text: slot.separator ? "" : modelData.label
+                        text: api.language.tr((slot.separator ? "" : modelData.label), api.language.revision)
                         color: Theme.text
                         font.family: Theme.sans
                         font.weight: Font.Medium
@@ -1016,7 +1016,7 @@ FocusScope {
                             anchors.left: lineGlyph.right
                             anchors.leftMargin: Theme.dp(16)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.label
+                            text: api.language.tr((modelData.label), api.language.revision)
                             color: line.ink
                             font.family: Theme.sans
                             font.weight: Font.Medium
@@ -1069,7 +1069,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Theme.dp(64)
                                 horizontalAlignment: Text.AlignRight
-                                text: dock.shows(modelData)
+                                text: api.language.tr((dock.shows(modelData)), api.language.revision)
                                 color: line.ink
                                 font.family: Theme.sans
                                 font.pixelSize: Theme.sp(19)
@@ -1081,7 +1081,7 @@ FocusScope {
                             anchors.right: parent.right
                             anchors.rightMargin: Theme.dp(16)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: line.focused && modelData.verb ? modelData.verb : (modelData.kind === "value" && line.focused ? "◀  " : "") + dock.shows(modelData) + (modelData.kind === "value" && line.focused ? "  ▶" : "")
+                            text: api.language.tr((line.focused && modelData.verb ? modelData.verb : (modelData.kind === "value" && line.focused ? "◀  " : "") + dock.shows(modelData) + (modelData.kind === "value" && line.focused ? "  ▶" : "")), api.language.revision)
                             color: line.focused ? Qt.rgba(0.063, 0.067, 0.086, 0.6) : Qt.rgba(0.949, 0.953, 0.961, 0.5)
                             font.family: Theme.sans
                             font.pixelSize: Theme.sp(19)
@@ -1106,7 +1106,7 @@ FocusScope {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, scope.width - allGlyph.width - allLabel.width - scope.spacing * 2)
-                    text: "For " + (dock.session && dock.session.title ? dock.session.title : "this game") + " only"
+                    text: api.language.tr(("For " + (dock.session && dock.session.title ? dock.session.title : "this game") + " only"), api.language.revision)
                     color: Theme.textSecondary
                     font.family: Theme.sans
                     font.pixelSize: Theme.sp(18)
@@ -1124,7 +1124,7 @@ FocusScope {
                 Text {
                     id: allLabel
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "All games"
+                    text: api.language.tr(("All games"), api.language.revision)
                     color: Theme.text
                     font.family: Theme.sans
                     font.pixelSize: Theme.sp(18)

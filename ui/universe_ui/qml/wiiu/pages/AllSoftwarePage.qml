@@ -163,7 +163,7 @@ FocusScope {
             anchors.right: parent.right
             anchors.rightMargin: Theme.dp(160)
             y: Theme.dp(140)
-            text: page.sortNames[page.sortMode] + (page.query !== "" ? "  ·  “" + page.query + "”" : "")
+            text: api.language.tr((page.sortNames[page.sortMode] + (page.query !== "" ? "  ·  “" + page.query + "”" : "")), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }

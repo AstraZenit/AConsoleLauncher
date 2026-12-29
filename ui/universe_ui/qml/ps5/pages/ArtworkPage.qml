@@ -96,6 +96,12 @@ FocusScope {
                 act: "file"
             }
         ];
+        if (slot === "square")
+            items.splice(3, 0, {
+                label: "Use the Game Icon",
+                glyph: "image",
+                act: "icon"
+            });
         shell.menu(current.label, items, function (act) {
             if (act === "open")
                 page.open();
@@ -103,6 +109,8 @@ FocusScope {
                 form.refresh();
             else if (act === "search")
                 Artwork.search(shell, form);
+            else if (act === "icon")
+                form.useGameIcon("square");
             else if (act === "file")
                 shell.browse({
                     title: "Use a file for the " + label,
@@ -185,7 +193,7 @@ FocusScope {
                     }
 
                     Label {
-                        text: "Nothing yet"
+                        text: api.language.tr(("Nothing yet"), api.language.revision)
                         color: Theme.textMuted
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
@@ -205,7 +213,7 @@ FocusScope {
                 anchors.top: art.bottom
                 anchors.topMargin: Theme.dp(16)
                 width: parent.width - pill.width - Theme.dp(16)
-                text: entry.label
+                text: api.language.tr((entry.label), api.language.revision)
                 elide: Text.ElideRight
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: Theme.dp(14)
@@ -227,7 +235,7 @@ FocusScope {
                 Label {
                     id: kindText
                     anchors.centerIn: parent
-                    text: entry.kindLabel
+                    text: api.language.tr((entry.kindLabel), api.language.revision)
                     color: entry.kind === "picked" ? Theme.accent : entry.kind === "missing" ? Theme.danger : Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontTiny)
                 }
@@ -237,7 +245,7 @@ FocusScope {
                 anchors.top: slotName.bottom
                 anchors.topMargin: Theme.dp(4)
                 width: parent.width
-                text: entry.use
+                text: api.language.tr((entry.use), api.language.revision)
                 color: Theme.textMuted
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2

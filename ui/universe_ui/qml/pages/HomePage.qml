@@ -260,7 +260,7 @@ FocusScope {
 
             Text {
                 anchors.bottom: heroLogo.bottom
-                text: page.empty ? "Welcome" : "Library"
+                text: api.language.tr((page.empty ? "Welcome" : "Library"), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Bold
@@ -276,7 +276,7 @@ FocusScope {
                 id: emptyNote
                 anchors.top: heroLogo.bottom
                 anchors.topMargin: Theme.dp(28)
-                text: "Add a game file or a ROM folder, or sign in to a store: Steam, GOG, Epic or itch."
+                text: api.language.tr(("Add a game file or a ROM folder, or sign in to a store: Steam, GOG, Epic or itch."), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(24)

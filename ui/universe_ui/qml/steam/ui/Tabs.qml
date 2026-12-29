@@ -80,7 +80,7 @@ Item {
                     id: label
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, pill.width - Theme.dp(20))
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     color: pill.open ? Theme.lightInk : Theme.textSecondary
                     elide: Text.ElideRight
                     font.pixelSize: Theme.sp(Theme.fontTab)

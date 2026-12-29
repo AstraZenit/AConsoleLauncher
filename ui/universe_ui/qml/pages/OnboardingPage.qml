@@ -300,7 +300,7 @@ FocusScope {
                 width: parent.width
                 visible: page.form.loading ? !page.form.again : page.form.steps.length > 1
                 opacity: page.form.loading ? 0 : 1
-                text: (page.form.step + 1) + " / " + page.form.steps.length
+                text: api.language.tr(((page.form.step + 1) + " / " + page.form.steps.length), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(22)
@@ -309,7 +309,7 @@ FocusScope {
             Text {
                 width: parent.width
                 objectName: "setupTitle"
-                text: page.form.title
+                text: api.language.tr((page.form.title), api.language.revision)
                 Accessible.role: Accessible.Heading
                 Accessible.name: text
                 color: Theme.text
@@ -324,7 +324,7 @@ FocusScope {
             Text {
                 width: parent.width
                 visible: text !== ""
-                text: page.form.loading ? "Looking at this machine…" : page.form.subtitle
+                text: api.language.tr((page.form.loading ? "Looking at this machine…" : page.form.subtitle), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(24)

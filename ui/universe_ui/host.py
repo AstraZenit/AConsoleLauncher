@@ -70,6 +70,7 @@ def parse_args(argv):
         parser.error("--overlay covers the game's own screen: no --session, --windowed or --size")
     args.fake = args.fake or args.fake_launch
     args.notice = ""
+    args.size_given = args.size is not None
     args.fullscreen = not (args.windowed or args.size or args.overlay)
     args.size = args.size or "1920x1080"
     return args
@@ -487,6 +488,17 @@ def seal_qt_cache():
 def run(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     args = parse_args(argv)
+    from .display import saved_mode
+
+    display_mode = ""
+    if not args.overlay:
+        if args.windowed or args.size_given:
+            display_mode = "windowed"
+        elif args.session:
+            display_mode = "exclusive"
+        else:
+            display_mode = saved_mode()
+        args.fullscreen = display_mode == "exclusive"
     seal_qt_cache()
     os.environ.setdefault("QT_FORCE_STDERR_LOGGING", "1")
     # With a desktop file name set, Qt's portal app-id registration warns when the process already has one.
@@ -573,6 +585,7 @@ def run(argv=None):
         notice=args.notice,
         overlay_only=bool(args.overlay),
         parent=app,
+        display_mode=display_mode,
     )
     quit_on_signals(app)
 
@@ -598,7 +611,7 @@ def run(argv=None):
         window = cast("QQuickWindow", engine.rootObjects()[0])
         mark_ready()
         api.attachWindow(window)
-    if not args.fullscreen and not args.overlay:
+    if args.size_given and not args.overlay:
         size_window(window, args.size)
     # Under Steam nothing opens the dock over a game: Steam keeps the Steam button and its overlay.
     if client.nested and not client.underSteam and not args.overlay:
@@ -606,6 +619,12 @@ def run(argv=None):
         if overlay is not None:
             api.keys.watch(overlay)
             api.home.attachOverlay(overlay)
+    # On a desktop the launcher itself answers HOME: a small keep-above window shows the quick controls over the game.
+    if not args.overlay and not client.nested:
+        before = len(engine.rootObjects())
+        engine.load(QUrl.fromLocalFile(str(QML_DIR / "quick.qml")))
+        if len(engine.rootObjects()) > before:
+            api.keys.watch(engine.rootObjects()[before])
 
     gamepad = watcher = None
     if not args.no_gamepad:

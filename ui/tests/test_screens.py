@@ -325,6 +325,24 @@ def test_launch_form(api, fake):
     assert form.setValue(index_of(form, "launch.fps_limit"), "none") is True and fake.config()["launch"]["fps_limit"] == "none"
 
 
+def test_the_launch_form_imports_from_steam_or_faugus(api, fake, monkeypatch):
+    fake.core._data["faugus"] = {"imported": ["configured"], "hours_imported": {"configured": 1.5}}
+    form = api.screens.launch
+    form.load()
+    row = rows_by_key(form, "")["import_from"]
+    assert (row["label"], row["display"], row["type"], row["choices"]) == ("Import from:", "Steam, Faugus, Lutris", "enum", ["Steam", "Faugus", "Lutris"])
+    calls, notices = [], []
+    monkeypatch.setattr(fake.core, "scan", lambda source, progress=None: (calls.append(source), ["guilty-gear-strive"])[1])
+    api.universe.notice.connect(notices.append)
+    assert form.importFrom("Steam") is True
+    until(lambda: calls == ["steam"] and notices == ["Imported 1 game from Steam"], "Steam is scanned and says how many arrived")
+    until(lambda: not form.busy, "the import ends")
+    assert form.importFrom("Faugus") is True
+    until(lambda: notices[-1] == "Imported 1 game from Faugus · 2 h of play", "Faugus says how many arrived and their play time")
+    until(lambda: not form.busy and api.allGames.byId("configured") is not None, "the import ends and the game is in")
+    assert form.importFrom("Elsewhere") is False
+
+
 def test_a_rows_origin_tells_the_games_own_values_and_a_reset_drops_one(api, fake):
     fake.core.set_setting("launch.gamescope_args", "--expose-wayland")
     form = api.screens.gameSettings

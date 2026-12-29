@@ -120,9 +120,9 @@ Modal {
     Label {
         id: longest
         visible: false
-        text: picker.choices.reduce(function (a, c) {
-            return String(c).length > a.length ? String(c) : a;
-        }, "")
+        text: api.language.tr((picker.choices.reduce(function (a, c) {
+                return String(c).length > a.length ? String(c) : a;
+            }, "")), api.language.revision)
     }
 
     Label {
@@ -133,7 +133,7 @@ Modal {
         height: picker.title !== "" ? Theme.dp(80) : 0
         verticalAlignment: Text.AlignVCenter
         visible: picker.title !== ""
-        text: picker.title
+        text: api.language.tr((picker.title), api.language.revision)
         color: Theme.textSecondary
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -227,7 +227,7 @@ Modal {
                     anchors.verticalCenter: parent.verticalCenter
                     width: picker.actions ? parent.width - x - Theme.dp(100) : parent.width - Theme.dp(120) - (x - Theme.dp(30))
                     horizontalAlignment: picker.actions && !picker.hasIcons ? Text.AlignHCenter : Text.AlignLeft
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     color: (picker.anchored ? parent.focused : parent.chosen) ? Theme.accent : Theme.text
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit

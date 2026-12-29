@@ -87,7 +87,7 @@ FocusScope {
                         id: name
 
                         anchors.centerIn: parent
-                        text: modelData.label || ""
+                        text: api.language.tr((modelData.label || ""), api.language.revision)
                         color: Theme.accent
                     }
                 }

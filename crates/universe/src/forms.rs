@@ -379,6 +379,23 @@ fn owners(list: &[Value]) -> Result<Vec<Owner>> {
     list.iter().map(lenient).collect()
 }
 
+fn mako_profiles() -> Vec<String> {
+    let config = crate::paths::xdg("XDG_CONFIG_HOME", ".config").join("mako-render/conf.toml");
+    let Ok(text) = std::fs::read_to_string(config) else {
+        return Vec::new();
+    };
+    let mut names = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if let Some(rest) = line.strip_prefix("name = \"").and_then(|s| s.strip_suffix('"')) {
+            let name = rest.to_string();
+            if !name.is_empty() && !names.contains(&name) {
+                names.push(name);
+            }
+        }
+    }
+    names
+}
 fn kind_word(kind: &str) -> String {
     match kind {
         "emulator" => "emulated".into(),
@@ -576,10 +593,12 @@ impl Build<'_> {
                 names.insert(0, proton.clone());
             }
             names.iter().map(|n| Choice::same(n)).collect()
+        } else if row.key == "mako_profile" {
+            mako_profiles().into_iter().map(|n| Choice::same(&n)).collect()
         } else {
             row.choices.iter().map(|c| Choice { value: c.clone(), label: launch_keys::choice_label(row.key, c).into() }).collect()
         };
-        f.free = matches!(row.kind, "resolution" | "refresh" | "fps" | "int" | "proton");
+        f.free = matches!(row.kind, "resolution" | "refresh" | "fps" | "int" | "proton") || row.key == "mako_profile";
         f
     }
 
@@ -970,12 +989,16 @@ mod tests {
         let (core, _) = open().await;
         let form = Form::Game("sample".into());
         let pad = core.form(&form, None).await.unwrap().into_iter().find(|f| f.key == "launch.sony_pad").unwrap();
-        assert_eq!((pad.value.as_str(), pad.resolved.as_str(), pad.origin), ("auto", "dualshock4", Some(Origin::Default)));
+        assert_eq!((pad.value.as_str(), pad.resolved.as_str(), pad.origin), ("native", "", Some(Origin::Default)), "native by default");
+        core.set_field(&form, "launch.sony_pad", "auto").await.unwrap();
+        let pad = core.form(&form, None).await.unwrap().into_iter().find(|f| f.key == "launch.sony_pad").unwrap();
+        assert_eq!((pad.value.as_str(), pad.resolved.as_str()), ("auto", "dualshock4"), "what auto came to");
         assert_eq!(pad.choices.iter().map(|c| c.value.as_str()).collect::<Vec<_>>(), launch_keys::SONY_PADS);
         core.set_field(&form, "launch.sony_pad", "native").await.unwrap();
         let pad = core.form(&form, None).await.unwrap().into_iter().find(|f| f.key == "launch.sony_pad").unwrap();
-        assert_eq!((pad.value.as_str(), pad.inherited_resolved.as_str()), ("native", "dualshock4"), "what the global auto comes to, not the game's own");
+        assert_eq!((pad.value.as_str(), pad.inherited_resolved.as_str()), ("native", ""), "the game's native setting");
         core.set_field(&form, "launch.sony_pad", "").await.unwrap();
+        core.set_field(&form, "launch.sony_pad", "auto").await.unwrap();
         core.set_field(&form, "launch.env.PROTON_SONY_HIDRAW_XINPUT", "1").await.unwrap();
         let pad = core.form(&form, None).await.unwrap().into_iter().find(|f| f.key == "launch.sony_pad").unwrap();
         assert_eq!((pad.value.as_str(), pad.resolved.as_str()), ("auto", ""), "the variable set by hand decides");

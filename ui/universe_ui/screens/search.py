@@ -21,6 +21,9 @@ SYNONYMS = {
     "gamescope_refresh": ["hz", "hertz", "60hz", "120hz", "144hz"],
     "gamescope_adaptive_sync": ["vrr", "freesync", "gsync", "g-sync", "variable refresh", "tearing"],
     "mangohud": ["hud", "overlay", "fps counter", "frametime", "performance"],
+    "vkbasalt": ["vkbasalt", "reshade", "cas", "sharpen", "filter", "post processing", "shader"],
+    "mako": ["mako", "frame generation", "fg", "interpolation", "lsfg", "mako-launch"],
+    "mako_profile": ["mako profile", "frame generation profile", "fg profile"],
     "fps_limit": ["fps", "frame rate", "framerate", "cap", "limiter", "vsync"],
     "pause_on_home": ["freeze", "suspend", "home button", "online"],
     "gamescope_scaler": ["integer scaling", "aspect ratio", "stretch", "fit"],
@@ -38,7 +41,21 @@ SYNONYMS = {
     "proton": ["compatibility", "wine", "ge", "cachyos", "em"],
     "wayland": ["xwayland", "x11", "display server", "latency"],
     "hdr": ["high dynamic range", "10 bit"],
-    "sony_pad": ["dualsense", "dualshock", "ps5", "ps4", "gamepad", "xinput", "xbox", "buttons", "not detected"],
+    "sony_pad": [
+        "dualsense",
+        "dualshock",
+        "ps5",
+        "ps4",
+        "gamepad",
+        "xinput",
+        "xbox",
+        "steam input",
+        "controller",
+        "switch",
+        "generic",
+        "buttons",
+        "not detected",
+    ],
     "prefix": ["wineprefix", "pfx", "bottle", "drive c"],
     "arch": ["64 bit", "32 bit", "win32", "win64"],
     "umu_id": ["gameid", "protonfixes", "umu"],
@@ -96,6 +113,8 @@ SECTION_SYNONYMS = {
     "artwork": ["art", "covers", "boxart", "logo", "banner", "steamgriddb"],
     "themes": ["theme", "look", "skin", "reprise", "switch"],
     "accessibility": ["text size", "larger text", "big text", "font size", "high contrast", "contrast", "screen reader", "low vision", "zoom"],
+    "graphics": ["display", "resolution", "window", "fullscreen", "borderless", "exclusive", "monitor", "screen", "size"],
+    "language": ["idioma", "language", "español", "spanish", "english", "inglés", "translate", "translation", "traducción", "locale", "region"],
     "sound": ["audio", "output", "speakers", "headphones", "headset", "hdmi", "bluetooth", "tv"],
     "system": ["brightness", "refresh", "power limit", "tdp", "gpu clock", "fan", "deck"],
     "performance": ["brightness", "refresh", "power limit", "tdp", "gpu clock", "fan", "deck"],
@@ -341,6 +360,8 @@ class SettingsSearch(QObject):
             self._index_pages(entries)
             self._index_controller(entries, controller_rows)
             self._index_themes(entries)
+            self._index_graphics(entries)
+            self._index_language(entries)
             games = self._index_games(entries)
         except Exception:  # a half-built index is still an index; the log line says what broke
             log.exception("settings index")
@@ -489,6 +510,40 @@ class SettingsSearch(QObject):
                     synonyms=["theme", "look", "skin"],
                 )
             )
+
+    def _index_graphics(self, entries):
+        entries.append(
+            Entry(
+                "Resolution",
+                ["Graphics"],
+                {"page": "section", "id": "graphics", "key": "resolution", "module": ""},
+                key="resolution",
+                detail="Window size in Windowed mode.",
+                synonyms=["window size", "display", "1080p", "1440p", "720p", "4k", "screen", "pixels"],
+            )
+        )
+        entries.append(
+            Entry(
+                "Window mode",
+                ["Graphics"],
+                {"page": "section", "id": "graphics", "key": "window_mode", "module": ""},
+                key="window_mode",
+                detail="Windowed, exclusive or borderless fullscreen.",
+                synonyms=["fullscreen", "windowed", "borderless", "exclusive", "display", "screen", "mode"],
+            )
+        )
+
+    def _index_language(self, entries):
+        entries.append(
+            Entry(
+                "Language",
+                ["Settings"],
+                {"page": "section", "id": "language", "key": "language", "module": ""},
+                key="language",
+                detail="The language of the interface.",
+                synonyms=["language", "idioma", "español", "ingles", "english", "spanish", "locale", "translation", "traducción"],
+            )
+        )
 
     def _index_rows(self, entries, rows, groups, path, target, skip_control=False):
         for group in groups:

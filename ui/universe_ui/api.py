@@ -10,8 +10,10 @@ from . import keyboard
 from .ask import Ask
 from .ask_notice import AskNotice
 from .boot import Boot
+from .display import Display
 from .focus import Focus
 from .home import Home
+from .language import Language
 from .lock import Lock
 from .models import SOURCE_NAMES, Collection, CollectionGames, Game, GameListModel, ObjectListModel, collection_key
 from .qt import QVARIANT, Property
@@ -19,6 +21,7 @@ from .screens import Screens
 from .screens.network import Network
 from .screens.paths import universe_home
 from .screens.power import SYSFS, Power
+from .sound import Sound
 from .themes import ThemeSelector
 
 KEYS = {
@@ -646,7 +649,18 @@ class System(QObject):
 class Api(QObject):
     # boot: whether this start may open on the startup animation; Settings › Themes can still turn it off. notice: what the first look shows once.
     def __init__(
-        self, client, memory_path=None, fullscreen=False, theme="", power_root=None, net_root=None, boot=False, overlay_only=False, notice="", parent=None
+        self,
+        client,
+        memory_path=None,
+        fullscreen=False,
+        theme="",
+        power_root=None,
+        net_root=None,
+        boot=False,
+        overlay_only=False,
+        notice="",
+        parent=None,
+        display_mode="",
     ):
         super().__init__(parent)
         self._client = client
@@ -664,6 +678,11 @@ class Api(QObject):
         self._library = Library(client, self)
         self._library.groupsChanged.connect(self.gameGroupsChanged)
         self._modes = {}
+        self._sound = Sound(self._memory, self)
+        self._language = Language(self._memory, parent=self)
+        self._language.changed.connect(self._languageChanged)
+        if self._language.code != "en":
+            self._client.setLanguage(self._language.code)
         self._screens = Screens(
             client,
             self._memory,
@@ -709,6 +728,13 @@ class Api(QObject):
         self._home.escapeHeld.connect(self._theme.escape)
         self._window = None
         self._fullscreen = fullscreen
+        self._display = Display(
+            self._memory,
+            self.screenMode,
+            default_mode="exclusive" if fullscreen else "windowed",
+            override_mode=display_mode,
+            parent=self,
+        )
 
     # B held as another app takes the focus never sees its release here: the power menu would open behind it.
     def _on_focus(self):
@@ -716,12 +742,17 @@ class Api(QObject):
             self._keys.dropHold()
             self._screens.controller.focusLost()
 
+    # A new interface language reads game descriptions and store details in it; the library refreshes when the core answers.
+    def _languageChanged(self):
+        self._client.setLanguage(self._language.code)
+
     def attachWindow(self, window):
         self._window = window
         self._keys.watch(window)
         self._boot.watch(window)
         self._lock.watch(window)
         window.screenChanged.connect(lambda screen: self._modes.clear())
+        self._display.attach_window(window)
 
     # The network watch follows the link for the status icons from the start; in the Universe session the Bluetooth one does too,
     # as the default agent a Sony pad plugged in by cable asks. Elsewhere it starts with a page. Steam's Game Mode keeps both.
@@ -823,6 +854,9 @@ class Api(QObject):
     universe = Property(QObject, lambda self: self._client, constant=True)
     screens = Property(QObject, lambda self: self._screens, constant=True)
     theme = Property(QObject, lambda self: self._theme, constant=True)
+    display = Property(QObject, lambda self: self._display, constant=True)
+    sound = Property(QObject, lambda self: self._sound, constant=True)
+    language = Property(QObject, lambda self: self._language, constant=True)
     home = Property(QObject, lambda self: self._home, constant=True)
     # The assistant over the game: its bubble and its panel.
     ask = Property(QObject, lambda self: self._ask, constant=True)

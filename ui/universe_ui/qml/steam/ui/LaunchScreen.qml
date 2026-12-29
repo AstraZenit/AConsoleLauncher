@@ -175,7 +175,7 @@ Item {
                 fontSizeMode: Text.Fit
                 minimumPixelSize: Theme.sp(Theme.fontBody)
                 visible: logo.status !== Image.Ready
-                text: screen.game ? screen.game.title : ""
+                text: api.language.tr((screen.game ? screen.game.title : ""), api.language.revision)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignBottom
                 wrapMode: Text.WordWrap
@@ -237,7 +237,7 @@ Item {
                 Label {
                     objectName: "launchStatus"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Starting launch…"
+                    text: api.language.tr(("Starting launch…"), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontBody)
                     font.weight: Font.DemiBold
                 }

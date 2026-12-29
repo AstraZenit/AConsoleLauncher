@@ -137,12 +137,12 @@ FocusScope {
                     spacing: Theme.dp(10)
 
                     CapsLabel {
-                        text: "UNIVERSE " + (api.universe.version() || "development build").toUpperCase()
+                        text: api.language.tr(("UNIVERSE " + (api.universe.version() || "development build").toUpperCase()), api.language.revision)
                         tracking: 0.11
                     }
 
                     Text {
-                        text: "What's new"
+                        text: api.language.tr(("What's new"), api.language.revision)
                         color: Theme.text
                         font.family: Theme.sans
                         font.weight: Font.Bold
@@ -189,7 +189,7 @@ FocusScope {
                                     Text {
                                         id: version
 
-                                        text: modelData.version
+                                        text: api.language.tr((modelData.version), api.language.revision)
                                         color: Theme.text
                                         font.family: Theme.sans
                                         font.weight: Font.Bold
@@ -198,7 +198,7 @@ FocusScope {
 
                                     CapsLabel {
                                         anchors.baseline: version.baseline
-                                        text: modelData.dateText.toUpperCase()
+                                        text: api.language.tr((modelData.dateText.toUpperCase()), api.language.revision)
                                         tracking: 0.11
                                     }
                                 }
@@ -211,7 +211,7 @@ FocusScope {
                                         spacing: Theme.dp(10)
 
                                         CapsLabel {
-                                            text: modelData.title.toUpperCase()
+                                            text: api.language.tr((modelData.title.toUpperCase()), api.language.revision)
                                             color: Theme.accent
                                             tracking: 0.11
                                         }
@@ -224,7 +224,7 @@ FocusScope {
                                                 height: entry.height + (shot.height > 0 ? Theme.dp(16) + shot.height : 0)
 
                                                 Text {
-                                                    text: "•"
+                                                    text: api.language.tr(("•"), api.language.revision)
                                                     color: Theme.textMuted
                                                     font.family: Theme.sans
                                                     font.pixelSize: Theme.sp(24)
@@ -235,7 +235,7 @@ FocusScope {
 
                                                     x: Theme.dp(28)
                                                     width: parent.width - x
-                                                    text: modelData.text
+                                                    text: api.language.tr((modelData.text), api.language.revision)
                                                     textFormat: Text.RichText
                                                     color: Theme.textSecondary
                                                     font.family: Theme.sans

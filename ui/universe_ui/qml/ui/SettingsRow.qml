@@ -1,12 +1,14 @@
 import QtQuick
 import "../core"
 import "../kit"
+import "Volumes.js" as Volumes
 
 Item {
     id: row
     objectName: "settingsRow"
 
     property var entry: ({})
+    readonly property int sliderValue: entry.type === "slider" ? Volumes.value(api.sound, entry.key) : 0
     property bool focused: false
     property bool compact: false
     property bool separator: false
@@ -222,7 +224,7 @@ Item {
         anchors.right: control.left
         anchors.rightMargin: Theme.dp(20)
         anchors.verticalCenter: band.verticalCenter
-        text: row.path !== "" ? "<font color=\"" + (row.focused ? "#5c5f69" : "#8a8d96") + "\">" + row.esc(row.path) + " › </font>" + row.esc(row.entry.label || "") : row.entry.label || ""
+        text: api.language.tr((row.path !== "" ? "<font color=\"" + (row.focused ? "#5c5f69" : "#8a8d96") + "\">" + row.esc(row.path) + " › </font>" + row.esc(row.entry.label || "") : row.entry.label || ""), api.language.revision)
         textFormat: row.path !== "" ? Text.StyledText : Text.PlainText
         color: row.focused ? Theme.onLight : Theme.text
         font.family: Theme.sans
@@ -244,7 +246,7 @@ Item {
         anchors.rightMargin: Theme.dp(20)
         y: row.secondaryY
         visible: row.hasSecondary
-        text: row.entry.secondary || ""
+        text: api.language.tr((row.entry.secondary || ""), api.language.revision)
         color: row.focused ? row.onFocus : Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(row.compact ? 20 : 21)
@@ -254,7 +256,7 @@ Item {
     component OriginText: Text {
         anchors.verticalCenter: parent.verticalCenter
         visible: text !== ""
-        text: row.origin
+        text: api.language.tr((row.origin), api.language.revision)
         color: row.focused ? row.onFocus : Theme.textFaint
         font.family: Theme.sans
         font.pixelSize: Theme.sp(18)
@@ -275,7 +277,7 @@ Item {
         CapsLabel {
             id: tagText
             anchors.centerIn: parent
-            text: parent.text
+            text: api.language.tr((parent.text), api.language.revision)
             size: Theme.sp(15)
             tracking: 0.08
             color: parent.accented ? (row.focused ? Theme.accentOnLight : Theme.accent) : row.focused ? Qt.rgba(0.063, 0.067, 0.086, 0.55) : Theme.textFaint
@@ -284,6 +286,7 @@ Item {
 
     Item {
         id: control
+        z: 2
 
         anchors.right: parent.right
         anchors.rightMargin: Theme.dp(16)
@@ -304,7 +307,7 @@ Item {
                 model: row.tags
 
                 TagChip {
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     accented: modelData === "CHANGED"
                 }
             }
@@ -328,9 +331,27 @@ Item {
                 model: row.tags
 
                 TagChip {
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     accented: modelData === "CHANGED"
                 }
+            }
+
+            SliderBar {
+                id: soundSlider
+                visible: row.entry.type === "slider"
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.dp(250)
+                height: Theme.dp(40)
+                soundKey: String(row.entry.key || "")
+                value: row.sliderValue
+                step: row.entry.step || 5
+                fillColor: row.focused ? Theme.onLight : Theme.accent
+                trackColor: row.focused ? Qt.rgba(0.063, 0.067, 0.086, 0.22) : Qt.rgba(1, 1, 1, 0.18)
+                knobColor: row.focused ? Theme.onLight : Theme.text
+                textColor: row.focused ? Theme.onLight : Theme.text
+                fontFamily: Theme.sans
+                fontSize: Theme.sp(21)
+                focused: row.focused
             }
 
             // A game's size, in figures of one width so a column of them lines up.
@@ -338,7 +359,7 @@ Item {
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 visible: text !== ""
-                text: row.entry.size || ""
+                text: api.language.tr((row.entry.size || ""), api.language.revision)
                 color: row.focused ? Theme.onLight : Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Medium
@@ -385,8 +406,8 @@ Item {
             Text {
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
-                visible: text !== "" && row.entry.switch !== true
-                text: row.value
+                visible: text !== "" && row.entry.switch !== true && row.entry.type !== "slider"
+                text: api.language.tr((row.value), api.language.revision)
                 color: row.focused ? row.onFocus : row.entry.accent === true || row.changed ? Theme.accent : Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(21)
@@ -401,7 +422,7 @@ Item {
                 height: Theme.dp(22)
                 anchors.verticalCenter: parent.verticalCenter
                 // A row that says what A does (`verb`) opens no page.
-                visible: row.entry.type !== "static" && row.entry.verb !== true
+                visible: row.entry.type !== "static" && row.entry.type !== "slider" && row.entry.verb !== true
                 readonly property color tint: row.focused ? Theme.onLight : Theme.textMuted
                 onTintChanged: requestPaint()
                 onPaint: {
@@ -430,7 +451,7 @@ Item {
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 visible: text !== "" && !row.explains
-                text: row.entry.detail || ""
+                text: api.language.tr((row.entry.detail || ""), api.language.revision)
                 color: row.focused ? row.onFocus : Theme.textMuted
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(20)
@@ -463,7 +484,7 @@ Item {
         Text {
             textFormat: Text.PlainText
             width: parent.width
-            text: row.entry.detail || ""
+            text: api.language.tr((row.entry.detail || ""), api.language.revision)
             wrapMode: Text.Wrap
             lineHeight: 1.2
             color: row.focused ? row.onFocus : Theme.textSecondary
@@ -474,7 +495,7 @@ Item {
         Text {
             width: parent.width
             visible: row.hasFix
-            text: "<b>To fix:</b> " + row.esc(row.entry.fix || "")
+            text: api.language.tr(("<b>To fix:</b> " + row.esc(row.entry.fix || "")), api.language.revision)
             textFormat: Text.StyledText
             wrapMode: Text.Wrap
             lineHeight: 1.2

@@ -16,12 +16,14 @@ description: Add your own files, or bring in games from other launchers and emul
 
 ## From other launchers
 
-[First run](/docs/getting-started/first-run/) adds Lutris, Heroic, Steam and itch app games. No file moves.
-Later, pick **Add a game** › **Import from Lutris**.
+[First run](/docs/getting-started/first-run/) adds Lutris, Faugus Launcher, Heroic, Steam and itch app games. No file moves.
+Later, pick **Add a game** › **Import from Lutris** or **Import from Faugus**.
 
 - Sign in to a store before its games can come in.
 - Lutris brings play time, year, hidden games and launch settings.
 - Only installed Lutris games come, and they keep their Wine prefix.
+- Faugus brings play time, hidden games, launch settings, environment variables, wrappers, Proton builds, prefixes and gamescope flags.
+- Games already in the library are kept as they are.
 - GOG, Epic, Steam and itch games then update through their [store](/docs/library/stores/).
 - Heroic brings no play time.
 - Heroic games get a new Wine prefix, so their saves stay in Heroic's.

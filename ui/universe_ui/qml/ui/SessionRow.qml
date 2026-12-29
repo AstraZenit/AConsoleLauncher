@@ -42,7 +42,7 @@ Rectangle {
 
         Text {
             width: parent.width
-            text: row.title
+            text: api.language.tr((row.title), api.language.revision)
             color: row.lit ? Theme.onLight : row.muted ? Theme.textSecondary : Theme.text
             font.family: Theme.sans
             font.weight: Font.DemiBold
@@ -54,7 +54,7 @@ Rectangle {
 
         Text {
             width: parent.width
-            text: row.subtitle
+            text: api.language.tr((row.subtitle), api.language.revision)
             color: row.lit ? Qt.rgba(0.063, 0.067, 0.086, 0.7) : Theme.textSecondary
             font.family: Theme.sans
             font.pixelSize: Theme.sp(20)
@@ -70,7 +70,7 @@ Rectangle {
         anchors.rightMargin: Theme.dp(22)
         anchors.verticalCenter: parent.verticalCenter
         visible: row.trailing !== ""
-        text: row.trailing
+        text: api.language.tr((row.trailing), api.language.revision)
         color: row.lit ? Qt.rgba(0.063, 0.067, 0.086, 0.6) : Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(19)

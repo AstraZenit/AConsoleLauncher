@@ -34,9 +34,9 @@ FocusScope {
         id: longestSource
         font.family: "monospace"
         font.pixelSize: page.textSize
-        text: (page.log || []).reduce(function (longest, line) {
-            return line.source.length > longest.length ? line.source : longest;
-        }, "")
+        text: api.language.tr(((page.log || []).reduce(function (longest, line) {
+                return line.source.length > longest.length ? line.source : longest;
+            }, "")), api.language.revision)
     }
 
     onArgsChanged: {

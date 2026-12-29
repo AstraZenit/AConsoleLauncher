@@ -145,8 +145,39 @@ Sheet {
     Keys.onUpPressed: keyboard.move(-1, 0) ? Sound.kbtick() : Sound.edge()
     Keys.onDownPressed: keyboard.move(1, 0) ? Sound.kbtick() : Sound.edge()
 
+    TextEdit {
+        id: clipHelper
+        visible: false
+        width: 0
+        height: 0
+    }
+
     Keys.onPressed: function (event) {
         event.accepted = true;
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) {
+            clipHelper.text = "";
+            clipHelper.paste();
+            if (clipHelper.text !== "") {
+                Sound.type();
+                sheet.text += clipHelper.text;
+            }
+            return;
+        }
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_C) {
+            clipHelper.text = sheet.text;
+            clipHelper.selectAll();
+            clipHelper.copy();
+            Sound.tick();
+            return;
+        }
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_X) {
+            clipHelper.text = sheet.text;
+            clipHelper.selectAll();
+            clipHelper.copy();
+            sheet.text = "";
+            Sound.backspace();
+            return;
+        }
         if (pair && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
             Sound.tick();
             switchField(1 - typing);
@@ -212,7 +243,7 @@ Sheet {
             anchors.leftMargin: Theme.dp(26)
             anchors.verticalCenter: parent.verticalCenter
             visible: box.name !== ""
-            text: box.name.toUpperCase()
+            text: api.language.tr((box.name.toUpperCase()), api.language.revision)
             size: Theme.sp(14)
             color: box.active ? Theme.textMuted : Theme.textFaint
         }
@@ -226,7 +257,7 @@ Sheet {
             anchors.rightMargin: Theme.dp(26)
             anchors.verticalCenter: parent.verticalCenter
             visible: !box.long
-            text: box.active ? sheet.masked : box.shown
+            text: api.language.tr((box.active ? sheet.masked : box.shown), api.language.revision)
             color: box.active ? Theme.text : Theme.textMuted
             font.family: Theme.sans
             font.weight: Font.Medium
@@ -244,7 +275,7 @@ Sheet {
             anchors.verticalCenter: parent.verticalCenter
             height: Math.min(implicitHeight, Math.ceil(implicitHeight / Math.max(1, lineCount) * 4))
             visible: box.long
-            text: visible ? valueText.text + (caret.on ? "▏" : " ") : ""
+            text: api.language.tr((visible ? valueText.text + (caret.on ? "▏" : " ") : ""), api.language.revision)
             color: valueText.color
             font.family: Theme.sans
             font.weight: Font.Medium
@@ -300,7 +331,7 @@ Sheet {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Browse…"
+                    text: api.language.tr(("Browse…"), api.language.revision)
                     color: Theme.textSecondary
                     font.family: Theme.sans
                     font.weight: Font.Medium
@@ -346,7 +377,7 @@ Sheet {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: sheet.revealed ? "Hide" : "Show"
+                    text: api.language.tr((sheet.revealed ? "Hide" : "Show"), api.language.revision)
                     color: Theme.textSecondary
                     font.family: Theme.sans
                     font.weight: Font.Medium

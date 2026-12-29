@@ -41,7 +41,7 @@ Rectangle {
         anchors.centerIn: parent
         visible: root.modules === 0
         width: parent.width - root.quiet * 2
-        text: "No QR encoder (python qrcode missing)"
+        text: api.language.tr(("No QR encoder (python qrcode missing)"), api.language.revision)
         color: "#101116"
         lineHeight: 1.2
         wrapMode: Text.WordWrap

@@ -67,7 +67,7 @@ Item {
                 }
 
                 Text {
-                    text: hint.label || ""
+                    text: api.language.tr((hint.label || ""), api.language.revision)
                     color: Theme.textHint
                     font.family: Theme.sans
                     font.pixelSize: Theme.sp(21)

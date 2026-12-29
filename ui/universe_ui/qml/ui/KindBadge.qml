@@ -24,7 +24,7 @@ Rectangle {
 
     TextMetrics {
         id: words
-        text: root.label
+        text: api.language.tr((root.label), api.language.revision)
         font: text.font
     }
 
@@ -45,7 +45,7 @@ Rectangle {
             id: text
             visible: !root.compact
             anchors.verticalCenter: parent.verticalCenter
-            text: root.label
+            text: api.language.tr((root.label), api.language.revision)
             color: root.onLight ? Theme.onLight : "#f2f3f5"
             font.family: Theme.sans
             font.weight: Font.DemiBold

@@ -4,6 +4,9 @@ import "../sound"
 import "../ui"
 import "../../ui/Accessibility.js" as Accessibility
 import "../../ui/Controls.js" as Controls
+import "../../ui/Graphics.js" as Graphics
+import "../../ui/Language.js" as Language
+import "../../ui/Volumes.js" as Volumes
 import "../../core/Format.js" as Format
 import "../../kit/Details.js" as Details
 import "../../kit/Forms.js" as Forms
@@ -559,7 +562,7 @@ FocusScope {
                     detail: ""
                 };
             });
-            return outs.length > 0 ? outs : [
+            return Volumes.rows(api.sound).concat(outs.length > 0 ? outs : [
                 {
                     label: "No output found",
                     type: "info",
@@ -567,8 +570,12 @@ FocusScope {
                     display: "PipeWire lists none",
                     detail: ""
                 }
-            ];
+            ]);
         }
+        if (sectionId === "graphics")
+            return Graphics.rows(api.display);
+        if (sectionId === "language")
+            return Language.rows(api.language);
         var looks = api.theme.themes;
         if (sectionId === "themes")
             return looks.map(function (t) {
@@ -866,6 +873,8 @@ FocusScope {
     }
 
     function activate(index, row) {
+        if (row.type === "slider")
+            return;
         if (sectionId === "security") {
             Sound.play("ok");
             api.lock.ask(row.label, row.key === "remove_pin" ? "remove" : api.lock.pinSet ? "change" : "set");
@@ -881,6 +890,20 @@ FocusScope {
         } else if (sectionId === "about" && row.key === "power") {
             Sound.play("ok");
             shell.askPower();
+        } else if (sectionId === "launch" && row.key === "import_from") {
+            Sound.play("ok");
+            shell.pick({
+                title: "Import from",
+                choices: row.choices || ["Steam", "Faugus", "Lutris"],
+                index: 0
+            }, function (i) {
+                if (i >= 0) {
+                    var choices = row.choices || ["Steam", "Faugus", "Lutris"];
+                    shell.push("pages/AddGamePage.qml", {
+                        start: "import:" + String(choices[i]).toLowerCase()
+                    });
+                }
+            });
         } else if (sectionId === "launch" && row.map === true) {
             Sound.play("ok");
             Forms.addEntry(shell, row, function (name, value) {
@@ -965,6 +988,14 @@ FocusScope {
             Sound.play("ok");
             shell.push("pages/ArtworkPage.qml", {
                 gameId: row.gameId
+            });
+        } else if (sectionId === "graphics") {
+            rows.edit(row, function (label) {
+                Graphics.choose(api.display, row.key, label);
+            });
+        } else if (sectionId === "language") {
+            rows.edit(row, function (label) {
+                Language.choose(api.language, row.key, label);
             });
         } else if (row.action === "system") {
             if (row.type === "bool") {

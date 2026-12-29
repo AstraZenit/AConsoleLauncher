@@ -2,6 +2,7 @@ import QtQuick
 import "../core"
 import "../sound"
 import "../../kit/Forms.js" as Forms
+import "../../ui/Volumes.js" as Volumes
 
 XColumn {
     id: rows
@@ -16,7 +17,7 @@ XColumn {
 
     readonly property bool acts: does(currentRow)
     function does(row) {
-        return !!row && !row.heading && row.type !== "info" && row.type !== "static" && !row.disabled;
+        return !!row && !row.heading && row.type !== "info" && row.type !== "static" && row.type !== "slider" && !row.disabled;
     }
 
     signal activatedRow(int index, var row)
@@ -41,11 +42,15 @@ XColumn {
         var detail = [r.detail || (r.addon !== undefined && r.secondary) || "", r.fix || ""].filter(function (t) {
             return t !== "";
         }).join("\n");
+        var slider = r.type === "slider";
+        var amount = slider ? Volumes.value(api.sound, r.key) : 0;
         return {
             title: r.label,
             desc: detail,
             checked: r.type === "bool" ? r.value === true : undefined,
-            value: r.type === "bool" ? (r.value ? "On" : "Off") : r.type === "radio" ? "" : String(r.display !== undefined ? r.display : ""),
+            value: slider ? amount + "%" : r.type === "bool" ? (r.value ? "On" : "Off") : r.type === "radio" ? "" : String(r.display !== undefined ? r.display : ""),
+            bar: slider ? amount / 100 : undefined,
+            slider: slider ? r.key : "",
             icon: r.type === "radio" ? (r.value === true ? "check" : "") : file ? "" : r.icon || rows.mark,
             picture: file ? r.icon : r.swatchImage || "",
             meter: r.meter === true,

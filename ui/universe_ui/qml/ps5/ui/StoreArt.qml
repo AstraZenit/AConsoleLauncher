@@ -36,7 +36,7 @@ Item {
             anchors.centerIn: parent
             width: parent.width - Theme.dp(24)
             visible: !art.shown
-            text: art.entry ? art.entry.title : ""
+            text: api.language.tr((art.entry ? art.entry.title : ""), api.language.revision)
             color: Theme.textSecondary
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap

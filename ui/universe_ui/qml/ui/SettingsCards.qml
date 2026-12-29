@@ -2,6 +2,7 @@ import QtQuick
 import "../core"
 import "../sound"
 import "../kit/Details.js" as Details
+import "Volumes.js" as Volumes
 
 // groups: { title, meta, warning, caps, control, off, unavailable, rows, icon, wide, divider, dividers }; `rows` and `control` index the flat
 // list; a `wide` card spans the columns; the rows from `divider` on are the card's advanced ones, each folded card ruled off
@@ -328,10 +329,24 @@ FocusScope {
     onIndexChanged: view.scrollToCurrent()
     onHeightChanged: view.scrollToCurrent()
 
+    function adjustSlider(delta) {
+        if (!currentRow || currentRow.type !== "slider")
+            return false;
+        Volumes.adjust(api.sound, currentRow.key, delta * (currentRow.step || 5), currentRow.step || 5);
+        Sound.tick();
+        return true;
+    }
+
     Keys.onUpPressed: step(-1)
     Keys.onDownPressed: step(1)
-    Keys.onLeftPressed: cross(-1)
-    Keys.onRightPressed: cross(1)
+    Keys.onLeftPressed: {
+        if (!adjustSlider(-1))
+            cross(-1);
+    }
+    Keys.onRightPressed: {
+        if (!adjustSlider(1))
+            cross(1);
+    }
 
     Keys.onPressed: function (event) {
         var screen = api.keys.isScreenUp(event) ? -1 : api.keys.isScreenDown(event) ? 1 : 0;
@@ -448,7 +463,7 @@ FocusScope {
 
                 CapsLabel {
                     visible: card.group.caps === true
-                    text: (card.group.title || "").toUpperCase()
+                    text: api.language.tr(((card.group.title || "").toUpperCase()), api.language.revision)
                     color: card.headerFocused ? card.onFocus : Theme.textMuted
                 }
 
@@ -456,7 +471,7 @@ FocusScope {
                     textFormat: Text.PlainText
                     visible: card.group.caps !== true
                     width: parent.width
-                    text: card.group.title || ""
+                    text: api.language.tr((card.group.title || ""), api.language.revision)
                     color: card.headerFocused ? Theme.onLight : Theme.text
                     font.family: Theme.sans
                     font.weight: Font.Bold
@@ -467,7 +482,7 @@ FocusScope {
                 Text {
                     visible: text !== ""
                     width: parent.width
-                    text: Details.metaLine(card.group, "#e0655a")
+                    text: api.language.tr((Details.metaLine(card.group, "#e0655a")), api.language.revision)
                     textFormat: Text.StyledText
                     color: card.headerFocused ? card.onFocus : Theme.textMuted
                     font.family: Theme.sans
@@ -518,7 +533,7 @@ FocusScope {
                             anchors.left: parent.left
                             anchors.leftMargin: Theme.dp(18)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: slot.rule.toUpperCase()
+                            text: api.language.tr((slot.rule.toUpperCase()), api.language.revision)
                             size: Theme.sp(cards.compact ? 14 : 15)
                             color: Theme.textFaint
                         }
@@ -564,7 +579,7 @@ FocusScope {
         textFormat: Text.PlainText
         anchors.centerIn: parent
         visible: cards.rows.length === 0
-        text: "Nothing here yet."
+        text: api.language.tr(("Nothing here yet."), api.language.revision)
         color: Theme.textMuted
         font.family: Theme.sans
         font.pixelSize: Theme.sp(26)
@@ -584,7 +599,7 @@ FocusScope {
         wrapMode: Text.WordWrap
         lineHeight: 1.15
         maximumLineCount: 2
-        text: cards.caption
+        text: api.language.tr((cards.caption), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(cards.compact ? 19 : 21)

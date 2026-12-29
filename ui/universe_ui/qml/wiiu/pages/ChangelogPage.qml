@@ -106,12 +106,12 @@ FocusScope {
                     spacing: Theme.dp(20)
 
                     Label {
-                        text: "Version " + modelData.version
+                        text: api.language.tr(("Version " + modelData.version), api.language.revision)
                         font.pixelSize: Theme.sp(Theme.fontTitle)
                     }
 
                     Label {
-                        text: modelData.dateText
+                        text: api.language.tr((modelData.dateText), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
@@ -130,7 +130,7 @@ FocusScope {
                             spacing: Theme.dp(12)
 
                             Label {
-                                text: modelData.title
+                                text: api.language.tr((modelData.title), api.language.revision)
                                 color: Theme.accent
                                 font.pixelSize: Theme.sp(Theme.fontSmall)
                             }
@@ -143,7 +143,7 @@ FocusScope {
                                     height: entry.height + (shot.height > 0 ? Theme.dp(16) + shot.height : 0)
 
                                     Label {
-                                        text: "•"
+                                        text: api.language.tr(("•"), api.language.revision)
                                         color: Theme.textSecondary
                                     }
 
@@ -152,7 +152,7 @@ FocusScope {
 
                                         x: Theme.dp(32)
                                         width: parent.width - x
-                                        text: modelData.text
+                                        text: api.language.tr((modelData.text), api.language.revision)
                                         textFormat: Text.RichText
                                         wrapMode: Text.WordWrap
                                         lineHeight: 1.4

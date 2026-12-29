@@ -171,7 +171,7 @@ FocusScope {
             anchors.left: parent.left
             anchors.right: tabs.left
             anchors.rightMargin: Theme.dp(40)
-            text: panel.session ? panel.session.title : ""
+            text: api.language.tr((panel.session ? panel.session.title : ""), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.Bold
@@ -204,7 +204,7 @@ FocusScope {
                 delegate: Text {
                     readonly property bool active: (modelData.id === "achievements") === panel.showsAchievements
 
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     color: active ? Theme.text : Theme.textTab
                     font.family: Theme.sans
                     font.weight: active ? Font.DemiBold : Font.Medium

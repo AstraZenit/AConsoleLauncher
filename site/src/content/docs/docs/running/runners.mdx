@@ -37,7 +37,9 @@ Games run in gamescope, a program that controls resolution and scaling.
 - **Discrete GPU** uses a laptop's fast graphics.
 - **HDR** is off. Turn it on for all games under **Emulators & Proton** › **Proton**.
 - A game's own **Proton** card can turn it on too, except in full-screen Universe and the Universe session.
-- **Show MangoHud** shows FPS and load. Your `MangoHud.conf` sets its layout.
+- **Show MangoHud** shows FPS and load. Your `MangoHud.conf` sets its layout; in gamescope it is the single HUD and Shift_R+F12 toggles it.
 - **Frame rate limit** follows the refresh rate. **none** turns it off. It needs MangoHud.
+- On Proton, controllers are read natively (PS4/PS5). If a game only reads Xbox pads, set **PlayStation controller** to **as an Xbox pad** or **as a DualShock 4** in **Game settings** › **Proton** (turn on **Y** to see every row).
+- Post-processing variables such as `ENABLE_VKBASALT=1` apply to the game itself, not gamescope, so colors and sharpening look the same with or without gamescope.
 
 In full-screen Universe or the [Universe session](/docs/getting-started/universe-session/), every game uses the same display settings. Set them in **Game defaults** › **Display**, and HDR as above. They apply at the next start.

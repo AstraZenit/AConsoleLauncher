@@ -103,7 +103,7 @@ Item {
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(implicitWidth, splash.width - Theme.dp(400))
-                text: splash.game ? splash.game.title : ""
+                text: api.language.tr((splash.game ? splash.game.title : ""), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontRow)
             }
         }

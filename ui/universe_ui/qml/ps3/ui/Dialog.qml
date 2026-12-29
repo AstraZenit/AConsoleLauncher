@@ -103,7 +103,7 @@ Modal {
 
             Label {
                 width: parent.width
-                text: dialog.message
+                text: api.language.tr((dialog.message), api.language.revision)
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 lineHeight: 1.2
@@ -113,7 +113,7 @@ Modal {
             Label {
                 width: parent.width
                 visible: dialog.detail !== ""
-                text: dialog.detail
+                text: api.language.tr((dialog.detail), api.language.revision)
                 color: Theme.textSecondary
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: Theme.sp(Theme.fontBody)

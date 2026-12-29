@@ -88,6 +88,11 @@ FocusScope {
                 act: "file"
             }
         ];
+        if (slot === "square")
+            items.splice(3, 0, {
+                label: "Use the Game Icon",
+                act: "icon"
+            });
         shell.menu(current.label, items, function (act) {
             if (act === "open")
                 page.open();
@@ -95,6 +100,8 @@ FocusScope {
                 form.refresh();
             else if (act === "search")
                 Artwork.search(shell, form);
+            else if (act === "icon")
+                form.useGameIcon("square");
             else if (act === "file")
                 shell.browse({
                     title: "Use a file for the " + label,

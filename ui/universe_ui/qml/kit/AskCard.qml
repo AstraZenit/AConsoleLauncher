@@ -246,7 +246,7 @@ FocusScope {
         }
         Said {
             anchors.verticalCenter: parent.verticalCenter
-            text: hint.label
+            text: api.language.tr((hint.label), api.language.revision)
             size: 24
             color: root.skin.second
 
@@ -329,7 +329,7 @@ FocusScope {
         Said {
             id: told
             width: parent.width
-            text: root.message
+            text: api.language.tr((root.message), api.language.revision)
             size: failure.size
             strong: true
             wrapMode: Text.Wrap
@@ -338,7 +338,7 @@ FocusScope {
             id: noted
             width: parent.width
             visible: text !== ""
-            text: root.note
+            text: api.language.tr((root.note), api.language.revision)
             size: failure.size * 0.8
             color: root.skin.second
             wrapMode: Text.Wrap
@@ -364,7 +364,7 @@ FocusScope {
     // What the answer went without.
     component Unseen: Said {
         visible: root.phase === "answered" && text !== ""
-        text: root.note
+        text: api.language.tr((root.note), api.language.revision)
         size: 24
         color: root.skin.second
         wrapMode: Text.Wrap
@@ -384,7 +384,7 @@ FocusScope {
             Said {
                 required property var modelData
 
-                text: modelData.domain
+                text: api.language.tr((modelData.domain), api.language.revision)
                 size: sources.size
                 color: root.skin.second
             }
@@ -545,7 +545,7 @@ FocusScope {
                 id: asking
                 width: parent.width
                 visible: text !== "" && !root.talks
-                text: root.question
+                text: api.language.tr((root.question), api.language.revision)
                 size: 26
                 color: root.skin.second
                 maximumLineCount: 2
@@ -620,7 +620,7 @@ FocusScope {
                 id: arrived
                 visible: root.phase === "ready"
                 opacity: root.room(implicitWidth)
-                text: "The voice model is ready."
+                text: api.language.tr(("The voice model is ready."), api.language.revision)
                 size: 30
                 strong: true
             }
@@ -641,7 +641,7 @@ FocusScope {
                 Said {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, bubble.width - 60 * root.text)
-                    text: "Hold it, ask about the game, let go"
+                    text: api.language.tr(("Hold it, ask about the game, let go"), api.language.revision)
                     size: 30
                     elide: Text.ElideRight
                 }
@@ -705,7 +705,7 @@ FocusScope {
 
                 Said {
                     id: title
-                    text: "Ask"
+                    text: api.language.tr(("Ask"), api.language.revision)
                     size: 24
                     strong: true
                 }
@@ -713,7 +713,7 @@ FocusScope {
                     anchors.right: parent.right
                     anchors.baseline: title.baseline
                     visible: root.active && api.home.paused
-                    text: "Game paused"
+                    text: api.language.tr(("Game paused"), api.language.revision)
                     size: 24
                 }
             }
@@ -777,7 +777,7 @@ FocusScope {
                                 width: parent.width
                                 skin: root.skin
                                 size: Math.round(26 * root.text)
-                                text: modelData.answer
+                                text: api.language.tr((modelData.answer), api.language.revision)
                             }
                         }
                     }
@@ -821,7 +821,7 @@ FocusScope {
                             skin: root.skin
                             size: Math.round(26 * root.text)
                             coming: root.phase === "answering"
-                            text: root.mode === "panel" && root.answers ? root.answer : ""
+                            text: api.language.tr((root.mode === "panel" && root.answers ? root.answer : ""), api.language.revision)
                         }
                         Unseen {
                             width: parent.width
@@ -837,7 +837,7 @@ FocusScope {
                         Said {
                             width: parent.width
                             visible: root.phase === "ready"
-                            text: arrived.text
+                            text: api.language.tr((arrived.text), api.language.revision)
                             size: 28
                             strong: true
                             wrapMode: Text.Wrap
@@ -845,7 +845,7 @@ FocusScope {
                         Said {
                             width: parent.width
                             visible: root.phase === "ready" || (root.phase === "idle" && root.turns.length === 0)
-                            text: "Ask where to go, what an item does, how to beat this boss."
+                            text: api.language.tr(("Ask where to go, what an item does, how to beat this boss."), api.language.revision)
                             size: 28
                             color: root.skin.second
                             wrapMode: Text.Wrap
@@ -924,7 +924,7 @@ FocusScope {
                         anchors.margins: 20 * root.unit
                         anchors.verticalCenter: parent.verticalCenter
                         visible: root.byKeyboard && !root.talks
-                        text: root.draft === "" ? "Type a question" : root.draft + "▏"
+                        text: api.language.tr((root.draft === "" ? "Type a question" : root.draft + "▏"), api.language.revision)
                         color: root.draft === "" ? root.skin.muted : root.skin.text
                         size: 26
                         wrapMode: Text.Wrap
@@ -947,7 +947,7 @@ FocusScope {
                         Said {
                             objectName: "askListening"
                             anchors.verticalCenter: parent.verticalCenter
-                            text: root.phase === "reading" ? root.ask.status : "Listening"
+                            text: api.language.tr((root.phase === "reading" ? root.ask.status : "Listening"), api.language.revision)
                             size: 26
                         }
                     }
@@ -1090,7 +1090,7 @@ FocusScope {
                 id: said
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, asked.width * 0.88 - 40 * root.unit)
-                text: asked.line
+                text: api.language.tr((asked.line), api.language.revision)
                 size: 24
                 lineHeight: lineCount > 1 ? root.skin.leading : 1
                 wrapMode: Text.Wrap

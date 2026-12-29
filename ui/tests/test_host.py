@@ -124,6 +124,16 @@ def test_a_session_takes_the_screen_restarts_a_dead_launcher_without_the_intro_a
 
 
 @pytest.mark.slow
+@pytest.mark.parametrize("mode", ["windowed", "borderless"])
+def test_a_saved_desktop_window_mode_skips_gamescope(gamescope, mode):
+    state = Path(gamescope.env["UNIVERSE_STATE_HOME"])
+    state.mkdir(parents=True, exist_ok=True)
+    (state / "ui-memory.json").write_text(json.dumps({"windowMode": mode, "resolution": "1280x720"}))
+    run = gamescope("up", "--fake", "--no-gamepad", "--quit-after", "200")
+    assert run.code == 0 and run.gamescopes == [], f"{mode} opens on the desktop, not inside gamescope: {run.stderr}"
+
+
+@pytest.mark.slow
 def test_a_core_that_will_not_open_holds_a_page_that_retries_starts_on_the_defaults_or_quits_on_the_pad(gamescope, tmp_path):
     env = gamescope.env
     game = tmp_path / "game.sh"

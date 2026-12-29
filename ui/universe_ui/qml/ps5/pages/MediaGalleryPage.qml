@@ -423,7 +423,7 @@ FocusScope {
     Label {
         x: Theme.dp(Theme.edge)
         y: Theme.dp(295) - height / 2
-        text: page.tabs[page.tab] + ": " + page.shown.length
+        text: api.language.tr((page.tabs[page.tab] + ": " + page.shown.length), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(26)
     }
@@ -432,7 +432,7 @@ FocusScope {
         anchors.right: parent.right
         anchors.rightMargin: Theme.dp(Theme.columnRight)
         y: Theme.dp(295) - height / 2
-        text: "Sort by: Date Added (" + (page.oldestFirst ? "Old - New" : "New - Old") + ")"
+        text: api.language.tr(("Sort by: Date Added (" + (page.oldestFirst ? "Old - New" : "New - Old") + ")"), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(26)
     }
@@ -528,7 +528,7 @@ FocusScope {
         visible: page.shown.length === 0 && !page.store.loading
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: page.store.error !== "" ? page.store.error + "\nPress A to try again." : page.rows.length === 0 ? "Screenshots, recordings and journal entries land here as you play." : "Nothing here for this tab."
+        text: api.language.tr((page.store.error !== "" ? page.store.error + "\nPress A to try again." : page.rows.length === 0 ? "Screenshots, recordings and journal entries land here as you play." : "Nothing here for this tab."), api.language.revision)
         color: Theme.textMuted
     }
 

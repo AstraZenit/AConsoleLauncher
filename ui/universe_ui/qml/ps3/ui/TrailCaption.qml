@@ -15,7 +15,7 @@ Column {
     Label {
         width: parent.width
         visible: text !== ""
-        text: caption.title
+        text: api.language.tr((caption.title), api.language.revision)
         wrapMode: Text.WordWrap
         maximumLineCount: 2
         font.pixelSize: Theme.sp(Theme.fontRow)
@@ -24,7 +24,7 @@ Column {
     Label {
         width: parent.width
         visible: text !== ""
-        text: caption.detail
+        text: api.language.tr((caption.detail), api.language.revision)
         wrapMode: Text.WordWrap
         maximumLineCount: 3
         color: Theme.textSecondary

@@ -35,7 +35,7 @@ Item {
         Label {
             id: tagText
             anchors.centerIn: parent
-            text: tile.tag
+            text: api.language.tr((tile.tag), api.language.revision)
             color: tile.entry && (tile.entry.pending || tile.entry.busy) ? "#9cc8ff" : Theme.text
             font.pixelSize: Theme.sp(18)
         }

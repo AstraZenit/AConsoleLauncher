@@ -89,7 +89,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.dp(34)
         anchors.horizontalCenter: parent.horizontalCenter
-        text: (root.index + 1) + " / " + root.images.length
+        text: api.language.tr(((root.index + 1) + " / " + root.images.length), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.weight: Font.Medium

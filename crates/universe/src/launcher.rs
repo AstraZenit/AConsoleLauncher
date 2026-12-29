@@ -67,19 +67,52 @@ pub const HOOK_GAMESCOPE_ARGS: &str = "UNIVERSE_GAMESCOPE_ARGS";
 /// A pre-launch hook's line in `UNIVERSE_ENV_FILE`: arguments for the game, ahead of `launch.args`.
 pub const HOOK_GAME_ARGS: &str = "UNIVERSE_GAME_ARGS";
 
+/// A pre-launch hook's line in `UNIVERSE_ENV_FILE`: the game is a Steam app whose Proton needs Wine's lsteamclient enabled after Proton's own override.
+pub const STEAM_CLIENT_ENV: &str = "UNIVERSE_STEAM_CLIENT";
+
+/// A line in the launch's extra environment: Universe runs inside Steam's Game Mode, so Steam owns controller input.
+pub const UNDER_STEAM_ENV: &str = "UNIVERSE_UNDER_STEAM";
+
 /// Some distros ship mangoapp apart from MangoHud (Debian's `mangoapp` package): without it gamescope gets no `--mangoapp` and the layer in the game draws the HUD.
 pub fn mangoapp_installed() -> bool {
     crate::runners::on_path("mangoapp").is_some()
 }
 
-fn users_conf_lines() -> String {
+/// MangoHud's interaction keys: the limiter layer under mangoapp has no HUD to flip, log or reload.
+const INTERACTION_KEYS: [&str; 9] = [
+    "toggle_hud",
+    "toggle_hud_position",
+    "toggle_preset",
+    "toggle_fps_limit",
+    "toggle_logging",
+    "reload_cfg",
+    "upload_log",
+    "upload_logs",
+    "reset_fps_metrics",
+];
+
+fn users_conf_lines(limiter_only: bool) -> String {
     let own = std::fs::read_to_string(crate::paths::xdg("XDG_CONFIG_HOME", ".config").join("MangoHud/MangoHud.conf")).unwrap_or_default();
     let key = |l: &str| l.split('=').next().unwrap_or("").trim().to_string();
-    own.lines().filter(|l| !matches!(key(l).as_str(), "fps_limit" | "no_display" | "control")).map(|l| format!("{l}\n")).collect()
+    let mut out: String = own
+        .lines()
+        .filter(|l| {
+            let k = key(l);
+            !matches!(k.as_str(), "fps_limit" | "no_display" | "control") && !(limiter_only && INTERACTION_KEYS.contains(&k.as_str()))
+        })
+        .map(|l| format!("{l}\n"))
+        .collect();
+    if limiter_only {
+        // MangoHud's defaults bind Shift_R+F12 and friends even without a user line: clear them so only mangoapp owns the HUD.
+        for k in INTERACTION_KEYS {
+            out.push_str(&format!("{k}=\n"));
+        }
+    }
+    out
 }
 
 pub fn layer_conf_text(hud_of: Option<&str>, hz: Option<u32>, hidden: bool) -> String {
-    let mut out = users_conf_lines();
+    let mut out = users_conf_lines(hud_of.is_none());
     if hidden {
         out.push_str("no_display\n");
     }
@@ -93,7 +126,7 @@ pub fn layer_conf_text(hud_of: Option<&str>, hz: Option<u32>, hidden: bool) -> S
 }
 
 pub fn mangoapp_conf_text(shown: bool) -> String {
-    let mut out = users_conf_lines();
+    let mut out = users_conf_lines(false);
     if !shown {
         out.push_str("no_display\n");
     }
@@ -177,6 +210,19 @@ fn sony_pad_env(mode: &str) -> Option<(String, String)> {
         _ => return None,
     };
     Some((key.into(), "1".into()))
+}
+
+/// Whether a Proton build carries GE-Proton's `PROTON_SONY_*` hidraw switches (winebus reads them; Proton-CachyOS and DW-Proton do not).
+fn proton_has_sony_switches(proton: &Path) -> bool {
+    const MARKER: &[u8] = b"PROTON_SONY_HIDRAW_XINPUT";
+    ["proton", "files/lib/wine/x86_64-unix/winebus.so", "files/lib/wine/i386-unix/winebus.so"]
+        .iter()
+        .filter_map(|rel| std::fs::read(proton.join(rel)).ok())
+        .any(|bytes| bytes.windows(MARKER.len()).any(|w| w == MARKER))
+}
+
+fn is_vkbasalt_key(key: &str) -> bool {
+    matches!(key, "ENABLE_VKBASALT" | "DISABLE_VKBASALT") || key.starts_with("VKBASALT")
 }
 
 /// winedbg writes `<time>_appid-<n>_crash.log` into `dir` on an exception Wine does not handle.
@@ -330,14 +376,32 @@ pub fn plan(
     let hook_gamescope_args = env.remove(HOOK_GAMESCOPE_ARGS).unwrap_or_default();
     let hook_args = env.remove(HOOK_GAME_ARGS).unwrap_or_default();
     let hook_args = shell_words::split(&hook_args).map_err(|e| crate::Error::Invalid(format!("{}: {HOOK_GAME_ARGS}: {e}", g.id)))?;
+    let under_steam = env.remove(UNDER_STEAM_ENV).is_some();
     env.extend(config.launch.env.clone());
     let file = exe.to_string_lossy().to_string();
     let home = runners::home(spec, Path::new(&r.effective.runner_path), &crate::paths::xdg("XDG_DATA_HOME", ".local/share"));
     let (program, mut args) = match spec.kind {
         Kind::Proton => {
             proton_env(g, r, config, &mut env)?;
-            if crate::library::sony_by_hand(env.keys()).is_none() {
-                env.extend(sony_pad_env(&r.effective.sony_pad));
+            let steam_input = r.effective.sony_pad == "steam_input";
+            if !under_steam && !steam_input {
+                // Steam run beside Universe advertises a virtual Steam Input pad (`28de:11ff`) in its desktop config; when
+                // Steam does not own the game's window it never sends input, yet Wine enumerates it as XInput pad 0 and hides
+                // the real pad. Proton's `PROTON_NO_STEAMINPUT=1` ignores it; a value set by hand decides instead.
+                env.entry("PROTON_NO_STEAMINPUT".into()).or_insert_with(|| "1".into());
+            }
+            if !steam_input && crate::library::sony_by_hand(env.keys()).is_none() {
+                match sony_pad_env(&r.effective.sony_pad) {
+                    Some((key, value)) if under_steam || proton_has_sony_switches(Path::new(&r.effective.proton_path)) => {
+                        env.insert(key, value);
+                    }
+                    Some(_) => {
+                        // Builds without GE-Proton's Sony switches ignore `PROTON_SONY_*`; Proton's SDL input exposes the
+                        // physical pad through Wine's XInput and DirectInput instead (without it a hidraw pad is not XInput).
+                        env.entry("PROTON_PREFER_SDL".into()).or_insert_with(|| "1".into());
+                    }
+                    None => {}
+                }
             }
             (if g.launch.runner_exe.is_empty() { config.launch.umu_run.clone() } else { r.effective.runner_path.clone() }, vec![file])
         }
@@ -375,11 +439,38 @@ pub fn plan(
     args.extend(hook_args);
     args.extend(g.launch.args.iter().cloned());
     env.extend(g.launch.env.clone());
+    if env.remove(STEAM_CLIENT_ENV).is_some() {
+        // Proton-CachyOS prepends `lsteamclient=d` for UMU games; Wine's override list is last-wins.
+        let overrides = env.remove("WINEDLLOVERRIDES").unwrap_or_default();
+        let overrides = if overrides.trim().is_empty() { "lsteamclient=b".to_string() } else { format!("{overrides};lsteamclient=b") };
+        env.insert("WINEDLLOVERRIDES".into(), overrides);
+    }
+    let mako = r.effective.mako || g.launch.wrapper.contains("mako-launch");
+    // MAKO: MangoHud and vkBasalt shaders are mutually exclusive. Prefer MangoHud when both are on.
+    let mako_vkbasalt = r.effective.vkbasalt && (!mako || !r.effective.mangohud);
+    if mako_vkbasalt {
+        env.entry("ENABLE_VKBASALT".into()).or_insert_with(|| "1".into());
+    }
+    let mako_profile = if mako && !r.effective.mako_profile.is_empty() {
+        let v = r.effective.mako_profile.clone();
+        env.entry("MAKO_PROFILE".into()).or_insert_with(|| v.clone());
+        Some(v)
+    } else {
+        None
+    };
     let (program, args) = match Path::new(&program).starts_with(crate::components::root()).then(crate::components::fhs).flatten() {
         Some(fhs) => (fhs.to_string_lossy().into_owned(), std::iter::once(program).chain(args).collect()),
         None => (program, args),
     };
-    let (program, args) = wrap(&g.launch.wrapper, program, args);
+    let mut wrapper = g.launch.wrapper.clone();
+    if r.effective.mako {
+        if wrapper.trim().is_empty() {
+            wrapper = "mako-launch".into();
+        } else if !wrapper.contains("mako-launch") {
+            wrapper = format!("mako-launch {wrapper}");
+        }
+    }
+    let (program, args) = wrap(&wrapper, program, args);
     let offload = r.effective.discrete_gpu.then(crate::gpu::offload).flatten();
     for (k, v) in offload.map(|o| o.env.as_slice()).unwrap_or_default() {
         env.entry(k.clone()).or_insert_with(|| v.clone());
@@ -398,18 +489,34 @@ pub fn plan(
     }
     let mut mangohud_conf = None;
     let mut layer_env = vec![];
-    let (program, args) = match &mangohud {
-        Some(bin) if limit.is_some() || !hud_in_mangoapp => {
+    let (program, args) = if mako {
+        // mako-launch manages its own MangoHud/vkBasalt integration. Use host MangoHud only when not conflicting with shaders.
+        let want_hud = r.effective.mangohud || limit.is_some();
+        if want_hud && !mako_vkbasalt && mangohud.is_some() {
             let path = layer_conf_path();
-            mangohud_conf = Some((path.clone(), layer_conf_text((!hud_in_mangoapp).then_some(g.id.as_str()), limit, hud_in_mangoapp || !r.effective.mangohud)));
+            mangohud_conf = Some((path.clone(), layer_conf_text(Some(g.id.as_str()), limit, !r.effective.mangohud)));
             layer_env = vec![("MANGOHUD".to_string(), "1".to_string()), ("MANGOHUD_CONFIGFILE".to_string(), path.to_string_lossy().to_string())];
-            if limit.is_some() && matches!(spec.kind, Kind::Linux | Kind::Emulator) && !spec.via_proton {
-                (bin.to_string_lossy().to_string(), std::iter::once(program).chain(args).collect())
-            } else {
-                (program, args)
-            }
         }
-        _ => (program, args),
+        if let Some(profile) = mako_profile.clone() {
+            layer_env.push(("MAKO_PROFILE".to_string(), profile));
+        }
+        (program, args)
+    } else {
+        match &mangohud {
+            Some(bin) if limit.is_some() || !hud_in_mangoapp => {
+                let path = layer_conf_path();
+                mangohud_conf =
+                    Some((path.clone(), layer_conf_text((!hud_in_mangoapp).then_some(g.id.as_str()), limit, hud_in_mangoapp || !r.effective.mangohud)));
+                layer_env = vec![("MANGOHUD".to_string(), "1".to_string()), ("MANGOHUD_CONFIGFILE".to_string(), path.to_string_lossy().to_string())];
+                // Native/emu need the wrapper for OpenGL too; Proton/Wine also need it for OpenGL (Ren'Py etc.) when limiting.
+                if limit.is_some() && (matches!(spec.kind, Kind::Linux | Kind::Emulator | Kind::Proton | Kind::Wine) || spec.via_proton) {
+                    (bin.to_string_lossy().to_string(), std::iter::once(program).chain(args).collect())
+                } else {
+                    (program, args)
+                }
+            }
+            _ => (program, args),
+        }
     };
     let mut mangoapp_conf = None;
     let (program, args) = match &gamescope {
@@ -439,7 +546,8 @@ pub fn plan(
             }
             wrap.push("--".into());
             // gamescope's primary child is the keep-alive window; the game is its child, still under setpriv.
-            wrap.extend([crate::paths::self_exe().to_string_lossy().to_string(), "splash".into()]);
+            let cli = crate::paths::self_exe_or_err()?;
+            wrap.extend([cli.to_string_lossy().to_string(), "splash".into()]);
             if let Some(p) = splash {
                 wrap.extend(["--image".into(), p.to_string_lossy().to_string()]);
             }
@@ -448,10 +556,19 @@ pub fn plan(
             if let Some(setpriv) = runners::on_path("setpriv") {
                 wrap.extend([setpriv.to_string_lossy().to_string(), "--ambient-caps=-all".into(), "--inh-caps=-all".into(), "--".into()]);
             }
+            // Post-processing belongs to the game: gamescope is a Vulkan client too and would load the layer itself, and
+            // gamescope strips ENABLE_VKBASALT from its child, so the game alone must get it.
+            let vkbasalt: Vec<String> = env.keys().filter(|k| is_vkbasalt_key(k)).cloned().collect();
+            let mut game_env = layer_env.clone();
+            for key in vkbasalt {
+                if let Some(value) = env.remove(&key) {
+                    game_env.push((key, value));
+                }
+            }
             // The layer's variables on the game alone: gamescope is a Vulkan client too and would draw it.
-            if !layer_env.is_empty() {
+            if !game_env.is_empty() {
                 wrap.push(env_bin());
-                wrap.extend(layer_env.iter().map(|(k, v)| format!("{k}={v}")));
+                wrap.extend(game_env.iter().map(|(k, v)| format!("{k}={v}")));
             }
             wrap.push(program);
             wrap.extend(args);
@@ -604,6 +721,15 @@ mod tests {
         g
     }
 
+    /// A fake Proton install whose winebus either knows GE-Proton's Sony pad switches or does not.
+    fn proton_build(dir: &Path, name: &str, sony_switches: bool) -> PathBuf {
+        let path = dir.join(name);
+        let wine = path.join("files/lib/wine/x86_64-unix");
+        std::fs::create_dir_all(&wine).unwrap();
+        std::fs::write(wine.join("winebus.so"), if sony_switches { "PROTON_SONY_HIDRAW_XINPUT" } else { "PROTON_NO_STEAMINPUT" }).unwrap();
+        path
+    }
+
     #[test]
     fn plan_sets_umu_env() {
         let dir = tempfile::tempdir().unwrap();
@@ -649,6 +775,24 @@ mod tests {
     }
 
     #[test]
+    fn a_steam_app_reenables_lsteamclient_after_the_rest_of_the_overrides() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut g = game(dir.path(), "Game.exe", "proton");
+        g.launch.env.insert("WINEDLLOVERRIDES".into(), "d3d11=n,b".into());
+        let mut cfg = Config::default();
+        cfg.launch.gamescope = false;
+        let mut r = crate::library::resolve(g, &cfg, &[]);
+        r.effective.proton_path = "/nix/store/proton".into();
+        let hook = BTreeMap::from([(STEAM_CLIENT_ENV.to_string(), "1".to_string())]);
+        let p = plan(&r, &cfg, &hook, None, None, false, true).unwrap();
+        assert_eq!(p.env["WINEDLLOVERRIDES"], "d3d11=n,b;lsteamclient=b", "last entry wins over Proton's lsteamclient=d");
+        assert!(!p.env.contains_key(STEAM_CLIENT_ENV), "the marker is the launcher's, not the game's");
+
+        let p = plan(&r, &cfg, &BTreeMap::new(), None, None, false, true).unwrap();
+        assert_eq!(p.env["WINEDLLOVERRIDES"], "d3d11=n,b", "a game that is not a Steam app keeps Proton's own overrides");
+    }
+
+    #[test]
     fn plan_switches_proton_features_and_wraps_the_program() {
         let dir = tempfile::tempdir().unwrap();
         let mut g = game(dir.path(), "Game.exe", "");
@@ -684,10 +828,13 @@ mod tests {
     #[test]
     fn a_playstation_pad_reaches_a_proton_game_as_its_steam_page_says_it_takes_one() {
         let dir = tempfile::tempdir().unwrap();
+        let ge = proton_build(dir.path(), "GE-Proton", true);
         let mut cfg = Config::default();
         cfg.launch.gamescope = false;
         let sony_with = |g: Game, cfg: &Config, hook: &BTreeMap<String, String>| -> Vec<(String, String)> {
-            let p = plan(&crate::library::resolve(g, cfg, &[]), cfg, hook, None, None, false, true).unwrap();
+            let mut r = crate::library::resolve(g, cfg, &[]);
+            r.effective.proton_path = ge.to_string_lossy().into();
+            let p = plan(&r, cfg, hook, None, None, false, true).unwrap();
             p.env.into_iter().filter(|(k, _)| k.starts_with("PROTON_SONY_")).collect()
         };
         let sony = |g: Game, cfg: &Config| sony_with(g, cfg, &BTreeMap::new());
@@ -698,22 +845,28 @@ mod tests {
         };
         let one = |key: &str| vec![(key.to_string(), "1".to_string())];
         let (xinput, ds4) = (one("PROTON_SONY_HIDRAW_XINPUT"), one("PROTON_SONY_DUALSENSE_AS_DUALSHOCK4"));
-        assert_eq!(sony(steam_says("Game.exe", "", "none"), &cfg), xinput, "no PlayStation support listed: an Xbox pad");
-        assert_eq!(sony(steam_says("Game.exe", "", ""), &cfg), xinput, "no Steam page: an Xbox pad, which any game reads");
-        assert_eq!(sony(steam_says("Game.exe", "", "dualshock"), &cfg), ds4);
-        assert!(sony(steam_says("Game.exe", "", "dualsense"), &cfg).is_empty(), "native");
+        assert!(sony(steam_says("Game.exe", "", "none"), &cfg).is_empty(), "native by default, no translation forced");
+        assert!(sony(steam_says("Game.exe", "", ""), &cfg).is_empty(), "native by default even without a Steam page");
+        assert!(sony(steam_says("Game.exe", "", "dualshock"), &cfg).is_empty(), "native by default");
+
+        let mut auto = cfg.clone();
+        auto.launch.sony_pad = "auto".into();
+        assert_eq!(sony(steam_says("Game.exe", "", "none"), &auto), xinput, "auto: no PlayStation support listed gets an Xbox pad");
+        assert_eq!(sony(steam_says("Game.exe", "", ""), &auto), xinput, "auto: no Steam page gets an Xbox pad");
+        assert_eq!(sony(steam_says("Game.exe", "", "dualshock"), &auto), ds4);
+        assert!(sony(steam_says("Game.exe", "", "dualsense"), &auto).is_empty(), "native");
 
         let mut own = steam_says("Game.exe", "", "none");
         own.launch.sony_pad = "native".into();
-        assert!(sony(own, &cfg).is_empty(), "the game's own setting beats auto");
+        assert!(sony(own, &cfg).is_empty(), "the game's own native setting keeps the pad as it is");
         let mut global = cfg.clone();
         global.launch.sony_pad = "dualshock4".into();
-        assert_eq!(sony(steam_says("Game.exe", "", "dualsense"), &global), ds4, "the global setting too");
+        assert_eq!(sony(steam_says("Game.exe", "", "dualsense"), &global), ds4, "the global translation applies");
         let mut by_hand = steam_says("Game.exe", "", "none");
         by_hand.launch.env.insert("PROTON_SONY_DUALSENSE_AS_DUALSHOCK4".into(), "1".into());
-        assert_eq!(sony(by_hand, &cfg), ds4, "a variable set by hand decides alone");
+        assert_eq!(sony(by_hand, &auto), ds4, "a variable set by hand decides alone");
         let hook = BTreeMap::from([("PROTON_SONY_DUALSHOCK4_V2_AS_V1".to_string(), "1".to_string())]);
-        assert_eq!(sony_with(steam_says("Game.exe", "", "none"), &cfg, &hook), one("PROTON_SONY_DUALSHOCK4_V2_AS_V1"), "so does a hook's");
+        assert_eq!(sony_with(steam_says("Game.exe", "", "none"), &auto, &hook), one("PROTON_SONY_DUALSHOCK4_V2_AS_V1"), "so does a hook's");
 
         let mut xenia = steam_says("a.iso", "xenia", "none");
         xenia.launch.runner_exe = "/x/xenia_canary.exe".into();
@@ -755,6 +908,7 @@ mod tests {
         assert_eq!(p.env["WINEFSYNC"], "1");
         assert_eq!(p.env["WINEDLLOVERRIDES"], "amd_ags_x64=n,b");
         assert!(!p.env.contains_key("PROTONPATH") && !p.env.contains_key("PROTON_ENABLE_WAYLAND"));
+        assert!(!p.env.contains_key("PROTON_NO_STEAMINPUT") && !p.env.contains_key("PROTON_PREFER_SDL"), "plain Wine is not Proton");
     }
 
     #[test]
@@ -1272,17 +1426,123 @@ mod tests {
             "fps_limit_method=early\ntoggle_hud=F12\nreload_cfg=F9\nno_display\ncontrol=universe-mangohud-g\n",
             "the desktop's HUD, off: no limit, the layer only waits to be shown"
         );
-        assert_eq!(
-            layer_conf_text(None, Some(45), true),
-            "fps_limit_method=early\ntoggle_hud=F12\nreload_cfg=F9\nno_display\nfps_limit=45\n",
-            "under mangoapp it limits and listens to nobody"
-        );
+        let limiter = layer_conf_text(None, Some(45), true);
+        assert!(limiter.starts_with("fps_limit_method=early\n"), "{limiter}");
+        assert!(limiter.contains("no_display\nfps_limit=45\n"), "under mangoapp it limits and draws nothing: {limiter}");
+        for key in INTERACTION_KEYS {
+            assert!(limiter.lines().any(|l| l == format!("{key}=")), "the hidden limiter must ignore {key}: {limiter}");
+            assert!(!limiter.lines().any(|l| l.starts_with(&format!("{key}=")) && l != format!("{key}=")), "{key} keeps only its empty line");
+        }
+        assert!(!limiter.contains("toggle_hud=F12") && !limiter.contains("reload_cfg=F9"), "the user's keys do not reach the limiter layer");
         assert_eq!(
             mangoapp_conf_text(true),
             "fps_limit_method=early\ntoggle_hud=F12\nreload_cfg=F9\n",
             "mangoapp never limits and starts as told, not as the user's no_display says"
         );
         assert_eq!(mangoapp_conf_text(false), "fps_limit_method=early\ntoggle_hud=F12\nreload_cfg=F9\nno_display\n");
+    }
+
+    #[test]
+    fn vkbasalt_runs_in_the_game_not_in_gamescope() {
+        let _env = crate::paths::test_env();
+        let dir = tempfile::tempdir().unwrap();
+        let mut g = game(dir.path(), "Game.exe", "");
+        g.launch.gamescope_args = "-w 1280 -h 720 -W 1920 -H 1080".into();
+        g.launch.env.insert("ENABLE_VKBASALT".into(), "1".into());
+        g.launch.env.insert("DISABLE_VKBASALT".into(), "0".into());
+        let bin = dir.path().join("gamescope");
+        std::fs::write(&bin, b"#!/bin/sh\n").unwrap();
+        let mut cfg = Config::default();
+        cfg.launch.gamescope_bin = bin.to_string_lossy().into();
+        cfg.launch.fps_limit = "none".into();
+        let mut r = crate::library::resolve(g, &cfg, &[]);
+        r.effective.proton_path = "/p".into();
+        let p = plan(&r, &cfg, &BTreeMap::new(), None, None, false, true).unwrap();
+        assert!(!p.env.contains_key("ENABLE_VKBASALT") && !p.env.contains_key("DISABLE_VKBASALT"), "gamescope never loads vkBasalt: {:?}", p.env.keys());
+        let env_at = p.args.iter().position(|a| a.ends_with("/env")).expect("the game's env wrapper");
+        assert!(p.args[env_at + 1..].contains(&"ENABLE_VKBASALT=1".to_string()), "inside gamescope, on the game alone");
+        assert!(p.args[env_at + 1..].contains(&"DISABLE_VKBASALT=0".to_string()), "the disable switch travels with it");
+        assert!(p.args[..env_at].contains(&"--".to_string()));
+
+        r.game.launch.gamescope = Some(false);
+        let r = crate::library::resolve(r.game, &cfg, &[]);
+        let p = plan(&r, &cfg, &BTreeMap::new(), None, None, false, true).unwrap();
+        assert_eq!(p.env.get("ENABLE_VKBASALT").map(String::as_str), Some("1"), "without gamescope the game's env is the unit's");
+    }
+
+    #[test]
+    fn a_playstation_pad_translates_through_ge_switches_or_sdl_and_steam_input_is_ignored() {
+        let dir = tempfile::tempdir().unwrap();
+        let ge = proton_build(dir.path(), "GE-Proton", true);
+        let cachy = proton_build(dir.path(), "proton-cachyos", false);
+        let mut cfg = Config::default();
+        cfg.launch.gamescope = false;
+        let mut g = game(dir.path(), "Game.exe", "");
+        g.metadata.playstation = "dualshock".into();
+        let plan_with = |g: Game, cfg: &Config, proton: &Path, hook: &BTreeMap<String, String>, under_steam: bool| {
+            let mut r = crate::library::resolve(g, cfg, &[]);
+            r.effective.proton_path = proton.to_string_lossy().into();
+            let mut extra = hook.clone();
+            if under_steam {
+                extra.insert(UNDER_STEAM_ENV.into(), "1".into());
+            }
+            plan(&r, cfg, &extra, None, None, false, true).unwrap()
+        };
+        fn envc<'a>(p: &'a Plan, k: &str) -> Option<&'a str> {
+            p.env.get(k).map(String::as_str)
+        }
+        let sony_keys = |p: &Plan| p.env.keys().filter(|k| k.starts_with("PROTON_SONY_")).cloned().collect::<Vec<_>>();
+
+        for (name, proton) in [("ge", &ge), ("cachy", &cachy)] {
+            let p = plan_with(g.clone(), &cfg, proton, &BTreeMap::new(), false);
+            assert_eq!(envc(&p, "PROTON_NO_STEAMINPUT"), Some("1"), "{name}: Steam Input's idle virtual pad is ignored");
+            assert!(!p.env.contains_key("PROTON_PREFER_SDL"), "{name}: native reads the pad directly");
+            assert!(sony_keys(&p).is_empty(), "{name}: native leaves the pad as it is");
+        }
+
+        let mut xinput = cfg.clone();
+        xinput.launch.sony_pad = "xinput".into();
+        let p = plan_with(g.clone(), &xinput, &ge, &BTreeMap::new(), false);
+        assert_eq!(envc(&p, "PROTON_SONY_HIDRAW_XINPUT"), Some("1"));
+        assert!(!p.env.contains_key("PROTON_PREFER_SDL"), "GE-Proton's Sony switches decide, not SDL");
+
+        cfg.launch.sony_pad = "auto".into();
+        let p = plan_with(g.clone(), &cfg, &ge, &BTreeMap::new(), false);
+        assert_eq!(envc(&p, "PROTON_SONY_DUALSENSE_AS_DUALSHOCK4"), Some("1"), "auto translates by Steam page");
+        assert!(!p.env.contains_key("PROTON_PREFER_SDL"));
+
+        for (mode, cfg) in [("xinput", &xinput), ("auto", &cfg)] {
+            let p = plan_with(g.clone(), cfg, &cachy, &BTreeMap::new(), false);
+            assert_eq!(envc(&p, "PROTON_NO_STEAMINPUT"), Some("1"), "{mode}: idle virtual pad still ignored");
+            assert_eq!(envc(&p, "PROTON_PREFER_SDL"), Some("1"), "{mode}: SDL input exposes the pad to XInput on builds without Sony switches");
+            assert!(sony_keys(&p).is_empty(), "{mode}: those switches would do nothing here");
+        }
+        let mut ds4 = cfg.clone();
+        ds4.launch.sony_pad = "dualshock4".into();
+        let p = plan_with(g.clone(), &ds4, &cachy, &BTreeMap::new(), false);
+        assert_eq!(envc(&p, "PROTON_PREFER_SDL"), Some("1"), "dualshock4 also falls back to SDL without GE-Proton");
+
+        let mut by_hand = g.clone();
+        by_hand.launch.env.insert("PROTON_NO_STEAMINPUT".into(), "0".into());
+        by_hand.launch.env.insert("PROTON_PREFER_SDL".into(), "0".into());
+        let p = plan_with(by_hand, &xinput, &cachy, &BTreeMap::new(), false);
+        assert_eq!((envc(&p, "PROTON_NO_STEAMINPUT"), envc(&p, "PROTON_PREFER_SDL")), (Some("0"), Some("0")), "variables set by hand decide");
+        let hook = BTreeMap::from([("PROTON_SONY_DUALSENSE_AS_DUALSHOCK4".to_string(), "1".to_string())]);
+        let p = plan_with(g.clone(), &cfg, &cachy, &hook, false);
+        assert_eq!(envc(&p, "PROTON_SONY_DUALSENSE_AS_DUALSHOCK4"), Some("1"), "a Sony variable from a hook decides alone");
+        assert!(!p.env.contains_key("PROTON_PREFER_SDL"));
+
+        let mut steam = cfg.clone();
+        steam.launch.sony_pad = "steam_input".into();
+        for proton in [&ge, &cachy] {
+            let p = plan_with(g.clone(), &steam, proton, &BTreeMap::new(), false);
+            assert!(!p.env.contains_key("PROTON_NO_STEAMINPUT"), "steam_input leaves Steam Input to Steam/Proton");
+            assert!(!p.env.contains_key("PROTON_PREFER_SDL"), "steam_input does not force SDL");
+            assert!(sony_keys(&p).is_empty(), "steam_input does not force Sony mapping");
+        }
+
+        let p = plan_with(g.clone(), &xinput, &cachy, &BTreeMap::new(), true);
+        assert!(!p.env.contains_key("PROTON_NO_STEAMINPUT") && !p.env.contains_key("PROTON_PREFER_SDL"), "in Steam's Game Mode, Steam Input is left alone");
     }
 
     #[test]

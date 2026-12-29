@@ -50,7 +50,7 @@ Row {
             Label {
                 id: word
                 anchors.centerIn: parent
-                text: choice.label
+                text: api.language.tr((choice.label), api.language.revision)
                 color: choice.index === choices.dangerIndex ? Theme.danger : choice.focused ? Theme.text : Theme.textMuted
                 font.pixelSize: Theme.sp(Theme.fontTitle)
             }

@@ -54,7 +54,7 @@ Item {
                 y: Theme.dp(Theme.catLabelY - Theme.catY) - height / 2
                 opacity: parent.weight * row.wording
                 visible: opacity > 0.01
-                text: parent.modelData.title
+                text: api.language.tr((parent.modelData.title), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontCat)
             }
 

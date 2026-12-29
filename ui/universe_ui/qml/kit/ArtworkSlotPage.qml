@@ -132,6 +132,12 @@ FocusScope {
                 glyph: "refresh",
                 act: "default"
             });
+        if (page.slot === "square")
+            items.push({
+                label: shell.cased("Use the Game Icon"),
+                glyph: "image",
+                act: "icon"
+            });
         items.push({
             label: shell.cased("Fetch Missing Art"),
             glyph: "download",
@@ -150,6 +156,8 @@ FocusScope {
                 page.activate();
             else if (act === "default")
                 form.removeOverride(page.slot);
+            else if (act === "icon")
+                form.useGameIcon(page.slot);
             else if (act === "fetch")
                 form.refresh();
             else if (act === "search")

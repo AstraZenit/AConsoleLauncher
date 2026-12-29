@@ -153,7 +153,7 @@ pub fn run(config: &Config) -> Report {
     let mut gog_dirs = heroic.as_deref().map(heroic_gog_dirs).unwrap_or_default();
     gog_dirs.retain(|d| d != &config.games_root());
     let install_dirs = install_dirs(&gog_dirs, crate::lutris::game_path(), &config.games_root());
-    let mut launchers = vec![lutris()];
+    let mut launchers = vec![lutris(), faugus()];
     launchers.push(steam.as_deref().map(steam_launcher).unwrap_or_else(|| Launcher { id: "steam".into(), name: "Steam".into(), ..Default::default() }));
     launchers.extend(heroic_launchers(heroic.as_deref(), &gog_dirs, &config.games_root()));
     launchers.push(itch_launcher(itch.as_deref()));
@@ -219,6 +219,31 @@ fn lutris() -> Launcher {
         return l;
     }
     match crate::lutris::pending() {
+        Ok(mut titles) => {
+            titles.sort();
+            l.games = titles.len();
+            l.titles = titles.into_iter().take(TITLES).collect();
+        }
+        Err(e) => l.detail = e.to_string(),
+    }
+    l
+}
+
+fn faugus() -> Launcher {
+    let games = crate::faugus::games_json();
+    let mut l = Launcher {
+        id: "faugus".into(),
+        name: "Faugus Launcher".into(),
+        found: games.is_file(),
+        dir: games.to_string_lossy().into(),
+        importable: true,
+        via: "faugus".into(),
+        ..Default::default()
+    };
+    if !l.found {
+        return l;
+    }
+    match crate::faugus::pending() {
         Ok(mut titles) => {
             titles.sort();
             l.games = titles.len();

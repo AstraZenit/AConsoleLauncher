@@ -492,11 +492,11 @@ Drawer {
                 width: parent.width - x * 2
                 height: implicitHeight + Theme.dp(20)
                 elide: Text.ElideRight
-                text: quick.groups.filter(function (g) {
-                    return g.id === quick.group;
-                }).map(function (g) {
-                    return g.title;
-                })[0] || ""
+                text: api.language.tr((quick.groups.filter(function (g) {
+                        return g.id === quick.group;
+                    }).map(function (g) {
+                        return g.title;
+                    })[0] || ""), api.language.revision)
                 font.pixelSize: Theme.sp(32)
                 font.weight: Font.Bold
             }
@@ -529,7 +529,7 @@ Drawer {
                         x: Theme.dp(24)
                         y: line.range ? Theme.dp(16) : (parent.height - height) / 2
                         width: parent.width - x * 2 - (line.modelData.kind === "toggle" ? Theme.dp(80) : line.modelData.kind === "action" ? 0 : value.width + Theme.dp(16))
-                        text: line.modelData.label
+                        text: api.language.tr((line.modelData.label), api.language.revision)
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
@@ -544,7 +544,7 @@ Drawer {
                         anchors.rightMargin: Theme.dp(24)
                         anchors.verticalCenter: line.range ? name.verticalCenter : parent.verticalCenter
                         width: Math.min(implicitWidth, line.width * 0.45)
-                        text: quick.valueText(line.modelData)
+                        text: api.language.tr((quick.valueText(line.modelData)), api.language.revision)
                         elide: Text.ElideRight
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -649,7 +649,7 @@ Drawer {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, scope.width - allGlyph.width - allLabel.width - scope.spacing * 2)
-            text: "For " + (quick.session && quick.session.title ? quick.session.title : "this game") + " only"
+            text: api.language.tr(("For " + (quick.session && quick.session.title ? quick.session.title : "this game") + " only"), api.language.revision)
             elide: Text.ElideRight
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -665,7 +665,7 @@ Drawer {
         Label {
             id: allLabel
             anchors.verticalCenter: parent.verticalCenter
-            text: "All Games"
+            text: api.language.tr(("All Games"), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }
     }

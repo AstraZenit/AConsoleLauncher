@@ -431,7 +431,7 @@ FocusScope {
     Text {
         anchors.centerIn: parent
         visible: page.rows.length === 0
-        text: "No recordings for this game yet."
+        text: api.language.tr(("No recordings for this game yet."), api.language.revision)
         color: Theme.textMuted
         font.family: Theme.sans
         font.pixelSize: Theme.sp(26)
@@ -653,7 +653,7 @@ FocusScope {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: Theme.dp(84)
             visible: page.player.error !== MediaPlayer.NoError
-            text: page.player.errorString
+            text: api.language.tr((page.player.errorString), api.language.revision)
             color: Theme.textSecondary
             font.family: Theme.sans
             font.pixelSize: Theme.sp(20)
@@ -839,7 +839,7 @@ FocusScope {
                         Text {
                             id: peekTime
                             anchors.centerIn: parent
-                            text: Format.clockTime(page.shownPos / 1000)
+                            text: api.language.tr((Format.clockTime(page.shownPos / 1000)), api.language.revision)
                             color: Theme.text
                             font.family: Theme.sans
                             font.weight: Font.DemiBold
@@ -853,7 +853,7 @@ FocusScope {
                 anchors.left: bar.left
                 anchors.top: bar.bottom
                 anchors.topMargin: Theme.dp(14)
-                text: Format.clockTime(page.shownPos / 1000) + "  /  " + Format.clockTime(page.duration / 1000)
+                text: api.language.tr((Format.clockTime(page.shownPos / 1000) + "  /  " + Format.clockTime(page.duration / 1000)), api.language.revision)
                 color: Theme.textHint
                 font.family: Theme.sans
                 font.weight: Font.Medium
@@ -864,7 +864,7 @@ FocusScope {
                 anchors.right: bar.right
                 anchors.top: bar.bottom
                 anchors.topMargin: Theme.dp(14)
-                text: page.current ? page.current.dateText : ""
+                text: api.language.tr((page.current ? page.current.dateText : ""), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(21)
@@ -911,7 +911,7 @@ FocusScope {
         anchors.left: pane.left
         width: pane.width * 0.55 - Theme.dp(24)
         visible: page.current !== null
-        text: page.current ? page.current.dateText + "  ·  " + page.current.durationText + "  ·  " + page.current.sizeText : ""
+        text: api.language.tr((page.current ? page.current.dateText + "  ·  " + page.current.durationText + "  ·  " + page.current.sizeText : ""), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(22)
@@ -927,7 +927,7 @@ FocusScope {
         visible: page.current !== null
         width: pane.width * 0.45
         horizontalAlignment: Text.AlignRight
-        text: page.current ? page.current.path.split("/").pop() : ""
+        text: api.language.tr((page.current ? page.current.path.split("/").pop() : ""), api.language.revision)
         color: Theme.textFaint
         font.family: Theme.sans
         font.pixelSize: Theme.sp(20)
@@ -975,7 +975,7 @@ FocusScope {
 
                 CapsLabel {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "JOURNAL"
+                    text: api.language.tr(("JOURNAL"), api.language.revision)
                     tracking: 0.11
                     color: page.journalFocused ? Theme.textSecondary : Theme.textMuted
                 }
@@ -983,7 +983,7 @@ FocusScope {
 
             Text {
                 width: parent.width
-                text: page.entry ? (page.entryPending ? "Writing the entry…" : page.entry.title) : ""
+                text: api.language.tr((page.entry ? (page.entryPending ? "Writing the entry…" : page.entry.title) : ""), api.language.revision)
                 color: page.entryPending ? Theme.textSecondary : Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -1004,7 +1004,7 @@ FocusScope {
                 width: parent.width
                 height: Math.min(implicitHeight, Math.max(1, Math.floor(room / pitch)) * pitch)
                 clip: true
-                text: page.entry ? (page.entryPending ? "The journal module is writing this entry." : page.entry.paragraphs[0] || "") : ""
+                text: api.language.tr((page.entry ? (page.entryPending ? "The journal module is writing this entry." : page.entry.paragraphs[0] || "") : ""), api.language.revision)
                 textFormat: Text.MarkdownText
                 color: page.journalFocused ? Theme.text : Theme.textSecondary
                 font.family: Theme.sans

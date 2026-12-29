@@ -36,7 +36,7 @@ Item {
         y: Theme.dp(8) + 1
         height: Theme.dp(74)
         verticalAlignment: Text.AlignVCenter
-        text: !card.link ? "Sign-in link" : card.url !== "" ? "Source" : "Picture"
+        text: api.language.tr((!card.link ? "Sign-in link" : card.url !== "" ? "Source" : "Picture"), api.language.revision)
         color: Theme.text
         font.family: Theme.sans
         font.weight: Font.Bold
@@ -87,7 +87,7 @@ Item {
                 width: parent.width
                 objectName: "scanLine"
                 visible: card.url !== "" || !card.link
-                text: card.link ? "Scan to read its source on your phone" : "Scan to sign in on your phone"
+                text: api.language.tr((card.link ? "Scan to read its source on your phone" : "Scan to sign in on your phone"), api.language.revision)
                 lineHeight: 1.2
                 wrapMode: Text.WordWrap
                 color: Theme.text
@@ -100,7 +100,7 @@ Item {
                 textFormat: Text.PlainText
                 width: parent.width
                 visible: !card.link
-                text: card.url
+                text: api.language.tr((card.url), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(18)
@@ -114,7 +114,7 @@ Item {
                 textFormat: Text.PlainText
                 width: parent.width
                 visible: !card.link
-                text: card.login.status
+                text: api.language.tr((card.login.status), api.language.revision)
                 color: Theme.textMuted
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(20)

@@ -63,7 +63,7 @@ Kit.DataPage {
 
         Label {
             width: parent.width
-            text: page.game ? page.game.title : ""
+            text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 3
             font.pixelSize: Theme.sp(Theme.fontRow)
@@ -71,7 +71,7 @@ Kit.DataPage {
 
         Label {
             width: parent.width
-            text: "Saved Data Utility" + (page.store.total !== "" ? "\n" + page.store.total + " in all" : "")
+            text: api.language.tr(("Saved Data Utility" + (page.store.total !== "" ? "\n" + page.store.total + " in all" : "")), api.language.revision)
             wrapMode: Text.WordWrap
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)

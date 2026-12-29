@@ -132,7 +132,7 @@ Rectangle {
             Sound.play("ok");
             panel.accepted();
         } else if (key.action === "backspace") {
-            Sound.play("type");
+            Sound.play("backspace");
             panel.backspaced();
         } else if (key.value !== undefined) {
             put(valueOf(key));
@@ -167,10 +167,12 @@ Rectangle {
             }
             rowIndex = nr;
             colIndex = pick;
-            Sound.play("tick");
+            Sound.play("focus-keyboard");
             return;
         }
-        colIndex = Sound.stepped(colIndex, dc, rows[rowIndex].length);
+        var next = Math.max(0, Math.min(rows[rowIndex].length - 1, colIndex + dc));
+        Sound.play(next === colIndex ? "edge" : "focus-keyboard");
+        colIndex = next;
     }
 
     Repeater {
@@ -217,7 +219,7 @@ Rectangle {
 
                     Label {
                         anchors.centerIn: parent
-                        text: key.spec.label !== undefined ? key.spec.label : panel.valueOf(key.spec)
+                        text: api.language.tr((key.spec.label !== undefined ? key.spec.label : panel.valueOf(key.spec)), api.language.revision)
                         color: key.latched ? Theme.accent : Theme.text
                         bold: key.spec.action === "ok" || key.focused
                         font.pixelSize: Theme.sp(key.spec.label !== undefined && key.spec.label.length > 1 ? 26 : 32)

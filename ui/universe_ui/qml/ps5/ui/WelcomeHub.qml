@@ -259,7 +259,7 @@ FocusScope {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: widget.title
+                text: api.language.tr((widget.title), api.language.revision)
                 bold: true
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -269,7 +269,7 @@ FocusScope {
             anchors.right: parent.right
             anchors.rightMargin: Theme.dp(20)
             y: Theme.dp(24)
-            text: widget.trailing
+            text: api.language.tr((widget.trailing), api.language.revision)
             bold: true
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -338,7 +338,7 @@ FocusScope {
                     id: pillText
                     x: Theme.dp(62)
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     color: pillItem.focused ? Theme.onLight : Theme.plus
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -388,14 +388,14 @@ FocusScope {
 
             Label {
                 width: parent.width
-                text: hub.latest ? (hub.latest.kind === "shot" ? "Latest screenshot" : "Latest recording") : "No captures yet"
+                text: api.language.tr((hub.latest ? (hub.latest.kind === "shot" ? "Latest screenshot" : "Latest recording") : "No captures yet"), api.language.revision)
                 bold: true
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
 
             Label {
                 width: parent.width
-                text: hub.latest ? hub.latest.gameTitle + " · " + hub.latest.dateText : "Screenshots and recordings of your sessions land here."
+                text: api.language.tr((hub.latest ? hub.latest.gameTitle + " · " + hub.latest.dateText : "Screenshots and recordings of your sessions land here."), api.language.revision)
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
@@ -422,7 +422,7 @@ FocusScope {
             Label {
                 visible: hub.trophyGames.length === 0
                 width: parent.width
-                text: "Games that count achievements show their progress here."
+                text: api.language.tr(("Games that count achievements show their progress here."), api.language.revision)
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
                 font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -442,7 +442,7 @@ FocusScope {
                         Label {
                             id: gameName
                             width: parent.width - count.width - Theme.dp(16)
-                            text: modelData.title
+                            text: api.language.tr((modelData.title), api.language.revision)
                             elide: Text.ElideRight
                             fontSizeMode: Text.HorizontalFit
                             minimumPixelSize: Theme.dp(14)
@@ -452,7 +452,7 @@ FocusScope {
                         Label {
                             id: count
                             anchors.right: parent.right
-                            text: modelData.unlocked + "/" + modelData.total
+                            text: api.language.tr((modelData.unlocked + "/" + modelData.total), api.language.revision)
                             color: Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }
@@ -512,7 +512,7 @@ FocusScope {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: hub.pad ? hub.pad.percent + "%" + (hub.pad.charging ? " · Charging" : "") : hub.device ? "Connected" : "None connected"
+                text: api.language.tr((hub.pad ? hub.pad.percent + "%" + (hub.pad.charging ? " · Charging" : "") : hub.device ? "Connected" : "None connected"), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -547,7 +547,7 @@ FocusScope {
 
                 Label {
                     id: freeLabel
-                    text: "Free space"
+                    text: api.language.tr(("Free space"), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -555,7 +555,7 @@ FocusScope {
 
             Label {
                 anchors.right: parent.right
-                text: api.screens.storage.free !== "" ? api.screens.storage.free : "—"
+                text: api.language.tr((api.screens.storage.free !== "" ? api.screens.storage.free : "—"), api.language.revision)
                 bold: true
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -577,7 +577,7 @@ FocusScope {
 
         Label {
             y: -Theme.dp(8)
-            text: "This week"
+            text: api.language.tr(("This week"), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -612,7 +612,7 @@ FocusScope {
                         id: dayName
                         anchors.bottom: parent.bottom
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Stats.WEEKDAYS[index]
+                        text: api.language.tr((Stats.WEEKDAYS[index]), api.language.revision)
                         color: Theme.textMuted
                         font.pixelSize: Theme.sp(Theme.fontTiny)
                     }

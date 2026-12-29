@@ -11,7 +11,7 @@ READ_ONLY_HOME_MANAGER = "Settings are managed by home-manager on this machine: 
 READ_ONLY = "config.toml is read-only on this machine: make it writable to change settings here."
 NEEDED = "Needed to play some of these games"
 NOT_YET = "Not supported yet"
-IMPORTERS = ("lutris", "roms")
+IMPORTERS = ("lutris", "faugus", "roms")
 # Their games come in from the files on this machine, signed in or not.
 SIGNLESS = ("steam",)
 RUNNING = ("queued", "importing")
@@ -81,6 +81,8 @@ def _where(launcher, sources):
     """Where a launcher's games go once added."""
     if launcher["via"] == "lutris":
         return "They join the library with their play time."
+    if launcher["via"] == "faugus":
+        return "They join the library with their launch settings and play time."
     if launcher["via"] == "roms":
         return "The games your emulators list join the library."
     return "Universe plays and updates them."
@@ -677,6 +679,8 @@ class Onboarding(RowsForm):
         launcher = self._queue.pop(0)
         if launcher["via"] == "lutris":
             self._import(launcher, lambda: self._client.core.import_lutris(True), "Lutris import failed")
+        elif launcher["via"] == "faugus":
+            self._import(launcher, lambda: self._client.core.import_faugus(True), "Faugus import failed")
         elif launcher["via"] == "folder":
             self._import(launcher, lambda: self._client.core.import_folder(launcher["dir"], True), "ROM folder scan failed")
         else:

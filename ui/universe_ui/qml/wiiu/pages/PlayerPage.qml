@@ -283,7 +283,7 @@ FocusScope {
 
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "This recording cannot be played."
+            text: api.language.tr(("This recording cannot be played."), api.language.revision)
             color: Theme.onArt
         }
 
@@ -291,7 +291,7 @@ FocusScope {
             anchors.horizontalCenter: parent.horizontalCenter
             width: page.width - Theme.dp(400)
             horizontalAlignment: Text.AlignHCenter
-            text: page.row ? page.row.path : ""
+            text: api.language.tr((page.row ? page.row.path : ""), api.language.revision)
             color: Theme.onArtMuted
             elide: Text.ElideMiddle
             fontSizeMode: Text.HorizontalFit
@@ -447,7 +447,7 @@ FocusScope {
                     Label {
                         id: peekTime
                         anchors.centerIn: parent
-                        text: Format.clockTime(page.shownPos / 1000)
+                        text: api.language.tr((Format.clockTime(page.shownPos / 1000)), api.language.revision)
                         color: Theme.onArt
                         font.pixelSize: Theme.sp(Theme.fontTiny)
                     }
@@ -458,7 +458,7 @@ FocusScope {
         Label {
             anchors.right: bar.right
             y: bar.y - Theme.dp(18) - height
-            text: Format.clockTime(page.shownPos / 1000) + "  /  " + Format.clockTime(page.duration / 1000)
+            text: api.language.tr((Format.clockTime(page.shownPos / 1000) + "  /  " + Format.clockTime(page.duration / 1000)), api.language.revision)
             color: Theme.onArt
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }

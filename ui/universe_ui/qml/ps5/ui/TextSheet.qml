@@ -7,6 +7,8 @@ import "../../kit/Typed.js" as Typed
 Modal {
     id: sheet
 
+    sound: secret ? "passcode" : "open-osk"
+
     property string title: ""
     property string text: ""
     property int max: 64
@@ -131,13 +133,14 @@ Modal {
 
     function put(ch) {
         if (text.length >= max) {
-            Sound.play("edge");
+            Sound.play("error-text-box");
             return;
         }
         text += ch;
     }
 
     function backspace() {
+        Sound.play("backspace");
         text = text.slice(0, -1);
     }
 
@@ -167,8 +170,9 @@ Modal {
         }
         var typed = Typed.by(event, api.keys.mode, panel.numeric ? "0123456789-." : "");
         if (typed === "put" || (typed === "back" && text !== "")) {
-            Sound.play("type");
             typed === "put" ? put(Typed.text) : backspace();
+            if (typed === "put")
+                Sound.play("type");
             return;
         }
         if (typed === "done")
@@ -181,10 +185,9 @@ Modal {
             panel.press();
         else if (api.keys.isCancel(event) && text === "")
             cancel();
-        else if (api.keys.isCancel(event)) {
-            Sound.play("type");
+        else if (api.keys.isCancel(event))
             backspace();
-        } else if (api.keys.isDetails(event))
+        else if (api.keys.isDetails(event))
             cancel();
         else if (api.keys.isFilters(event)) {
             Sound.play("type");
@@ -218,7 +221,7 @@ Modal {
         Label {
             id: label
             visible: field.name !== ""
-            text: field.name
+            text: api.language.tr((field.name), api.language.revision)
             color: field.active ? Theme.textSecondary : Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }
@@ -246,7 +249,7 @@ Modal {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - Theme.dp(140)
                 visible: !field.long
-                text: field.value
+                text: api.language.tr((field.value), api.language.revision)
                 color: field.active ? Theme.text : Theme.textSecondary
                 elide: Text.ElideLeft
                 fontSizeMode: Text.HorizontalFit
@@ -263,7 +266,7 @@ Modal {
                 width: bar.width - x - Theme.dp(22)
                 height: Math.min(implicitHeight, Math.ceil(implicitHeight / Math.max(1, lineCount) * 4))
                 visible: field.long
-                text: visible ? field.value + (caret.on && field.active ? "▏" : " ") : ""
+                text: api.language.tr((visible ? field.value + (caret.on && field.active ? "▏" : " ") : ""), api.language.revision)
                 color: shown.color
                 wrapMode: Text.Wrap
                 verticalAlignment: Text.AlignBottom
@@ -299,7 +302,7 @@ Modal {
         spacing: Theme.dp(16)
 
         Label {
-            text: sheet.title
+            text: api.language.tr((sheet.title), api.language.revision)
             visible: sheet.title !== ""
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -322,7 +325,7 @@ Modal {
     Label {
         anchors.right: fields.right
         y: fields.y + fields.height + Theme.dp(12)
-        text: sheet.text.length + "/" + sheet.max
+        text: api.language.tr((sheet.text.length + "/" + sheet.max), api.language.revision)
         color: Theme.textMuted
         font.pixelSize: Theme.sp(Theme.fontTiny)
     }
@@ -333,7 +336,7 @@ Modal {
         anchors.left: fields.left
         y: fields.y + fields.height + Theme.dp(12)
         visible: sheet.secret
-        text: sheet.revealed ? "Hide Password" : "Show Password"
+        text: api.language.tr((sheet.revealed ? "Hide Password" : "Show Password"), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontTiny)
 

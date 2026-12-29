@@ -10,5 +10,6 @@ Kit.Modal {
     cardRadius: Theme.dp(Theme.radiusCard + 2)
     closedScale: 0.97
     openMs: Theme.durChrome
-    onPresented: Sound.play("open")
+    property string sound: "open"
+    onPresented: Sound.play(sound)
 }

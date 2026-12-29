@@ -69,7 +69,7 @@ Rectangle {
 
     TextMetrics {
         id: labelWidth
-        text: row.item.label || ""
+        text: api.language.tr((row.item.label || ""), api.language.revision)
         font.family: Theme.sans
         font.weight: Font.DemiBold
         font.pixelSize: Theme.sp(25)
@@ -77,7 +77,7 @@ Rectangle {
 
     TextMetrics {
         id: detailWidth
-        text: row.item.detail || ""
+        text: api.language.tr((row.item.detail || ""), api.language.revision)
         font.family: Theme.sans
         font.weight: Font.Medium
         font.pixelSize: Theme.sp(21)
@@ -94,7 +94,7 @@ Rectangle {
         Text {
             textFormat: Text.PlainText
             width: parent.width
-            text: row.item.label || ""
+            text: api.language.tr((row.item.label || ""), api.language.revision)
             color: row.ink
             font.family: Theme.sans
             font.weight: row.focused ? Font.DemiBold : Font.Medium
@@ -109,7 +109,7 @@ Rectangle {
             textFormat: Text.PlainText
             width: parent.width
             visible: row.detailUnder
-            text: row.item.detail || ""
+            text: api.language.tr((row.item.detail || ""), api.language.revision)
             color: row.inkSoft
             font.family: Theme.sans
             font.weight: Font.Medium
@@ -133,7 +133,7 @@ Rectangle {
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             visible: row.hasDetail && !row.detailUnder
-            text: row.item.detail || ""
+            text: api.language.tr((row.item.detail || ""), api.language.revision)
             color: row.inkSoft
             font.family: Theme.sans
             font.weight: Font.Medium

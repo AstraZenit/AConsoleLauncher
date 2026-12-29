@@ -67,6 +67,11 @@ FocusScope {
             label: "Sources"
         },
         {
+            id: "add",
+            glyph: "list-add",
+            label: "Add Game"
+        },
+        {
             id: "options",
             glyph: "more",
             label: "Options"
@@ -309,7 +314,7 @@ FocusScope {
             return;
         }
         if (!quiet)
-            Sound.play(t === tab ? "edge" : "tick");
+            Sound.play(t === tab ? "edge" : "change-space");
         tab = t;
         topIndex = t;
         if (zone === "card")
@@ -462,7 +467,7 @@ FocusScope {
             buttons: ["Not Now", "Install"]
         }, function (k) {
             if (k === 1)
-                Sound.play(sources.install(index) !== "" ? "ok" : "edge");
+                Sound.play(sources.install(index) !== "" ? "purchase" : "edge");
         });
     }
 
@@ -623,6 +628,8 @@ FocusScope {
             refresh();
         else if (id === "sources")
             openSources();
+        else if (id === "add")
+            shell.push("pages/AddGamePage.qml", {});
         else
             options();
     }
@@ -683,6 +690,10 @@ FocusScope {
                 act: "store"
             });
         general.push({
+            label: "Add a Game…",
+            glyph: "list-add",
+            act: "add-game"
+        }, {
             label: tab === 0 ? "Downloads" : page.tabs[0],
             glyph: tab === 0 ? "download" : "store",
             act: "tab"
@@ -720,6 +731,8 @@ FocusScope {
                 page.refresh();
             else if (act === "sources")
                 page.openSources();
+            else if (act === "add-game")
+                shell.push("pages/AddGamePage.qml", {});
             else
                 page.perform(act, g, index);
         });
@@ -836,7 +849,7 @@ FocusScope {
         PillButton {
             id: button
             anchors.fill: parent
-            text: sb.text
+            text: api.language.tr((sb.text), api.language.revision)
             glyph: sb.glyph
             focused: sb.focused
             danger: sb.danger
@@ -979,7 +992,7 @@ FocusScope {
                 model: page.tabs
 
                 TabLabel {
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     current: index === page.tab
                     focused: page.zone === "top" && page.topIndex === index && page.activeFocus
                     boxHeight: parent.height
@@ -1029,7 +1042,7 @@ FocusScope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.bottom
                     anchors.topMargin: Theme.dp(8)
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     opacity: icon.focused ? 1.0 : 0.0
                     font.pixelSize: Theme.sp(Theme.fontTiny)
 
@@ -1092,7 +1105,7 @@ FocusScope {
             Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: page.sources.busy ? "Loading…" : !page.linked ? "No store linked yet" : !page.loggedIn ? "Sign in to " + page.sourceName + " to see your games" : page.sources.query !== "" ? "Nothing matched “" + page.sources.query + "”" : "Nothing here yet"
+                text: api.language.tr((page.sources.busy ? "Loading…" : !page.linked ? "No store linked yet" : !page.loggedIn ? "Sign in to " + page.sourceName + " to see your games" : page.sources.query !== "" ? "Nothing matched “" + page.sources.query + "”" : "Nothing here yet"), api.language.revision)
                 wrapMode: Text.WordWrap
                 font.pixelSize: Theme.sp(46)
             }
@@ -1101,7 +1114,7 @@ FocusScope {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 visible: !page.sources.busy && (!page.linked || !page.loggedIn)
-                text: "Link your stores in Settings › Stores; their games show up here to install."
+                text: api.language.tr(("Link your stores in Settings › Stores; their games show up here to install."), api.language.revision)
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
                 font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -1110,7 +1123,7 @@ FocusScope {
             PillButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !page.sources.busy && (!page.linked || !page.loggedIn)
-                text: "Go to Settings"
+                text: api.language.tr(("Go to Settings"), api.language.revision)
                 focused: page.zone === "main" && page.activeFocus
                 touchCurrent: false
                 onPicked: page.openSources()
@@ -1150,7 +1163,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: page.current ? page.current.title : ""
+                    text: api.language.tr((page.current ? page.current.title : ""), api.language.revision)
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -1160,7 +1173,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: page.statusOf(page.current)
+                    text: api.language.tr((page.statusOf(page.current)), api.language.revision)
                     color: page.current && (page.current.pending || page.current.busy) ? "#9cc8ff" : Theme.text
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
@@ -1171,7 +1184,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: page.sizesOf(page.current)
+                    text: api.language.tr((page.sizesOf(page.current)), api.language.revision)
                     color: Theme.textSecondary
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
@@ -1190,7 +1203,7 @@ FocusScope {
                     StoreButton {
                         readonly property var action: page.current ? page.mainOf(page.current) : null
                         visible: action !== null
-                        text: action ? action.label : ""
+                        text: api.language.tr((action ? action.label : ""), api.language.revision)
                         glyph: action ? action.glyph : ""
                         direct: false
                         onPicked: page.perform(action.act, page.current, page.currentRow)
@@ -1275,7 +1288,7 @@ FocusScope {
                         x: Theme.dp(Theme.edge)
                         height: rows.captionH
                         verticalAlignment: Text.AlignVCenter
-                        text: block.coll.title
+                        text: api.language.tr((block.coll.title), api.language.revision)
                         font.pixelSize: Theme.sp(26)
                     }
 
@@ -1284,7 +1297,7 @@ FocusScope {
                         anchors.rightMargin: Theme.dp(Theme.columnRight)
                         height: rows.captionH
                         verticalAlignment: Text.AlignVCenter
-                        text: Format.plural(block.coll.items.length, "game", "games")
+                        text: api.language.tr((Format.plural(block.coll.items.length, "game", "games")), api.language.revision)
                         color: Theme.textMuted
                         font.pixelSize: Theme.sp(Theme.fontTiny)
                     }
@@ -1398,12 +1411,12 @@ FocusScope {
         Label {
             id: nameLine
             visible: false
-            text: " "
+            text: api.language.tr((" "), api.language.revision)
         }
         Label {
             id: stateLine
             visible: false
-            text: " "
+            text: api.language.tr((" "), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }
 
@@ -1454,7 +1467,7 @@ FocusScope {
                 anchors.leftMargin: Theme.dp(18)
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, parent.width * 0.35)
-                text: page.gamesDir
+                text: api.language.tr((page.gamesDir), api.language.revision)
                 elide: Text.ElideMiddle
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: Theme.dp(14)
@@ -1484,7 +1497,7 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.dp(24)
                 anchors.verticalCenter: parent.verticalCenter
-                text: (page.onDisk > 0 ? Format.bytes(page.onDisk) + " used" : "") + (page.sources.freeSpace > 0 ? (page.onDisk > 0 ? " · " : "") + Format.bytes(page.sources.freeSpace) + " free" : "")
+                text: api.language.tr(((page.onDisk > 0 ? Format.bytes(page.onDisk) + " used" : "") + (page.sources.freeSpace > 0 ? (page.onDisk > 0 ? " · " : "") + Format.bytes(page.sources.freeSpace) + " free" : "")), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -1493,7 +1506,7 @@ FocusScope {
         Label {
             anchors.centerIn: parent
             visible: page.lines.length <= 1
-            text: page.sources.busy ? "Loading…" : "Nothing installed yet"
+            text: api.language.tr((page.sources.busy ? "Loading…" : "Nothing installed yet"), api.language.revision)
             color: Theme.textMuted
             font.pixelSize: Theme.sp(40)
         }
@@ -1540,7 +1553,7 @@ FocusScope {
                             x: Theme.dp(16)
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: Theme.dp(14)
-                            text: lineItem.heading ? lineItem.l.label : ""
+                            text: api.language.tr((lineItem.heading ? lineItem.l.label : ""), api.language.revision)
                             font.pixelSize: Theme.sp(26)
                         }
 
@@ -1549,7 +1562,7 @@ FocusScope {
                             anchors.rightMargin: Theme.dp(16)
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: Theme.dp(14)
-                            text: lineItem.heading ? lineItem.l.meta || "" : ""
+                            text: api.language.tr((lineItem.heading ? lineItem.l.meta || "" : ""), api.language.revision)
                             color: Theme.textMuted
                             font.pixelSize: Theme.sp(Theme.fontTiny)
                         }
@@ -1700,7 +1713,7 @@ FocusScope {
 
             Label {
                 width: parent.width
-                text: page.cardEntry ? page.cardEntry.title : ""
+                text: api.language.tr((page.cardEntry ? page.cardEntry.title : ""), api.language.revision)
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3
                 elide: Text.ElideRight
@@ -1710,7 +1723,7 @@ FocusScope {
 
             Label {
                 width: parent.width
-                text: page.statusOf(page.cardEntry)
+                text: api.language.tr((page.statusOf(page.cardEntry)), api.language.revision)
                 color: page.cardEntry && (page.cardEntry.pending || page.cardEntry.busy) ? "#9cc8ff" : Theme.text
                 elide: Text.ElideRight
                 fontSizeMode: Text.HorizontalFit
@@ -1721,7 +1734,7 @@ FocusScope {
 
             Label {
                 width: parent.width
-                text: [page.cardEntry ? page.cardEntry.detail : "", page.sizesOf(page.cardEntry), page.cardEntry && !page.cardEntry.installed && page.gamesDir ? (page.sources.freeSpace > 0 ? Format.bytes(page.sources.freeSpace) + " free in " : "Into ") + page.gamesDir : ""].filter(Boolean).join("\n")
+                text: api.language.tr(([page.cardEntry ? page.cardEntry.detail : "", page.sizesOf(page.cardEntry), page.cardEntry && !page.cardEntry.installed && page.gamesDir ? (page.sources.freeSpace > 0 ? Format.bytes(page.sources.freeSpace) + " free in " : "Into ") + page.gamesDir : ""].filter(Boolean).join("\n")), api.language.revision)
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
                 lineHeight: 1.2
@@ -1731,7 +1744,7 @@ FocusScope {
             Label {
                 width: parent.width
                 visible: text !== ""
-                text: parent.libraryGame ? (parent.libraryGame.summary || parent.libraryGame.description || "") : ""
+                text: api.language.tr((parent.libraryGame ? (parent.libraryGame.summary || parent.libraryGame.description || "") : ""), api.language.revision)
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
                 maximumLineCount: 4
@@ -1753,7 +1766,7 @@ FocusScope {
                     model: page.cardActions
 
                     StoreButton {
-                        text: modelData.round ? "" : modelData.label
+                        text: api.language.tr((modelData.round ? "" : modelData.label), api.language.revision)
                         glyph: modelData.glyph
                         round: modelData.round === true
                         danger: modelData.act === "cancel"
@@ -1765,7 +1778,7 @@ FocusScope {
 
             Label {
                 visible: page.cardActions.length === 0
-                text: "Nothing to do with this game from here."
+                text: api.language.tr(("Nothing to do with this game from here."), api.language.revision)
                 color: Theme.textMuted
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -1796,7 +1809,7 @@ FocusScope {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Options"
+                text: api.language.tr(("Options"), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
 
@@ -1813,7 +1826,7 @@ FocusScope {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "/"
+                text: api.language.tr(("/"), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -1826,7 +1839,7 @@ FocusScope {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Switch Tabs"
+                text: api.language.tr(("Switch Tabs"), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
         }

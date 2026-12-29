@@ -1,10 +1,12 @@
 from pathlib import Path
 
 import pytest
-from looks import Look, call, invoke, page_name, read
+from looks import Look, call, invoke, page_name, read, settle
 from PySide6.QtCore import QObject, Qt, QUrl
 from PySide6.QtTest import QTest
-from uitest import descendants, record, until
+from uitest import descendant, descendants, record, until
+
+from universe_ui import host
 
 QML = Path(__file__).resolve().parents[1] / "universe_ui" / "qml"
 
@@ -23,6 +25,54 @@ def test_the_row_opens_on_the_last_game_with_the_welcome_hub_before_it(ps5):
     assert kinds[0] == "welcome" and kinds[-4:] == ["store", "addstore", "gallery", "library"]
     assert home.property("index") == 1 and home.property("currentGame").property("id") == "the-technomancer"
     assert home.property("heroShown") is True and home.property("zone") == "rail"
+
+
+def test_the_home_tiles_are_the_games_square_art_just_like_the_console_s(ps5):
+    _window, root = ps5
+    home = root.findChild(QObject, "homePage")
+    game = home.property("currentGame")
+    art = descendant(
+        next(
+            t
+            for t in descendants(root, "railTile")
+            if t.isVisible() and t.property("game") is not None and t.property("game").property("id") == game.property("id")
+        ),
+        "tileArt",
+    )
+    until(lambda: art.property("shown") == "square", "the rail tile shows the square asset")
+    assert art.property("squareSource") == game.property("assets").property("square")
+
+
+def test_the_focused_game_s_world_drifts_and_zooms_behind_the_tiles(ps5):
+    _window, root = ps5
+    from uitest import pump
+
+    # Let the opening crossfade settle on its one layer: the other fades out and holds still.
+    pump(700)
+    motion = next(m for m in descendants(root, "backdropMotion") if m.isVisible() and (m.parentItem().property("opacity") or 0) > 0.99)
+    before = motion.property("scale")
+    until(lambda: abs(motion.property("scale") - before) > 1e-5, "the world drifts and zooms behind the tiles")
+
+
+def test_a_game_s_description_follows_the_interface_language(ps5, api, fake):
+    _window, root = ps5
+    game = api.allGames.byId("the-technomancer")
+    english = game.property("description")
+    fake.core._data["metadata_translations"] = {
+        "the-technomancer": {
+            "es-419": {
+                "description": "Doscientos años después de la llegada de los primeros colonos, Marte está gobernado por corporaciones.",
+                "summary": "Un RPG de ciencia ficción en un Marte hostil.",
+            }
+        }
+    }
+    api.language.setCode("es-419")
+    until(lambda: game.property("description").startswith("Doscientos años"), "the description is read in the interface language")
+    until(lambda: game.property("summary") == "Un RPG de ciencia ficción en un Marte hostil.")
+    home = root.findChild(QObject, "homePage")
+    until(lambda: home.property("currentGame").property("summary") == "Un RPG de ciencia ficción en un Marte hostil.", "the home's tagline follows it")
+    api.language.setCode("en")
+    until(lambda: game.property("description") == english, "back to English")
 
 
 def test_a_move_drops_the_hero_and_it_comes_back_once_the_row_rests(ps5):
@@ -192,6 +242,108 @@ def test_a_trophy_s_unlock_date_is_relative_and_falls_back_to_the_store_s(app):
     )
     assert earned == played and unknown == "" and rarity == ""
     assert unreadable == "shown" and placeholder == "shown", "a time JS cannot read, or a placeholder, shows the store's own date"
+
+
+def sound_probe(engine):
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+
+    sound = QML / "ps5" / "sound"
+    component = QQmlComponent(engine, engine)
+    body = "function heard() { var o = {}; for (var k in Sound.lastPlayed) o[k] = Sound.lastPlayed[k]; return o; }"
+    component.setData(f'import QtQuick\nimport "{sound.as_uri()}"\nQtObject {{ {body} }}\n'.encode(), QUrl("file:///ps5-sound-probe.qml"))
+    probe = component.create()
+    assert probe is not None, [e.toString() for e in component.errors()]
+    engine.setObjectOwnership(probe, QQmlEngine.ObjectOwnership.CppOwnership)
+    return probe
+
+
+def heard(probe):
+    return call(probe, "heard")
+
+
+def cue(probe, action, *names):
+    QTest.qWait(20)
+    before = heard(probe)
+    action()
+    for name in names:
+        until(lambda name=name, before=before: heard(probe).get(name, 0) > before.get(name, 0), f"{name} plays")
+
+
+@pytest.mark.parametrize("look", ["ps5"], indirect=True)
+def test_the_ps5_home_keys_play_their_sound_cues(look):
+    probe = sound_probe(look.engine)
+    home = look.root.findChild(QObject, "homePage")
+    game = home.property("currentGame")
+    favourite = "switch-off" if game.property("favorite") else "switch-on"
+
+    cue(probe, lambda: look.press(Qt.Key.Key_F), favourite, "informative-toast")
+    cue(probe, lambda: look.press(Qt.Key.Key_F), "switch-on" if favourite == "switch-off" else "switch-off")
+    cue(probe, lambda: look.press(Qt.Key.Key_E), "change-space")
+    until(lambda: home.property("tab") == 1, "the top bar switched to Media")
+    cue(probe, lambda: look.press(Qt.Key.Key_Q), "change-space")
+    until(lambda: home.property("tab") == 0, "and back to Games")
+
+    cue(probe, lambda: look.press(Qt.Key.Key_F1), "open-option-menu")
+    menu = look.menu()
+    until(lambda: menu.property("open") is True, "Start opens the game menu")
+    cue(probe, lambda: look.press(Qt.Key.Key_Escape), "close-option-menu")
+    until(lambda: menu.property("open") is False, "B closes it")
+
+    for grade, name in (("gold", "trophy"), ("platinum", "platinum-trophy")):
+        before = heard(probe)
+        look.api.home.achievementUnlocked.emit({"name": "Trophy", "description": "", "icon": "", "rarityText": "", "grade": grade})
+        until(lambda name=name, before=before: heard(probe).get(name, 0) > before.get(name, 0), f"{grade} unlocks play {name}")
+
+
+def test_the_ps5_control_center_keys_play_their_sound_cues(api, fake):
+    def press(overlay, key, times=1):
+        for _ in range(times):
+            QTest.qWait(20)
+            QTest.keyClick(overlay, key)
+
+    look = Look(api, "ps5")
+    overlay = host.create_overlay(look.engine, look.window.size())
+    api.home.attachOverlay(overlay)
+    overlay.show()
+    settle(overlay)
+    try:
+        probe = sound_probe(look.engine)
+        fake.launch("mirrors-edge", "")
+        until(lambda: api.home.shown == "game")
+        before = heard(probe)
+        api.home.openDock()
+        overlay.requestActivate()
+        dock = until(lambda: overlay.findChild(QObject, "controlCenter"))
+        until(lambda: dock.property("activeFocus"), "the Control Center takes the focus")
+        until(lambda: heard(probe).get("open-control-center", 0) > before.get("open-control-center", 0))
+
+        at = [i["id"] for i in read(dock, "icons")].index("sound")
+        press(overlay, Qt.Key.Key_Down)
+        until(lambda: dock.property("zone") == "bar")
+        for _ in range(at):
+            press(overlay, Qt.Key.Key_Right)
+        until(lambda: dock.property("icon") == at)
+        if at > 0:
+            assert heard(probe).get("tick", 0) > 0, "moving the bar ticks"
+        cue(probe, lambda: press(overlay, Qt.Key.Key_Return), "change-panel")
+        until(lambda: dock.property("zone") == "panel" and read(dock, "target")["id"] == "vol")
+        cue(probe, lambda: press(overlay, Qt.Key.Key_Right), "slider")
+        cue(probe, lambda: press(overlay, Qt.Key.Key_Escape), "change-panel2")
+        until(lambda: dock.property("zone") == "bar")
+        cue(probe, lambda: press(overlay, Qt.Key.Key_Escape), "close-control-center")
+        until(lambda: api.home.open is False)
+
+        before = heard(probe)
+        api.home.openDock()
+        overlay.requestActivate()
+        until(lambda: dock.property("activeFocus") and dock.property("open") is True)
+        cue(probe, lambda: press(overlay, Qt.Key.Key_I), "screenshot")
+    finally:
+        if api.home.shown == "game":
+            api.home.stop()
+            until(lambda: api.universe.currentSession is None)
+        overlay.close()
+        look.close()
 
 
 def test_every_tab_bar_boxes_its_focused_tab_the_same_way(ps5):

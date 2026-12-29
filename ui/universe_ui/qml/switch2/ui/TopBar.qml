@@ -80,7 +80,7 @@ FocusScope {
         anchors.topMargin: Theme.dp(18)
         x: Math.max(Theme.dp(24), avatar.x + (avatar.width - width) / 2)
         visible: bar.activeFocus
-        text: "Play Activity"
+        text: api.language.tr(("Play Activity"), api.language.revision)
         color: Theme.accent
     }
 
@@ -116,7 +116,7 @@ FocusScope {
 
         Label {
             id: clockLabel
-            text: Theme.clock
+            text: api.language.tr((Theme.clock), api.language.revision)
             font.family: Theme.clockSans
             font.pixelSize: Theme.dp(Theme.fontClock)
             font.letterSpacing: Theme.dp(2)

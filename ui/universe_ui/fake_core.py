@@ -91,6 +91,7 @@ GAME = {
                 "umu_id",
                 "store",
                 "sony_pad",
+                "mako_profile",
             ],
             "",
         ),
@@ -109,6 +110,8 @@ GAME = {
                 "optiscaler",
                 "debug_log",
                 "mangohud",
+                "vkbasalt",
+                "mako",
             ],
             None,
         ),
@@ -635,6 +638,8 @@ class FakeCore:
         self._closed = False
         self._installing, self._cancel = "", ""
         self._media_stop = False
+        self.metadata_language = "en"
+        self._english_meta = {}
         self._fetched = set()
         self.library_calls = []
         self.opened_urls = []
@@ -1068,7 +1073,7 @@ class FakeCore:
         effective["umu_id"] = launch.get("umu_id") or (f"umu-{appid}" if appid and spec.get("kind") == "proton" else "umu-default")
         env = {**(self._config["launch"].get("env") or {}), **(launch.get("env") or {})}
         steam_pads = {"dualsense": "native", "dualshock": "dualshock4"}.get((out.get("metadata") or {}).get("playstation") or "", "xinput")
-        pad = effective["sony_pad"] or "auto"
+        pad = effective["sony_pad"] or "native"
         effective["sony_pad"] = "" if any(k.startswith("PROTON_SONY_") for k in env) else steam_pads if pad == "auto" else pad
         # A fixture game's `version` stands for what the core reads from its files.
         version = out["version"] = {"channel": CHANNELS.get(spec["id"], ""), **(out.get("version") or {})}
@@ -1426,6 +1431,57 @@ class FakeCore:
     def reload_game(self, ident):
         return None
 
+    def _import_candidates(self, key, title_of):
+        report = self._data.get(key)
+        if report is None:
+            path = "~/.local/share/lutris/pga.db" if key == "lutris" else "~/.local/share/faugus-launcher/games.json"
+            raise UniverseError("NotFound", path)
+        known = {g["id"] for g in self._data["games"]}
+        ids = list(report.get("imported") or [])
+        return [{"id": i, "title": title_of(i), "in_library": i in known} for i in ids]
+
+    def lutris_candidates(self):
+        return self._import_candidates("lutris", lambda i: i.replace("-", " ").title())
+
+    def faugus_candidates(self):
+        return self._import_candidates("faugus", lambda i: i.replace("-", " ").title())
+
+    def source_candidates(self, source):
+        known_ids = {g["id"] for g in self._data["games"]}
+        out = []
+        for entry in self._data.get("source_library", {}).get(source, []):
+            if not entry.get("installed"):
+                continue
+            sid = str(entry.get("id") or entry.get("game_id") or "")
+            out.append({"id": sid, "title": entry.get("title") or sid, "in_library": bool(entry.get("game_id")) or sid in known_ids})
+        return out
+
+    def import_lutris_with(self, apply, ids=None, launch=True, playtime=True, artwork=True):
+        if ids:
+            report = copy.deepcopy(self._data.get("lutris"))
+            if report is not None:
+                report["imported"] = [i for i in report.get("imported", []) if i in ids]
+            saved = self._data.get("lutris")
+            self._data["lutris"] = report
+            try:
+                return self.import_lutris(apply)
+            finally:
+                self._data["lutris"] = saved
+        return self.import_lutris(apply)
+
+    def import_faugus_with(self, apply, ids=None, launch=True, playtime=True, artwork=True):
+        if ids:
+            report = copy.deepcopy(self._data.get("faugus"))
+            if report is not None:
+                report["imported"] = [i for i in report.get("imported", []) if i in ids]
+            saved = self._data.get("faugus")
+            self._data["faugus"] = report
+            try:
+                return self.import_faugus(apply)
+            finally:
+                self._data["faugus"] = saved
+        return self.import_faugus(apply)
+
     def import_lutris(self, apply):
         report = self._data.get("lutris")
         if report is None:
@@ -1450,6 +1506,31 @@ class FakeCore:
                 self._data["games"].append(game)
                 self._write_game(game)
         return {"runners": [], "skipped": [], "updated": [], "media_imported": [], "env_diffs": [], **copy.deepcopy(report), "applied": bool(apply)}
+
+    def import_faugus(self, apply):
+        report = self._data.get("faugus")
+        if report is None:
+            raise UniverseError("NotFound", "~/.local/share/faugus-launcher/games.json")
+        if apply:
+            for ident in report.get("imported", []):
+                if any(g["id"] == ident for g in self._data["games"]):
+                    continue
+                game = {
+                    "id": ident,
+                    "title": ident.replace("-", " ").title(),
+                    "source": "manual",
+                    "faugus": {"gameid": ident},
+                    "favorite": False,
+                    "hidden": False,
+                    "platform": "windows",
+                    "launch": {"runner": "proton", "exe": f"/games/{ident}/{ident}.exe"},
+                    "stats": {"hours": report.get("hours_imported", {}).get(ident, 0)},
+                    "metadata": {},
+                    "media": {"screenshots": []},
+                }
+                self._data["games"].append(game)
+                self._write_game(game)
+        return {"skipped": [], "updated": [], **copy.deepcopy(report), "applied": bool(apply)}
 
     def import_roms(self, apply):
         report = copy.deepcopy(self._data.get("roms") or {"folders": [], "imported": [], "skipped": []})
@@ -2316,6 +2397,19 @@ class FakeCore:
                 found.append(entry["game_id"])
         return found
 
+    def scan_selected(self, source, ids=None, launch=True):
+        self._tick(None, "Scanning", 4)
+        found = []
+        want = set(ids or [])
+        for entry in self._data.get("source_library", {}).get(source, []):
+            sid = str(entry.get("id") or "")
+            if want and sid not in want:
+                continue
+            if entry.get("installed") and entry.get("owned") and not entry.get("game_id"):
+                entry["game_id"] = self._land(source, entry, stamp=False)
+                found.append(entry["game_id"])
+        return found
+
     def adopt(self, source, game_id, progress=None):
         self._tick(progress, "Scanning", 4)
         entry = self._source_game(source, game_id)
@@ -2369,6 +2463,24 @@ class FakeCore:
         # The fixture keeps no fetch stamp: a game without a description stands for one never refreshed.
         games = [g for g in self._data["games"] if not g.get("removed") and not (g.get("metadata") or {}).get("description")]
         return [g["id"] for g in games if g["id"] not in self._fetched]
+
+    def set_language(self, code, progress=None):
+        """The fixture's metadata translations: `metadata_translations.<id>.<code>` over the English fields it has."""
+        self.metadata_language = code
+        games = [g for g in self._data["games"] if not g.get("removed")]
+        changed = 0
+        for i, game in enumerate(games):
+            if progress:
+                progress(i, len(games), game.get("title", game["id"]))
+            meta = game.setdefault("metadata", {})
+            base = self._english_meta.setdefault(game["id"], {k: copy.deepcopy(meta.get(k)) for k in ("description", "summary")})
+            localized = ((self._data.get("metadata_translations") or {}).get(game["id"]) or {}).get(code) or {}
+            for key in ("description", "summary"):
+                want = localized.get(key, base[key])
+                if meta.get(key) != want:
+                    meta[key] = want
+                    changed += 1
+        return (changed, len(games))
 
     def media_cancel(self):
         self._media_stop = True
@@ -2442,6 +2554,14 @@ class FakeCore:
 
         path = url if os.path.isfile(url) else paint_candidate(self._cache, ident, slot, url)
         return self.media_set_slot(ident, slot, path)
+
+    def media_set_square_icon(self, ident):
+        game = self._game(ident)
+        media = self._effective_media(game)
+        src = game.get("icon") or media.get("square") or media.get("box_front")
+        if not src or not os.path.isfile(src):
+            raise UniverseError("NotFound", f"{game.get('title', ident)}: no .ico icon found")
+        return self.media_set_slot(ident, "square", src)
 
     def media_unset(self, ident, slot):
         overrides = self._game(ident).setdefault("overrides", {})
@@ -3183,6 +3303,9 @@ class FakeCore:
         for launcher in report["launchers"]:
             if launcher["id"] == "lutris":
                 pending = [i for i in self._data.get("lutris", {}).get("imported", []) if i not in known]
+                launcher["games"], launcher["titles"] = len(pending), [i.replace("-", " ").title() for i in pending]
+            elif launcher["id"] == "faugus":
+                pending = [i for i in self._data.get("faugus", {}).get("imported", []) if i not in known]
                 launcher["games"], launcher["titles"] = len(pending), [i.replace("-", " ").title() for i in pending]
             elif launcher["id"] == "roms":
                 pending = self.import_roms(False)["imported"]

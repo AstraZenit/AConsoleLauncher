@@ -252,6 +252,7 @@ Item {
 
     SoundEffect {
         id: chime
+        volume: api.sound.effectsVolume / 100
     }
 
     SequentialAnimation {

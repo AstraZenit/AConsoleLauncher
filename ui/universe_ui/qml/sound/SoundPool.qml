@@ -8,8 +8,11 @@ QtObject {
     property var poolSizes: ({})
     // {name: n}: the voices of name play name.wav, name-2.wav… name-n.wav in turn, so a run of moves isn't one sample.
     property var takes: ({})
+    property real volume: 1.0
     property Component voice: Component {
-        SoundEffect {}
+        SoundEffect {
+            volume: s.volume
+        }
     }
     readonly property var voices: ({})
     readonly property var lastPlayed: ({})
@@ -17,6 +20,8 @@ QtObject {
 
     // {name: url} played in place of dir's name.wav
     property var overrides: ({})
+    // {name: file} bundled in place of dir's name.wav; a relative file sits in dir.
+    property var sources: ({})
     // Each theme switch hands a fresh but equal {}: only another folder rebuilds the voices.
     property string applied: "{}"
 
@@ -36,6 +41,11 @@ QtObject {
         preload();
     }
 
+    function urlOf(value) {
+        var text = String(value);
+        return text.indexOf("://") >= 0 || text.indexOf("file:") === 0 || text.charAt(0) === "/" ? text : dir + text;
+    }
+
     function preload() {
         // The singleton outlives the tree: a theme switch back calls this again.
         if (Object.keys(voices).length > 0)
@@ -45,9 +55,10 @@ QtObject {
             for (var i = 0; i < poolSizes[name]; i++) {
                 var take = i % (takes[name] || 1);
                 var file = take ? name + "-" + (take + 1) : name;
+                var chosen = overrides[file] || overrides[name] || sources[file] || sources[name];
                 pool.push({
                     fx: voice.createObject(s, {
-                        source: overrides[file] || overrides[name] || dir + file + ".wav"
+                        source: chosen ? urlOf(chosen) : dir + file + ".wav"
                     }),
                     at: 0
                 });

@@ -202,7 +202,7 @@ FocusScope {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: page.playing
-            text: "Playing"
+            text: api.language.tr(("Playing"), api.language.revision)
             color: Theme.accent
         }
 
@@ -227,7 +227,7 @@ FocusScope {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: page.game ? page.game.title : ""
+            text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
@@ -244,7 +244,7 @@ FocusScope {
             Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: modelData
+                text: api.language.tr((modelData), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }

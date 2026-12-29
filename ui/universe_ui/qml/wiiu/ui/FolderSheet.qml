@@ -209,7 +209,7 @@ Modal {
                 Label {
                     id: chipLabel
                     anchors.centerIn: parent
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     color: parent.here ? Theme.accent : Theme.text
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -276,7 +276,7 @@ Modal {
                     x: rowIcon.x + rowIcon.width + Theme.dp(20)
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - Theme.dp(24)
-                    text: index === 0 ? ".." : (parent.entry ? parent.entry.name : "")
+                    text: api.language.tr((index === 0 ? ".." : (parent.entry ? parent.entry.name : "")), api.language.revision)
                     elide: Text.ElideMiddle
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: Theme.dp(14)

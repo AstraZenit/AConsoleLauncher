@@ -30,7 +30,7 @@ Rectangle {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: "/"
+            text: api.language.tr(("/"), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
 
@@ -43,7 +43,7 @@ Rectangle {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             leftPadding: Theme.dp(6)
-            text: hint.text
+            text: api.language.tr((hint.text), api.language.revision)
             bold: true
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }

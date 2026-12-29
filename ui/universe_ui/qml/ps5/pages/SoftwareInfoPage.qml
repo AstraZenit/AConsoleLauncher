@@ -319,7 +319,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: page.game ? page.game.title : ""
+                    text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -330,7 +330,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     visible: text !== ""
-                    text: page.game ? Home.tagline(page.game) : ""
+                    text: api.language.tr((page.game ? Home.tagline(page.game) : ""), api.language.revision)
                     color: Theme.textSecondary
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
@@ -346,7 +346,7 @@ FocusScope {
                 PillButton {
                     id: playButton
                     width: Theme.dp(Theme.playWidth)
-                    text: page.game && page.game.installing ? "View Download" : page.playing ? "Resume" : "Play Game"
+                    text: api.language.tr((page.game && page.game.installing ? "View Download" : page.playing ? "Resume" : "Play Game"), api.language.revision)
                     focused: page.activeFocus && page.zone === "play" && !viewer.open
                     onPicked: {
                         if (page.zone === "play") {
@@ -366,7 +366,7 @@ FocusScope {
                 Label {
                     id: blurb
                     width: parent.width
-                    text: page.description !== "" ? page.description : "No description of this game yet."
+                    text: api.language.tr((page.description !== "" ? page.description : "No description of this game yet."), api.language.revision)
                     color: page.description !== "" ? (page.zone === "text" ? Theme.text : Qt.rgba(1, 1, 1, 0.84)) : Theme.textMuted
                     wrapMode: Text.WordWrap
                     lineHeight: 1.4
@@ -395,7 +395,7 @@ FocusScope {
                 width: body.inner - body.leftWidth - body.columnGap
 
                 Label {
-                    text: "Details"
+                    text: api.language.tr(("Details"), api.language.revision)
                     color: Theme.textSecondary
                     bottomPadding: Theme.dp(12)
                     font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -412,7 +412,7 @@ FocusScope {
                             id: factName
                             y: Theme.dp(13)
                             width: Theme.dp(210)
-                            text: modelData.label
+                            text: api.language.tr((modelData.label), api.language.revision)
                             color: Theme.textMuted
                             elide: Text.ElideRight
                             fontSizeMode: Text.HorizontalFit
@@ -425,7 +425,7 @@ FocusScope {
                             x: Theme.dp(230)
                             y: Theme.dp(11)
                             width: parent.width - x
-                            text: modelData.value
+                            text: api.language.tr((modelData.value), api.language.revision)
                             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                             maximumLineCount: 3
                             elide: Text.ElideRight
@@ -453,7 +453,7 @@ FocusScope {
                     id: shotsCaption
                     x: body.leftX
                     visible: shots.visible
-                    text: "Screenshots"
+                    text: api.language.tr(("Screenshots"), api.language.revision)
                     font.pixelSize: Theme.sp(26)
                 }
 

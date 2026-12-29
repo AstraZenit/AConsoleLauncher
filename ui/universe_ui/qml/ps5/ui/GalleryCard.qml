@@ -80,7 +80,7 @@ Item {
         Label {
             id: duration
             anchors.centerIn: parent
-            text: card.row && card.row.durationText ? card.row.durationText : ""
+            text: api.language.tr((card.row && card.row.durationText ? card.row.durationText : ""), api.language.revision)
             bold: true
             font.pixelSize: Theme.sp(21)
         }
@@ -116,7 +116,7 @@ Item {
 
         Label {
             width: parent.width
-            text: card.row && card.row.title ? card.row.title : ""
+            text: api.language.tr((card.row && card.row.title ? card.row.title : ""), api.language.revision)
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
@@ -127,7 +127,7 @@ Item {
         Label {
             width: parent.width
             visible: text !== ""
-            text: card.row && card.row.excerpt ? card.row.excerpt : ""
+            text: api.language.tr((card.row && card.row.excerpt ? card.row.excerpt : ""), api.language.revision)
             color: Theme.textSecondary
             wrapMode: Text.WordWrap
             maximumLineCount: 2
@@ -176,7 +176,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             visible: card.kind === "journal"
-            text: card.row ? card.row.dateText : ""
+            text: api.language.tr((card.row ? card.row.dateText : ""), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }

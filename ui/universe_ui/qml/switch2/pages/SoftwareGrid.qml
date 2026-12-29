@@ -48,13 +48,13 @@ FocusScope {
     Label {
         id: nameLine
         visible: false
-        text: " "
+        text: api.language.tr((" "), api.language.revision)
         font.pixelSize: Theme.sp(Theme.fontSmall)
     }
     Label {
         id: countLine
         visible: false
-        text: " "
+        text: api.language.tr((" "), api.language.revision)
         font.pixelSize: Theme.sp(Theme.fontTiny)
     }
 
@@ -178,7 +178,7 @@ FocusScope {
         visible: grid.count === 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: grid.groups ? "Groups gather your games: your favourites, each platform, each tag you give a game." : grid.addTile && api.allGames.count === 0 ? "Nothing in the library yet. Add a file on this machine, a store's games, or your Lutris library." : "No software matches."
+        text: api.language.tr((grid.groups ? "Groups gather your games: your favourites, each platform, each tag you give a game." : grid.addTile && api.allGames.count === 0 ? "Nothing in the library yet. Add a file on this machine, a store's games, or your Lutris library." : "No software matches."), api.language.revision)
         lineHeight: 1.3
     }
 
@@ -346,7 +346,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: grid.groups && cell.entry ? cell.entry.name : ""
+                    text: api.language.tr((grid.groups && cell.entry ? cell.entry.name : ""), api.language.revision)
                     color: cell.focused ? Theme.accent : Theme.text
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
@@ -357,7 +357,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: grid.groups && cell.entry ? cell.entry.count + (cell.entry.count === 1 ? " game" : " games") : ""
+                    text: api.language.tr((grid.groups && cell.entry ? cell.entry.count + (cell.entry.count === 1 ? " game" : " games") : ""), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontTiny)
                 }
@@ -395,7 +395,7 @@ FocusScope {
         y: cellY + grid.tile + Theme.dp(26)
         z: 3
         tipX: cellX - x + grid.tile / 2
-        text: grid.atAddTile ? "Add a game" : grid.current && !grid.groups ? grid.current.title : ""
+        text: api.language.tr((grid.atAddTile ? "Add a game" : grid.current && !grid.groups ? grid.current.title : ""), api.language.revision)
     }
 
     Scrollbar {

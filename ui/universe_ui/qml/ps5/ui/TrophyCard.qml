@@ -49,7 +49,7 @@ Item {
 
         Label {
             width: parent.width
-            text: card.hidden > 0 ? card.hidden + (card.hidden === 1 ? " hidden trophy" : " hidden trophies") : card.trophy.name || ""
+            text: api.language.tr((card.hidden > 0 ? card.hidden + (card.hidden === 1 ? " hidden trophy" : " hidden trophies") : card.trophy.name || ""), api.language.revision)
             color: card.unlocked ? Theme.text : Theme.textSecondary
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
@@ -61,7 +61,7 @@ Item {
         Label {
             width: parent.width
             visible: text !== ""
-            text: card.trophy.description || ""
+            text: api.language.tr((card.trophy.description || ""), api.language.revision)
             color: Theme.textMuted
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
@@ -96,14 +96,14 @@ Item {
             objectName: "trophyEarned"
             anchors.right: parent.right
             visible: card.unlocked
-            text: Trophy.earned(card.trophy.unlockedAt, card.trophy.dateText)
+            text: api.language.tr((Trophy.earned(card.trophy.unlockedAt, card.trophy.dateText)), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }
 
         Label {
             anchors.right: parent.right
             visible: text !== ""
-            text: [card.trophy.hardcore ? "Hardcore" : "", Trophy.rarity(card.trophy.rarity)].filter(Boolean).join("  ·  ")
+            text: api.language.tr(([card.trophy.hardcore ? "Hardcore" : "", Trophy.rarity(card.trophy.rarity)].filter(Boolean).join("  ·  ")), api.language.revision)
             color: Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }

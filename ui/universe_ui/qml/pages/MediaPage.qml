@@ -385,7 +385,7 @@ FocusScope {
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.label
+                        text: api.language.tr((modelData.label), api.language.revision)
                         color: chip.on ? Theme.text : Theme.textMuted
                         font.family: Theme.sans
                         font.weight: Font.Medium
@@ -399,7 +399,7 @@ FocusScope {
     Text {
         anchors.centerIn: parent
         visible: page.shown.length === 0 && !page.store.loading
-        text: page.failed ? page.store.error : page.store.count === 0 ? "Screenshots, recordings and journal entries land here as you play." : "Nothing of these kinds yet."
+        text: api.language.tr((page.failed ? page.store.error : page.store.count === 0 ? "Screenshots, recordings and journal entries land here as you play." : "Nothing of these kinds yet."), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(26)

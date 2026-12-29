@@ -167,7 +167,7 @@ Item {
             y: parent.height / 2 + Theme.dp(110)
             width: parent.width - Theme.dp(300)
             horizontalAlignment: Text.AlignHCenter
-            text: screen.game ? screen.game.title : ""
+            text: api.language.tr((screen.game ? screen.game.title : ""), api.language.revision)
             color: Theme.text
             elide: Text.ElideRight
             font.family: Theme.sans

@@ -134,7 +134,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     color: line.open ? Theme.text : Theme.textMuted
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
@@ -151,7 +151,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     visible: modelData.detail !== undefined && modelData.detail !== ""
-                    text: modelData.detail || ""
+                    text: api.language.tr((modelData.detail || ""), api.language.revision)
                     color: Theme.textMuted
                     wrapMode: Theme.textScale > 1 ? Text.WordWrap : Text.NoWrap
                     elide: Text.ElideRight

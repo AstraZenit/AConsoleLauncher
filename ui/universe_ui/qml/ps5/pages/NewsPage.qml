@@ -255,7 +255,7 @@ FocusScope {
     Label {
         x: Theme.dp(Theme.edge)
         y: Theme.dp(214) - height / 2
-        text: "Entries: " + page.entries.length
+        text: api.language.tr(("Entries: " + page.entries.length), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(26)
     }
@@ -264,7 +264,7 @@ FocusScope {
         anchors.right: parent.right
         anchors.rightMargin: Theme.dp(Theme.columnRight)
         y: Theme.dp(214) - height / 2
-        text: "Newest first"
+        text: api.language.tr(("Newest first"), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(26)
     }
@@ -353,7 +353,7 @@ FocusScope {
         visible: page.entries.length === 0 && !page.store.loading
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: page.rows.length === 0 ? "No entries yet. The journal writes one after each session." : "No entries for this game yet."
+        text: api.language.tr((page.rows.length === 0 ? "No entries yet. The journal writes one after each session." : "No entries for this game yet."), api.language.revision)
         color: Theme.textMuted
     }
 }

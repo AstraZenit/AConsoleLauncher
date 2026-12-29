@@ -364,7 +364,7 @@ FocusScope {
             anchors.bottomMargin: Theme.dp(34)
             width: parent.width - x * 2
             visible: logo.status !== Image.Ready
-            text: page.game ? page.game.title : ""
+            text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
@@ -466,7 +466,7 @@ FocusScope {
                     Label {
                         id: playWord
                         anchors.verticalCenter: parent.verticalCenter
-                        text: page.playLabel()
+                        text: api.language.tr((page.playLabel()), api.language.revision)
                         font.pixelSize: Theme.sp(25)
                         font.weight: Font.Bold
                     }
@@ -493,7 +493,7 @@ FocusScope {
 
                 Label {
                     visible: page.launching
-                    text: "Launching"
+                    text: api.language.tr(("Launching"), api.language.revision)
                     color: Theme.textMuted
                     font.pixelSize: Theme.sp(15)
                     font.weight: Font.ExtraBold
@@ -580,7 +580,7 @@ FocusScope {
                     Label {
                         id: word
                         anchors.centerIn: parent
-                        text: modelData
+                        text: api.language.tr((modelData), api.language.revision)
                         color: pill.focused ? Theme.lightInk : pill.open ? Theme.text : Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontTab)
                         font.weight: Font.Bold
@@ -676,7 +676,7 @@ FocusScope {
                 Label {
                     width: Math.min(parent.width, Theme.dp(1100))
                     visible: text !== ""
-                    text: page.game ? (page.game.description || page.game.summary || "") : ""
+                    text: api.language.tr((page.game ? (page.game.description || page.game.summary || "") : ""), api.language.revision)
                     wrapMode: Text.WordWrap
                     color: Theme.textSecondary
                     lineHeight: 1.25
@@ -691,7 +691,7 @@ FocusScope {
 
                         Label {
                             width: Theme.dp(180)
-                            text: modelData[0]
+                            text: api.language.tr((modelData[0]), api.language.revision)
                             color: Theme.textMuted
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                             font.weight: Font.Bold
@@ -699,7 +699,7 @@ FocusScope {
 
                         Label {
                             width: info.width - Theme.dp(196)
-                            text: modelData[1]
+                            text: api.language.tr((modelData[1]), api.language.revision)
                             elide: Text.ElideRight
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }
@@ -722,7 +722,7 @@ FocusScope {
         spacing: Theme.dp(4)
 
         Label {
-            text: parent.head
+            text: api.language.tr((parent.head), api.language.revision)
             color: Theme.textMuted
             font.pixelSize: Theme.sp(15)
             font.weight: Font.ExtraBold
@@ -730,7 +730,7 @@ FocusScope {
         }
 
         Label {
-            text: parent.value
+            text: api.language.tr((parent.value), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontSmall)
             font.weight: Font.DemiBold
         }

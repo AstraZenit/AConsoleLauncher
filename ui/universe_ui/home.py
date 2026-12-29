@@ -33,8 +33,12 @@ FRESH_S = 1.0
 
 class Home(QObject):
     pressed = Signal()
+    released = Signal()
+    quickOverlayRequested = Signal()
+    quickOverlayChanged = Signal()
     changed = Signal()
     volumeChanged = Signal()
+    gameVolumeChanged = Signal()
     osdChanged = Signal()
     outputsChanged = Signal()
     screenshotGrabbed = Signal()
@@ -308,14 +312,19 @@ class Home(QObject):
                 (self.askBack if self._ask_active else self.askTapped).emit()
             return
         if pressed:
+            if getattr(self, "_quick_open", False):
+                self.closeQuickOverlayPanel()
+                return
             self._hold_from_game = self._shown == "game" and self._session() is not None
             self._hold_asks = self._hold_from_game and self.asksOnHome()
             if self._hold_from_game:
                 self._capture()
             hold_ms = int((self._controller.state or {}).get("hold_ms") or HOLD_MS)
             overlay_ms = int(self._hold_overlay_ms() or 0) if self._hold_from_game else 0
-            self._tap_waits, self._hold_opened = overlay_ms > 0 or self._hold_asks, False
-            self._hold.start(hold_ms if self._hold_asks else max(hold_ms, overlay_ms))
+            quick_hold = self._hold_from_game
+            hold_ms = max(hold_ms, 1000) if quick_hold else hold_ms
+            self._tap_waits, self._hold_opened = quick_hold or overlay_ms > 0 or self._hold_asks, False
+            self._hold.start(hold_ms if (self._hold_asks or quick_hold) else max(hold_ms, overlay_ms))
             self._escape.start(ESCAPE_MS)
             if not self._tap_waits:
                 self.pressed.emit()
@@ -327,20 +336,22 @@ class Home(QObject):
             if self._thaw_on_release:
                 self._thaw_on_release = False
                 self._set_paused(False)
+            self.released.emit()
             if tapped:
                 self.pressed.emit()
         self.changed.emit()
 
     def _on_hold(self):
-        if not (self._hold_from_game and self._shown == "game"):
+        if not self._session() or self._shown != "game":
             return
         if self._hold_asks:
             self._hold_opened = True
-        elif not self._tap_waits:
-            self.toLauncher()
-        elif not self._open:
-            self._hold_opened = True
-            self.openDock()
+            return
+        self._hold_opened = True
+        self._quick_open = True
+        self.showQuickOverlay()
+        self.quickOverlayChanged.emit()
+        self.quickOverlayRequested.emit()
 
     # HOME held is the assistant's button: a look whose hold opens its overlay keeps it, unless the player picked HOME.
     def asksOnHome(self):
@@ -525,6 +536,29 @@ class Home(QObject):
     def takeLanding(self):
         landing, self._landing = self._landing, ""
         return landing
+
+    @Slot()
+    def showQuickOverlay(self):
+        if self._open:
+            return
+        if self._overlay is not None and self._client.nested:
+            self._overlay_state(True, OPAQUE)
+        self._suspend()
+
+    @Slot()
+    def hideQuickOverlay(self):
+        if self._open:
+            return
+        self._release_overlay()
+        self._drop()
+
+    @Slot()
+    def closeQuickOverlayPanel(self):
+        if not bool(getattr(self, "_quick_open", False)):
+            return
+        self._quick_open = False
+        self.hideQuickOverlay()
+        self.quickOverlayChanged.emit()
 
     @Slot()
     def covered(self):
@@ -748,9 +782,17 @@ class Home(QObject):
             self._volume = level
             self.volumeChanged.emit()
 
+    def _land_game_volume(self, result):
+        # best-effort: keep a local percent; pactl sink-inputs don't give one unified level
+        self.gameVolumeChanged.emit()
+
     @Slot(str, int)
     def volume(self, change, value=0):
         self._client.volumeAsync(change, int(value), self._land_volume)
+
+    @Slot(str, int)
+    def gameVolume(self, change, value=0):
+        self._client.gameVolumeAsync(change, int(value), self._land_game_volume)
 
     # A key script's stand-in for a pad's volume macro: the level lands as the controller reports one.
     def volumeMacro(self, change):
@@ -804,6 +846,7 @@ class Home(QObject):
     volumePercent = Property(int, lambda self: int(self._volume.get("percent") or 0), notify=volumeChanged)
     muted = Property(bool, lambda self: bool(self._volume.get("muted")), notify=volumeChanged)
     volumeOutput = Property(str, lambda self: str(self._volume.get("output") or ""), notify=volumeChanged)
+    quickOpen = Property(bool, lambda self: bool(getattr(self, "_quick_open", False)), notify=quickOverlayChanged)
     osd = Property(bool, lambda self: self._osd, notify=osdChanged)
     bannersWaiting = Property(int, lambda self: len(self._waiting), notify=bannersWaitingChanged)
     bannerMs = Property(int, lambda self: BANNER_MS, constant=True)

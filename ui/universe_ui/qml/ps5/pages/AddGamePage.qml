@@ -87,7 +87,7 @@ Kit.AddGamePage {
         y: title.height + Theme.dp(24)
         width: rows.width
         visible: text !== ""
-        text: page.form.busy ? "Reading the Lutris library…" : api.allGames.count === 0 ? "Your first game: a file on this machine, a store, or what Lutris already has." : ""
+        text: api.language.tr((page.form.busy ? "Reading the Lutris library…" : api.allGames.count === 0 ? "Your first game: a file on this machine, a store, or what Lutris already has." : ""), api.language.revision)
         color: Theme.textSecondary
         elide: Text.ElideRight
         fontSizeMode: Text.HorizontalFit

@@ -14,6 +14,8 @@ var list = [
     { id: "accessibility", label: "Accessibility Settings", icon: "user", detail: "Text, contrast and motion" },
     { id: "network", label: "Network Settings", icon: "globe", detail: "Wi-Fi and connection test" },
     { id: "bluetooth", label: "Bluetooth Accessories", icon: "bluetooth", detail: "Pairs headsets and controllers" },
+    { id: "graphics", label: "Graphics Settings", icon: "screen", detail: "Window mode and resolution" },
+    { id: "language", label: "Language Settings", icon: "globe", detail: "The language of the interface" },
     { id: "sound", label: "Sound Settings", icon: "sound", detail: "Audio output and volume" },
     { id: "performance", label: "Power Settings", icon: "info", detail: "Brightness, refresh, power limit and fan" },
     { id: "storage", label: "Storage Settings", icon: "disk", page: "pages/StoragePage.qml", detail: "Space taken by your games" },

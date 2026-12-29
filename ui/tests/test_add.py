@@ -12,8 +12,8 @@ def test_add_form_rows(api, fake):
     form = api.screens.add
     form.load()
     assert sorted(i for g in form.groups for i in g["rows"]) == list(range(len(form.rows))), "every row sits in one card"
-    kinds = [{form.rows[i]["key"] for i in g["rows"]} for g in form.groups]
-    assert sorted(kinds, key=min) == [{"bring_back"}, {"lutris"}, {"pick_file"}, {"store"}], "a card for each way in"
+    kinds = sorted(k for g in form.groups for k in {form.rows[i]["key"] for i in g["rows"]})
+    assert kinds == ["bring_back", "faugus", "lutris", "pick_file", "steam", "store"], "a card for each way in"
     stores = {r["source"]: (r["loggedIn"], r["available"]) for r in form.rows if r["key"] == "store"}
     assert stores == {"gog": (True, True), "epic": (False, False), "itch": (False, False), "steam": (False, False)}, "off: set it up first"
 
@@ -70,14 +70,43 @@ def test_lutris_preview_then_import(api, fake):
     form.load()
     form.previewLutris()
     settle(form)
-    assert form.lutris["imported"] == ["celeste", "hades"] and form.lutrisError == ""
+    assert [c["id"] for c in form.lutris] == ["celeste", "hades"] and form.lutrisError == ""
     said, errors = record(form.message), record(fake.error)
     changed = record(fake.libraryChanged)
-    form.importLutris()
+    form.importLutris(["celeste", "hades"], True, True, True)
     assert until(lambda: changed)[0] == ([],), "a full reload: the import may have updated games too"
     settle(form)
     assert len(said) == 1 and errors == [] and form.lutris is None
     assert api.allGames.byId("celeste") is not None and api.allGames.byId("hades") is not None
+
+
+def test_faugus_preview_then_import(api, fake):
+    fake.core._data["faugus"] = {"imported": ["configured"], "hours_imported": {"configured": 1.5}}
+    form = api.screens.add
+    form.load()
+    form.previewFaugus()
+    settle(form)
+    assert [c["id"] for c in form.faugus] == ["configured"] and form.faugusError == ""
+    said, errors = record(form.message), record(fake.error)
+    changed = record(fake.libraryChanged)
+    form.importFaugus(["configured"], True, True, True)
+    assert until(lambda: changed)[0] == ([],), "a full reload: the import may have updated games too"
+    settle(form)
+    assert len(said) == 1 and errors == [] and form.faugus is None
+    assert api.allGames.byId("configured") is not None
+    assert "from Faugus" in said[0][0] and "2 h" in said[0][0]
+
+
+def test_faugus_absent_is_shown_not_toasted(api, fake):
+    fake.core._data.pop("faugus", None)
+    form = api.screens.add
+    errors = record(fake.error)
+    form.load()
+    form.previewFaugus()
+    settle(form)
+    assert form.faugus is None and form.faugusError.endswith("games.json") and errors == []
+    form.importFaugus()
+    assert not form.busy, "nothing to apply"
 
 
 def test_lutris_absent_is_shown_not_toasted(api, fake):
@@ -112,10 +141,7 @@ def test_a_lutris_import_reports_once_whether_its_page_stays_or_closes(api, fake
         page = look.open("pages/AddGamePage.qml", {"add": True})
         form.previewLutris()
         settle(form)
-        invoke(page, "importLutris")
-        dialog = look.question(page)
-        until(lambda: dialog.property("open") is True, "the import asks first")
-        look.press(Qt.Key.Key_Return)
+        invoke(page, "runImport", "lutris", ["celeste", "hades"])
         until(lambda: form.busy, "Import starts it")
         while close and "addGamePage" in focus_names(look.window):
             look.press(Qt.Key.Key_Escape)

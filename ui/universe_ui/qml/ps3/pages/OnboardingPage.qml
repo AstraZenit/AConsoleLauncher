@@ -183,7 +183,7 @@ FocusScope {
         y: Theme.dp(110)
         width: page.width - x * 2
         horizontalAlignment: Text.AlignHCenter
-        text: page.form.title
+        text: api.language.tr((page.form.title), api.language.revision)
         Accessible.role: Accessible.Heading
         Accessible.name: text
         elide: Text.ElideRight
@@ -200,7 +200,7 @@ FocusScope {
         width: title.width
         horizontalAlignment: Text.AlignHCenter
         visible: text !== ""
-        text: page.form.loading ? "Looking at this machine…" : page.form.subtitle
+        text: api.language.tr((page.form.loading ? "Looking at this machine…" : page.form.subtitle), api.language.revision)
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
         maximumLineCount: 2

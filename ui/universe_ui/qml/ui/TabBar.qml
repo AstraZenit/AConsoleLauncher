@@ -180,7 +180,7 @@ FocusScope {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: slot.lit
-                text: slot.label
+                text: api.language.tr((slot.label), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -321,7 +321,7 @@ FocusScope {
                     }
 
                     Text {
-                        text: modelData.name
+                        text: api.language.tr((modelData.name), api.language.revision)
                         color: tab.tint
                         font.family: Theme.sans
                         font.weight: tab.active ? Font.DemiBold : Font.Medium
@@ -399,7 +399,7 @@ FocusScope {
         x: Math.max(roomLeft, Math.min((root.width - width) / 2, roomRight - width))
         width: Math.min(implicitWidth, Math.max(0, roomRight - roomLeft))
         height: Theme.dp(64)
-        text: root.title
+        text: api.language.tr((root.title), api.language.revision)
         color: Theme.text
         font.family: Theme.sans
         font.weight: Font.Bold
@@ -460,7 +460,7 @@ FocusScope {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: Theme.clock
+            text: api.language.tr((Theme.clock), api.language.revision)
             color: Theme.textSecondary
             font.family: Theme.sans
             font.weight: Font.Medium

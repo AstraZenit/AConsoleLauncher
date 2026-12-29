@@ -18,14 +18,153 @@ Window {
     Loader {
         anchors.fill: parent
         source: api.theme.overlay
-        focus: true
+        focus: !quick.visible
     }
+
+    Rectangle {
+        id: quick
+        objectName: "quickOverlay"
+        visible: overlay.quickOpen
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 80 * overlay.unit
+        width: Math.min(parent.width * 0.46, 560 * overlay.unit)
+        height: col.implicitHeight + 40 * overlay.unit
+        radius: 24 * overlay.unit
+        color: (api.theme.card && api.theme.card.fill) || "#1b1d24"
+        border.width: 1
+        border.color: (api.theme.card && api.theme.card.edge) || Qt.rgba(1, 1, 1, 0.16)
+        z: 20
+        focus: visible
+        onVisibleChanged: {
+            if (visible)
+                forceActiveFocus();
+        }
+        property int selected: 0
+        property int gamePercent: 100
+
+        function adjust(dir) {
+            if (selected === 0) {
+                api.home.volume(dir > 0 ? "up" : "down", 5);
+            } else {
+                gamePercent = Math.max(0, Math.min(100, gamePercent + (dir > 0 ? 5 : -5)));
+                api.home.gameVolume(dir > 0 ? "up" : "down", 5);
+            }
+        }
+
+        Keys.onPressed: function (event) {
+            if (event.key === Qt.Key_Escape || event.key === Qt.Key_Backspace || event.key === Qt.Key_Home) {
+                api.home.closeQuickOverlayPanel();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Up) {
+                selected = Math.max(0, selected - 1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Down) {
+                selected = Math.min(1, selected + 1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Left) {
+                adjust(-1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Right) {
+                adjust(1);
+                event.accepted = true;
+            }
+        }
+
+        Column {
+            id: col
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.margins: 22 * overlay.unit
+            spacing: 14 * overlay.unit
+
+            Text {
+                text: "Quick controls"
+                color: (api.theme.card && api.theme.card.text) || "#ffffff"
+                font.pixelSize: 24 * overlay.unit
+                font.bold: true
+            }
+
+            Repeater {
+                model: [
+                    {
+                        label: "PC volume",
+                        value: api.home.volumePercent,
+                        muted: api.home.muted
+                    },
+                    {
+                        label: "Game volume",
+                        value: quick.gamePercent,
+                        muted: false
+                    }
+                ]
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: col.width
+                    height: 58 * overlay.unit
+                    radius: 14 * overlay.unit
+                    color: quick.selected === index ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                    border.width: quick.selected === index ? 1 : 0
+                    border.color: (api.theme.card && api.theme.card.edge) || Qt.rgba(1, 1, 1, 0.18)
+
+                    Row {
+                        anchors.fill: parent
+                        anchors.margins: 12 * overlay.unit
+                        spacing: 12 * overlay.unit
+                        Text {
+                            width: 140 * overlay.unit
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.label
+                            color: (api.theme.card && api.theme.card.text) || "#ffffff"
+                            font.pixelSize: 18 * overlay.unit
+                        }
+                        Rectangle {
+                            width: parent.width - 220 * overlay.unit
+                            height: 10 * overlay.unit
+                            radius: 5 * overlay.unit
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Qt.rgba(1, 1, 1, 0.12)
+                            Rectangle {
+                                width: parent.width * Math.max(0, Math.min(100, modelData.value)) / 100
+                                height: parent.height
+                                radius: parent.radius
+                                color: (api.theme.card && api.theme.card.accent) || "#7fd7ff"
+                            }
+                        }
+                        Text {
+                            width: 48 * overlay.unit
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            text: modelData.muted ? "Mute" : (modelData.value + "%")
+                            color: (api.theme.card && api.theme.card.sub) || "#cfcfcf"
+                            font.pixelSize: 16 * overlay.unit
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: "Hold HOME: open · Left/Right: adjust · B/Home: close"
+                color: (api.theme.card && api.theme.card.sub) || "#cfcfcf"
+                font.pixelSize: 14 * overlay.unit
+            }
+        }
+    }
+
+    readonly property bool quickOpen: api.home.quickOpen
+    property int gameVol: 100
 
     // Alone over the game, and for an installed theme whose QML cannot open it, HOME is answered here: the overlay opens and closes.
     Connections {
         target: api.home
         enabled: api.home.overlayOnly || api.theme.installed
         function onPressed() {
+            if (overlay.quickOpen) {
+                api.home.closeQuickOverlayPanel();
+                return;
+            }
             if (api.home.open)
                 api.home.closeDock();
             else if (api.home.shown !== "game")
@@ -143,7 +282,7 @@ Window {
                     spacing: 4 * unlocks.s
 
                     Text {
-                        text: api.theme.unlocked + (model.rarityText !== "" ? "  ·  " + model.rarityText : "")
+                        text: api.language.tr((api.theme.unlocked + (model.rarityText !== "" ? "  ·  " + model.rarityText : "")), api.language.revision)
                         color: unlocks.look.muted || Qt.rgba(0.949, 0.953, 0.961, 0.6)
                         font.family: unlocks.look.family || Theme.sans
                         font.weight: Font.DemiBold
@@ -153,7 +292,7 @@ Window {
 
                     Text {
                         width: parent.width
-                        text: model.name
+                        text: api.language.tr((model.name), api.language.revision)
                         color: unlocks.look.ink || "#f2f3f5"
                         font.family: unlocks.look.family || Theme.sans
                         font.weight: Font.DemiBold
@@ -166,7 +305,7 @@ Window {
                     Text {
                         width: parent.width
                         visible: text !== ""
-                        text: model.description
+                        text: api.language.tr((model.description), api.language.revision)
                         color: unlocks.look.muted || Qt.rgba(0.949, 0.953, 0.961, 0.66)
                         font.family: unlocks.look.family || Theme.sans
                         font.pixelSize: 18 * unlocks.s
@@ -191,7 +330,7 @@ Window {
             Text {
                 id: moreText
                 anchors.centerIn: parent
-                text: "+" + api.home.bannersWaiting + " more unlocked"
+                text: api.language.tr(("+" + api.home.bannersWaiting + " more unlocked"), api.language.revision)
                 color: unlocks.look.ink || Qt.rgba(0.949, 0.953, 0.961, 0.8)
                 font.family: unlocks.look.family || Theme.sans
                 font.weight: Font.DemiBold

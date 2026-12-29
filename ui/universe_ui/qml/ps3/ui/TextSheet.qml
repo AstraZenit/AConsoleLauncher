@@ -215,7 +215,7 @@ Modal {
         Label {
             id: label
             visible: field.name !== ""
-            text: field.name
+            text: api.language.tr((field.name), api.language.revision)
             color: field.active ? Theme.textSecondary : Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontTiny)
         }
@@ -237,7 +237,7 @@ Modal {
                 anchors.verticalCenter: parent.verticalCenter
                 width: field.long ? parent.width - Theme.dp(40) : Math.min(implicitWidth, parent.width - Theme.dp(60))
                 height: field.long ? Math.min(implicitHeight, Math.ceil(implicitHeight / Math.max(1, lineCount) * 4)) : implicitHeight
-                text: field.long ? field.value + (caret.on ? "▏" : " ") : field.value
+                text: api.language.tr((field.long ? field.value + (caret.on ? "▏" : " ") : field.value), api.language.revision)
                 color: field.active ? Theme.text : Theme.textSecondary
                 wrapMode: field.long ? Text.Wrap : Text.NoWrap
                 elide: field.long ? Text.ElideNone : Text.ElideLeft
@@ -267,7 +267,7 @@ Modal {
 
         Label {
             width: parent.width
-            text: sheet.title
+            text: api.language.tr((sheet.title), api.language.revision)
             visible: sheet.title !== ""
             font.pixelSize: Theme.sp(Theme.fontBody)
         }
@@ -289,7 +289,7 @@ Modal {
     Label {
         anchors.right: fields.right
         y: fields.y + fields.height + Theme.dp(10)
-        text: sheet.text.length + "/" + sheet.max
+        text: api.language.tr((sheet.text.length + "/" + sheet.max), api.language.revision)
         color: Theme.textMuted
         font.pixelSize: Theme.sp(Theme.fontTiny)
     }
@@ -300,7 +300,7 @@ Modal {
         anchors.left: fields.left
         y: fields.y + fields.height + Theme.dp(10)
         visible: sheet.secret
-        text: sheet.revealed ? "Hide Password" : "Show Password"
+        text: api.language.tr((sheet.revealed ? "Hide Password" : "Show Password"), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontTiny)
 

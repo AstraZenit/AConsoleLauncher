@@ -113,7 +113,7 @@ FocusScope {
             width: parent.width - 2 * x
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Theme.dp(34)
-            text: list.section ? list.section.label : ""
+            text: api.language.tr((list.section ? list.section.label : ""), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.Medium
@@ -149,7 +149,7 @@ FocusScope {
         Text {
             visible: text !== ""
             width: parent.width
-            text: list.section && list.section.detail ? list.section.detail : ""
+            text: api.language.tr((list.section && list.section.detail ? list.section.detail : ""), api.language.revision)
             color: Theme.accent
             font.family: Theme.sans
             font.pixelSize: Theme.sp(34)
@@ -166,13 +166,13 @@ FocusScope {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "▶"
+                    text: api.language.tr(("▶"), api.language.revision)
                     color: "#9aa1a0"
                     font.pixelSize: Theme.dp(30)
                 }
                 Text {
                     width: Math.min(implicitWidth, card.parent.width - card.x - card.width - Theme.dp(300))
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     color: Theme.text
                     elide: Text.ElideRight
                     font.family: Theme.sans

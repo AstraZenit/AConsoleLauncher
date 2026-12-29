@@ -295,7 +295,7 @@ Item {
 
                             Label {
                                 visible: !arrow.visible
-                                text: key.spec.label !== undefined ? key.spec.label : panel.valueOf(key.spec)
+                                text: api.language.tr((key.spec.label !== undefined ? key.spec.label : panel.valueOf(key.spec)), api.language.revision)
                                 color: key.latched ? Theme.accent : Theme.text
                                 // A key keeps its size, so its cap grows with the text only as far as the key holds it.
                                 font.pixelSize: Theme.dp((key.spec.label !== undefined && key.spec.label.length > 1 ? 32 : 40) * panel.scale * Math.min(Theme.textScale, 1.2))
@@ -351,7 +351,7 @@ Item {
 
                 Label {
                     anchors.centerIn: parent
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     font.pixelSize: Theme.dp((modelData.label.length > 1 ? 34 : 40) * panel.scale * Math.min(Theme.textScale, 1.2))
                 }
 
@@ -375,7 +375,7 @@ Item {
 
             Label {
                 anchors.centerIn: parent
-                text: "Return"
+                text: api.language.tr(("Return"), api.language.revision)
                 color: Theme.textDisabled
                 font.pixelSize: Theme.sp(34 * panel.scale)
             }

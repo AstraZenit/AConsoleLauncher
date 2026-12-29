@@ -115,7 +115,7 @@ FocusScope {
                 x: Theme.dp(28)
                 y: line.head - height - Theme.dp(12)
                 visible: line.head > 0
-                text: modelData.group || ""
+                text: api.language.tr((modelData.group || ""), api.language.revision)
                 color: Theme.textMuted
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -152,7 +152,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     elide: Text.ElideRight
                     font.pixelSize: Theme.sp(Theme.fontTitle)
                 }
@@ -160,7 +160,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     visible: modelData.detail !== undefined && modelData.detail !== ""
-                    text: modelData.detail || ""
+                    text: api.language.tr((modelData.detail || ""), api.language.revision)
                     color: Theme.textMuted
                     elide: Text.ElideRight
                     font.pixelSize: Theme.sp(Theme.fontTiny)

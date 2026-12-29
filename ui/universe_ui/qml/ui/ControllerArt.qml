@@ -120,7 +120,7 @@ Item {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: parent.height * 0.42
             visible: live.entries.length === 0 && live.step === null
-            text: !live.connected ? "Connect a controller" : "Press anything on the pad"
+            text: api.language.tr((!live.connected ? "Connect a controller" : "Press anything on the pad"), api.language.revision)
             color: live.connected ? Theme.textSecondary : Theme.text
             font.family: Theme.sans
             font.weight: Font.Medium
@@ -136,7 +136,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: live.step ? live.step.prompt : ""
+                text: api.language.tr((live.step ? live.step.prompt : ""), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -145,7 +145,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: live.step ? "Step " + live.step.index + " of " + live.step.count + " · skipped in " + live.step.seconds + " s" : ""
+                text: api.language.tr((live.step ? "Step " + live.step.index + " of " + live.step.count + " · skipped in " + live.step.seconds + " s" : ""), api.language.revision)
                 color: Theme.textSecondary
                 font.family: Theme.sans
                 font.pixelSize: Theme.sp(18)
@@ -173,7 +173,7 @@ Item {
 
                     Text {
                         visible: modelData.act !== "back" || (live.step !== null && live.step.back === true)
-                        text: modelData.label
+                        text: api.language.tr((modelData.label), api.language.revision)
                         color: Theme.text
                         font.family: Theme.sans
                         font.weight: Font.Medium
@@ -213,7 +213,7 @@ Item {
             id: heading
             x: Theme.dp(30)
             y: Theme.dp(22)
-            text: "HISTORY"
+            text: api.language.tr(("HISTORY"), api.language.revision)
             color: Theme.textTab
             font.family: Theme.sans
             font.weight: Font.DemiBold
@@ -261,7 +261,7 @@ Item {
                         anchors.right: gap.left
                         anchors.rightMargin: Theme.dp(10)
                         anchors.verticalCenter: parent.verticalCenter
-                        text: entry.label || ""
+                        text: api.language.tr((entry.label || ""), api.language.revision)
                         color: parent.ink
                         elide: Text.ElideRight
                         fontSizeMode: Text.HorizontalFit
@@ -276,7 +276,7 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: Theme.dp(14)
                         anchors.verticalCenter: parent.verticalCenter
-                        text: entry.dt === null || entry.dt === undefined ? "" : "+" + entry.dt + " ms"
+                        text: api.language.tr((entry.dt === null || entry.dt === undefined ? "" : "+" + entry.dt + " ms"), api.language.revision)
                         color: parent.doubled ? "#ff8a65" : Theme.textTab
                         font.family: Theme.sans
                         font.weight: Font.DemiBold

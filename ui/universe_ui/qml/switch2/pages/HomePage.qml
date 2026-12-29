@@ -188,7 +188,7 @@ FocusScope {
         y: Theme.dp(Theme.tileRowY) - Theme.dp(66)
         maxWidth: Math.max(0, Math.min(page.pitch * 2.5, room))
         visible: page.activeFocus && (page.currentGame !== null || page.onAll || page.onStore)
-        text: page.onStore ? "Add a store" : page.onAll ? (page.empty ? "Add a game" : "View More") : (page.currentGame ? page.currentGame.title : "")
+        text: api.language.tr((page.onStore ? "Add a store" : page.onAll ? (page.empty ? "Add a game" : "View More") : (page.currentGame ? page.currentGame.title : "")), api.language.revision)
         color: Theme.accent
         font.pixelSize: Theme.sp(33)
     }
@@ -279,7 +279,7 @@ FocusScope {
 
                     Label {
                         anchors.centerIn: parent
-                        text: "Playing"
+                        text: api.language.tr(("Playing"), api.language.revision)
                         color: Theme.onArt
                         font.pixelSize: Theme.sp(34)
                     }
@@ -369,7 +369,7 @@ FocusScope {
         visible: page.empty
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: "Nothing in the library yet. Add a game file or a ROM folder, or sign in to a store."
+        text: api.language.tr(("Nothing in the library yet. Add a game file or a ROM folder, or sign in to a store."), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontSmall)
         lineHeight: 1.3

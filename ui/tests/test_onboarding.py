@@ -178,6 +178,37 @@ def test_the_games_found_are_ticked_and_come_in_on_the_last_step(empty_api, empt
     assert messages and "games added." in messages[-1][0], "Home says what came in"
 
 
+def test_a_faugus_launcher_is_offered_and_imported(empty_api, empty):
+    empty.core._source("epic")["logged_in"] = True
+    empty.core._data["discover"]["launchers"].insert(
+        0,
+        {
+            "id": "faugus",
+            "name": "Faugus Launcher",
+            "found": True,
+            "dir": "/home/player/.local/share/faugus-launcher/games.json",
+            "games": 1,
+            "titles": ["Configured"],
+            "importable": True,
+            "via": "faugus",
+            "detail": "",
+        },
+    )
+    empty.core._data["faugus"] = {"imported": ["configured"], "hours_imported": {"configured": 1.5}}
+    form = loaded(empty_api.screens.onboarding)
+    form.next()
+    rows = {r["pick"]: r for r in form.rows}
+    assert "faugus" in rows and rows["faugus"]["value"] is True
+    assert "launch settings and play time" in rows["faugus"]["detail"]
+    messages = record(form.message)
+    finished = record(form.finished)
+    form.next()
+    until(lambda: finished, "the setup closes once everything ticked is in")
+    until(lambda: empty_api.allGames.count >= 4, "Lutris's two, Faugus's one and the emulator folders' one")
+    assert empty_api.allGames.byId("configured") is not None
+    assert messages and "games added." in messages[-1][0]
+
+
 def test_what_waits_for_a_sign_in_is_said_when_the_setup_closes(empty_api, empty):
     signed_out(empty)
     form = loaded(empty_api.screens.onboarding)

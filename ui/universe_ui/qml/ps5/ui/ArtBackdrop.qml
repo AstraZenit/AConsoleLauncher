@@ -16,6 +16,12 @@ Item {
     // Held still while a game covers it.
     readonly property bool live: visible && !Theme.covered
 
+    // The world drifts and zooms slowly behind the tiles, as the Universe look's backdrop does.
+    readonly property real zoomLow: 1.04
+    readonly property real zoomHigh: 1.11
+    readonly property real driftRangeX: Math.min(Theme.dp(24), Math.max(0, (zoomLow - 1) * width / 2))
+    readonly property real driftRangeY: Math.min(Theme.dp(12), Math.max(0, (zoomLow - 1) * height / 2))
+
     property bool showA: true
 
     function keyOf(t) {
@@ -46,9 +52,11 @@ Item {
         readonly property string scene: spec && spec.scene ? spec.scene : ""
         readonly property url source: spec && !spec.scene && spec.source ? spec.source : ""
         readonly property bool ready: scene !== "" || String(source) === "" || picture.status === Image.Ready || picture.status === Image.Error
+        readonly property bool moving: root.live && visible && scene === "" && String(source) !== "" && (picture.status === Image.Ready || picture.status === Image.Error)
 
         anchors.fill: parent
         visible: opacity > 0.001
+        clip: true
         onReadyChanged: if (ready)
             root.commit()
 
@@ -72,16 +80,98 @@ Item {
             }
         }
 
-        Image {
-            id: picture
+        Item {
+            id: motion
+            objectName: "backdropMotion"
             anchors.fill: parent
-            source: slide.source
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            smooth: true
-            cache: true
-            sourceSize.width: 1920
-            visible: slide.scene === "" && status === Image.Ready
+            scale: root.zoomLow
+            transform: Translate {
+                id: drift
+                x: root.live ? -root.driftRangeX : 0
+                y: root.live ? -root.driftRangeY : 0
+            }
+
+            Image {
+                id: picture
+                anchors.fill: parent
+                source: slide.source
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                smooth: true
+                cache: true
+                sourceSize.width: 1920
+                visible: slide.scene === "" && status === Image.Ready
+            }
+        }
+
+        // Three loops on periods that never line up, paused off screen or behind a game, as the Universe look's backdrop.
+        SequentialAnimation {
+            running: slide.moving
+            paused: slide.moving && (!slide.visible || Theme.covered)
+            loops: Animation.Infinite
+
+            NumberAnimation {
+                target: motion
+                property: "scale"
+                from: root.zoomLow
+                to: root.zoomHigh
+                duration: Theme.durWorldZoom
+                easing.type: Easing.InOutQuad
+            }
+            NumberAnimation {
+                target: motion
+                property: "scale"
+                from: root.zoomHigh
+                to: root.zoomLow
+                duration: Theme.durWorldZoom
+                easing.type: Easing.InOutQuad
+            }
+        }
+
+        SequentialAnimation {
+            running: slide.moving
+            paused: slide.moving && (!slide.visible || Theme.covered)
+            loops: Animation.Infinite
+
+            NumberAnimation {
+                target: drift
+                property: "x"
+                from: -root.driftRangeX
+                to: root.driftRangeX
+                duration: Theme.durWorldDriftX
+                easing.type: Easing.InOutQuad
+            }
+            NumberAnimation {
+                target: drift
+                property: "x"
+                from: root.driftRangeX
+                to: -root.driftRangeX
+                duration: Theme.durWorldDriftX
+                easing.type: Easing.InOutQuad
+            }
+        }
+
+        SequentialAnimation {
+            running: slide.moving
+            paused: slide.moving && (!slide.visible || Theme.covered)
+            loops: Animation.Infinite
+
+            NumberAnimation {
+                target: drift
+                property: "y"
+                from: -root.driftRangeY
+                to: root.driftRangeY
+                duration: Theme.durWorldDriftY
+                easing.type: Easing.InOutQuad
+            }
+            NumberAnimation {
+                target: drift
+                property: "y"
+                from: root.driftRangeY
+                to: -root.driftRangeY
+                duration: Theme.durWorldDriftY
+                easing.type: Easing.InOutQuad
+            }
         }
 
         Rectangle {

@@ -58,7 +58,7 @@ FocusScope {
 
         Label {
             width: parent.width
-            text: page.game ? page.game.title : ""
+            text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontTitle)
             font.weight: Font.Bold
@@ -66,7 +66,7 @@ FocusScope {
 
         Label {
             width: parent.width
-            text: page.store.total > 0 ? page.store.unlocked + " of " + page.store.total + " achievements unlocked" : "Achievements"
+            text: api.language.tr((page.store.total > 0 ? page.store.unlocked + " of " + page.store.total + " achievements unlocked" : "Achievements"), api.language.revision)
             color: Theme.textSecondary
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -166,7 +166,7 @@ FocusScope {
                     x: Theme.dp(18)
                     anchors.verticalCenter: parent.verticalCenter
                     visible: modelData.unlocked
-                    text: "✓"
+                    text: api.language.tr(("✓"), api.language.revision)
                     color: Theme.accent
                     font.weight: Font.Bold
                 }
@@ -183,7 +183,7 @@ FocusScope {
                     Label {
                         anchors.centerIn: parent
                         visible: picture.status !== Image.Ready
-                        text: "?"
+                        text: api.language.tr(("?"), api.language.revision)
                         color: Theme.textMuted
                         font.weight: Font.Bold
                     }
@@ -209,7 +209,7 @@ FocusScope {
 
                     Label {
                         width: parent.width
-                        text: modelData.name
+                        text: api.language.tr((modelData.name), api.language.revision)
                         color: row.ink
                         elide: Text.ElideRight
                         font.weight: Font.Bold
@@ -218,7 +218,7 @@ FocusScope {
                     Label {
                         width: parent.width
                         visible: text !== ""
-                        text: modelData.description
+                        text: api.language.tr((modelData.description), api.language.revision)
                         color: Theme.textSecondary
                         elide: Text.ElideRight
                         font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -236,7 +236,7 @@ FocusScope {
                     Label {
                         anchors.right: parent.right
                         visible: text !== ""
-                        text: modelData.rarityText
+                        text: api.language.tr((modelData.rarityText), api.language.revision)
                         color: row.ink
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
@@ -244,7 +244,7 @@ FocusScope {
                     Label {
                         anchors.right: parent.right
                         visible: text !== ""
-                        text: [modelData.grade ? modelData.grade.charAt(0).toUpperCase() + modelData.grade.slice(1) : "", modelData.hardcore ? "Hardcore" : "", modelData.unlocked ? modelData.dateText : ""].filter(Boolean).join(" · ")
+                        text: api.language.tr(([modelData.grade ? modelData.grade.charAt(0).toUpperCase() + modelData.grade.slice(1) : "", modelData.hardcore ? "Hardcore" : "", modelData.unlocked ? modelData.dateText : ""].filter(Boolean).join(" · ")), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontTiny)
                     }
@@ -273,6 +273,6 @@ FocusScope {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         color: Theme.textSecondary
-        text: page.store.loading ? "Checking with the store…" : page.store.error !== "" ? page.store.error : "This game lists no achievements."
+        text: api.language.tr((page.store.loading ? "Checking with the store…" : page.store.error !== "" ? page.store.error : "This game lists no achievements."), api.language.revision)
     }
 }

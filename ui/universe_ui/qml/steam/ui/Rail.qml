@@ -81,7 +81,7 @@ FocusScope {
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.dp(10)
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.label || ""
+                    text: api.language.tr((modelData.label || ""), api.language.revision)
                     color: chip.ink
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2

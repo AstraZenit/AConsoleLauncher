@@ -86,7 +86,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.dp(40)
         width: parent.width * 0.6
-        text: viewer.caption
+        text: api.language.tr((viewer.caption), api.language.revision)
         elide: Text.ElideRight
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Theme.dp(14)
@@ -99,7 +99,7 @@ Rectangle {
         anchors.rightMargin: Theme.dp(Theme.columnRight)
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.dp(40)
-        text: viewer.images.length > 0 ? (viewer.index + 1) + " / " + viewer.images.length : ""
+        text: api.language.tr((viewer.images.length > 0 ? (viewer.index + 1) + " / " + viewer.images.length : ""), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontSmall)
     }

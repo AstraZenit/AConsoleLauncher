@@ -434,7 +434,7 @@ FocusScope {
             Label {
                 x: Theme.dp(Theme.edgeMargin)
                 y: Math.min(Theme.dp(82), page.rowY - height - Theme.dp(26))
-                text: page.empty ? "Welcome" : "Recent Games"
+                text: api.language.tr((page.empty ? "Welcome" : "Recent Games"), api.language.revision)
                 color: Theme.textMuted
                 font.pixelSize: Theme.sp(32)
                 font.weight: Font.Bold
@@ -700,7 +700,7 @@ FocusScope {
                     id: titleLabel
                     objectName: "homeTitle"
                     width: Math.min(implicitWidth, page.width - Theme.dp(Theme.edgeMargin) * 2)
-                    text: page.shownIndex === page.allIndex + 1 ? "Add a store" : page.shownIndex === page.allIndex ? (page.empty ? "Add a game" : "View Library") : caption.game ? caption.game.title : ""
+                    text: api.language.tr((page.shownIndex === page.allIndex + 1 ? "Add a store" : page.shownIndex === page.allIndex ? (page.empty ? "Add a game" : "View Library") : caption.game ? caption.game.title : ""), api.language.revision)
                     elide: Text.ElideRight
                     font.pixelSize: Theme.sp(27)
                     font.weight: Font.Bold
@@ -747,7 +747,7 @@ FocusScope {
                 width: page.width - x * 2
                 visible: page.empty && page.zone === "row"
                 wrapMode: Text.WordWrap
-                text: "Nothing in the library yet. Add a game file or a ROM folder, or sign in to a store."
+                text: api.language.tr(("Nothing in the library yet. Add a game file or a ROM folder, or sign in to a store."), api.language.revision)
                 color: Theme.textSecondary
             }
 
@@ -819,7 +819,7 @@ FocusScope {
                         Label {
                             id: word
                             anchors.centerIn: parent
-                            text: modelData
+                            text: api.language.tr((modelData), api.language.revision)
                             color: pill.focused ? Theme.lightInk : pill.open ? Theme.text : Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontTab)
                             font.weight: Font.Bold
@@ -894,7 +894,7 @@ FocusScope {
                 visible: !page.empty && page.cards.length === 0
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: page.emptyText[tabSlide.shown]
+                text: api.language.tr((page.emptyText[tabSlide.shown]), api.language.revision)
                 opacity: tabSlide.fade
                 transform: Translate {
                     x: tabSlide.shift * parent.width

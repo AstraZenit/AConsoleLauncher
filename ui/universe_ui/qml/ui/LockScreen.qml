@@ -66,7 +66,7 @@ Item {
                         objectName: "lockAsked"
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: lock.pin.asking
-                        text: lock.pin.title
+                        text: api.language.tr((lock.pin.title), api.language.revision)
                         color: lock.muted
                         font.pixelSize: 26 * lock.dp * lock.ts
                         font.weight: Font.Light
@@ -75,7 +75,7 @@ Item {
                     Text {
                         objectName: "lockTitle"
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: lock.pin.asking ? lock.pin.prompt : lock.pin.title
+                        text: api.language.tr((lock.pin.asking ? lock.pin.prompt : lock.pin.title), api.language.revision)
                         color: lock.ink
                         font.pixelSize: 44 * lock.dp * lock.ts
                         font.weight: Font.Light
@@ -109,7 +109,7 @@ Item {
                     height: Math.ceil(font.pixelSize * 1.4)
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: lock.pin.message
+                    text: api.language.tr((lock.pin.message), api.language.revision)
                     color: lock.ink
                     font.pixelSize: 26 * lock.dp * lock.ts
                     font.weight: Font.Light
@@ -178,7 +178,7 @@ Item {
 
             anchors.centerIn: parent
             visible: button.key !== "back"
-            text: button.key === "logout" ? "Log out" : button.key === "cancel" ? "Cancel" : button.key
+            text: api.language.tr((button.key === "logout" ? "Log out" : button.key === "cancel" ? "Cancel" : button.key), api.language.revision)
             color: button.round ? lock.ink : lock.muted
             font.pixelSize: (button.round ? 40 : 26) * lock.dp * lock.ts
             font.weight: button.round ? Font.Light : Font.DemiBold

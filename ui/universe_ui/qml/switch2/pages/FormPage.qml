@@ -26,7 +26,7 @@ Kit.FormPage {
         y: header.height + Theme.dp(24)
         width: parent.width - x - Theme.dp(120)
         visible: text !== ""
-        text: page.metaLine(Theme.danger)
+        text: api.language.tr((page.metaLine(Theme.danger)), api.language.revision)
         textFormat: Text.StyledText
         color: Theme.textSecondary
         elide: Text.ElideRight
@@ -41,7 +41,7 @@ Kit.FormPage {
         y: metaLine.y + (metaLine.visible ? metaLine.height + Theme.dp(8) : 0)
         width: parent.width - x - Theme.dp(120)
         visible: text !== ""
-        text: page.info.description || ""
+        text: api.language.tr((page.info.description || ""), api.language.revision)
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
         maximumLineCount: 3

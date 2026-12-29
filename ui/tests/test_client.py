@@ -393,6 +393,32 @@ def test_an_install_that_lands_a_game_fetches_its_art(fake):
     until(lambda: fetched == [["dead-cells"]], "the installed game's art comes next")
 
 
+def test_a_launch_without_a_runnable_cli_is_refused_before_any_unit(user_systemd, tmp_path, monkeypatch):
+    universe_core = pytest.importorskip("universe_core")
+    missing = tmp_path / "gone-universe"
+    monkeypatch.setenv("UNIVERSE_BIN", str(missing))
+    empty = tmp_path / "bin"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+    for home in ("config", "data", "state", "cache"):
+        monkeypatch.setenv(f"UNIVERSE_{home.upper()}_HOME", str(tmp_path / home))
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "config.toml").write_text(
+        'schema = 1\n[desktop]\nprofile = "none"\nkeep_awake = false\n[controller]\nenabled = false\n'
+        "[saves]\nauto_backup = false\n[modules]\nenabled = []\n[launch]\ngamescope = false\nhide_cursor = false\n"
+    )
+    game = tmp_path / "sleeper"
+    game.write_text("#!/bin/sh\nexit 0\n")
+    game.chmod(0o755)
+    core = universe_core.Core()
+    ident = core.add_game({"runner": "linux", "exe": str(game), "title": "Sleeper"})
+    with pytest.raises(universe_core.UniverseError) as raised:
+        core.launch(ident, "")
+    assert raised.value.args[0] == "Unavailable"
+    assert str(missing) in raised.value.args[1]
+    assert not user_systemd.exists() or not user_systemd.read_text().strip(), "a unit was started"
+
+
 @pytest.mark.parametrize("words", ["lua", "hyprlang"])
 def test_a_launch_speaks_the_words_either_hyprland_takes(words, user_systemd, tmp_path, monkeypatch):
     universe_core = pytest.importorskip("universe_core")

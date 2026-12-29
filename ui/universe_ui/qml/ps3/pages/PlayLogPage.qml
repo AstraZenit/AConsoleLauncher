@@ -151,7 +151,7 @@ FocusScope {
         width: Theme.dp(300)
         horizontalAlignment: Text.AlignHCenter
         visible: page.rows.length > 0
-        text: page.rows.length + (page.rows.length === 1 ? " session" : " sessions")
+        text: api.language.tr((page.rows.length + (page.rows.length === 1 ? " session" : " sessions")), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontSmall)
     }

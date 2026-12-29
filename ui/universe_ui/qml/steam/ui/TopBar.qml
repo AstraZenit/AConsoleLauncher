@@ -175,7 +175,7 @@ FocusScope {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Theme.clock
+                    text: api.language.tr((Theme.clock), api.language.revision)
                     color: status.ink
                     font.family: Theme.clockSans
                     font.pixelSize: Theme.dp(Theme.fontClock)

@@ -75,7 +75,7 @@ if [ ${#files[@]} -gt 0 ]; then
             *.qml) qml_file "$f" || fail ;;
             *.nix) nix_fmt "$f" || fail ;;
             *.py) py+=("$f") ;;
-            extension/*|site/*) js_fmt "$f" || fail ;;
+            extension/*|site/*|.opencode/*) js_fmt "$f" || fail ;;
             *.js) echo "fmt: $f is QML-side JavaScript (.pragma/.import), no formatter covers it" >&2 ;;
             *) is_python "$f" && py+=("$f") ;;
         esac

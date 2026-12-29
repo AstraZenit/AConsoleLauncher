@@ -83,7 +83,7 @@ Column {
 
             Text {
                 visible: block.kind === "item"
-                text: block.mark !== "" ? block.mark : "•"
+                text: api.language.tr((block.mark !== "" ? block.mark : "•"), api.language.revision)
                 color: root.skin.second
                 font.family: root.skin.face("1", true)
                 font.weight: root.skin.boldWeight
@@ -97,7 +97,7 @@ Column {
                 x: block.indent
                 width: block.width - x
                 visible: block.kind !== "table" && block.kind !== "code"
-                text: visible ? block.body : ""
+                text: api.language.tr((visible ? block.body : ""), api.language.revision)
                 textFormat: root.skin.rich ? Text.RichText : Text.StyledText
                 wrapMode: Text.Wrap
                 color: block.kind === "quote" ? root.skin.second : root.skin.text
@@ -122,7 +122,7 @@ Column {
                     x: root.size * 0.6
                     y: root.size * 0.5
                     width: parent.width - 2 * x
-                    text: code.visible ? block.body : ""
+                    text: api.language.tr((code.visible ? block.body : ""), api.language.revision)
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     color: root.skin.text

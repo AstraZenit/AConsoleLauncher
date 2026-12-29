@@ -103,7 +103,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             visible: button.text !== ""
-            text: button.text
+            text: api.language.tr((button.text), api.language.revision)
             color: button.ink
             bold: true
             font.pixelSize: button.fontSize

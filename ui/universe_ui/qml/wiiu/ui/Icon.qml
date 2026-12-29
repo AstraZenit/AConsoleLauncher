@@ -196,7 +196,7 @@ Item {
                     x: parent.width * 0.06
                     width: parent.width * 0.88
                     visible: tile.isFolder && tile.lift < 0.5
-                    text: tile.isFolder ? tile.game.title : ""
+                    text: api.language.tr((tile.isFolder ? tile.game.title : ""), api.language.revision)
                     color: "white"
                     font.family: Theme.sans
                     font.weight: Font.Bold
@@ -239,7 +239,7 @@ Item {
                     anchors.margins: Theme.dp(10)
                     visible: !tile.hasSquare && !tile.hasBox && !tile.isFolder && tile.kind !== "app"
                     objectName: "tileTitle"
-                    text: tile.empty ? "" : tile.game.title
+                    text: api.language.tr((tile.empty ? "" : tile.game.title), api.language.revision)
                     color: Theme.text
                     font.family: Theme.sans
                     font.weight: Font.Medium
@@ -267,7 +267,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Playing"
+                text: api.language.tr(("Playing"), api.language.revision)
                 color: "white"
                 font.family: Theme.sans
                 font.weight: Font.Bold
@@ -315,7 +315,7 @@ Item {
                         readonly property real turn: index * Math.PI / 8
                         x: Math.cos(turn) * Theme.dp(4)
                         y: Math.sin(turn) * Theme.dp(4)
-                        text: word.text
+                        text: api.language.tr((word.text), api.language.revision)
                         font: word.font
                         color: "#0c3d49"
                     }
@@ -323,7 +323,7 @@ Item {
 
                 Text {
                     id: word
-                    text: tile.isFolder || tile.kind === "app" ? "Open" : tile.installing ? "Manage" : tile.running ? "Resume" : "Start"
+                    text: api.language.tr((tile.isFolder || tile.kind === "app" ? "Open" : tile.installing ? "Manage" : tile.running ? "Resume" : "Start"), api.language.revision)
                     color: "white"
                     font.family: Theme.sans
                     font.weight: Font.Medium

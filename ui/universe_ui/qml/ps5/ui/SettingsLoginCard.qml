@@ -62,7 +62,7 @@ Kit.LoginCard {
             width: parent.width
             objectName: "scanLine"
             visible: card.scans
-            text: card.scanText
+            text: api.language.tr((card.scanText), api.language.revision)
             bold: true
             wrapMode: Text.WordWrap
         }
@@ -70,7 +70,7 @@ Kit.LoginCard {
         Label {
             width: parent.width
             visible: !card.link
-            text: card.url
+            text: api.language.tr((card.url), api.language.revision)
             color: Theme.accent
             wrapMode: Text.WrapAnywhere
             maximumLineCount: 4
@@ -81,7 +81,7 @@ Kit.LoginCard {
         Label {
             width: parent.width
             visible: !card.link
-            text: card.login.status
+            text: api.language.tr((card.login.status), api.language.revision)
             color: Theme.textSecondary
             wrapMode: Text.WordWrap
             font.pixelSize: Theme.sp(Theme.fontSmall)

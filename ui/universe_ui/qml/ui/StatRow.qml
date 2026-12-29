@@ -44,9 +44,9 @@ Row {
 
         anchors.verticalCenter: parent.verticalCenter
         visible: text !== ""
-        text: root.facts.map(function (f) {
-            return f.text;
-        }).join("  ·  ")
+        text: api.language.tr((root.facts.map(function (f) {
+                return f.text;
+            }).join("  ·  ")), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(24)
@@ -55,7 +55,7 @@ Row {
     Text {
         anchors.verticalCenter: parent.verticalCenter
         visible: line.visible && markRow.visible
-        text: "·"
+        text: api.language.tr(("·"), api.language.revision)
         color: Theme.textSecondary
         font.family: Theme.sans
         font.pixelSize: Theme.sp(24)
@@ -79,7 +79,7 @@ Row {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: Format.updateMark(root.mark)
+            text: api.language.tr((Format.updateMark(root.mark)), api.language.revision)
             color: Theme.text
             font.family: Theme.sans
             font.weight: Font.DemiBold

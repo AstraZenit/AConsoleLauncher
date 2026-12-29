@@ -225,7 +225,7 @@ FocusScope {
             Label {
                 visible: page.form.loading ? !page.form.again : page.form.steps.length > 1
                 opacity: page.form.loading ? 0 : 1
-                text: (page.form.step + 1) + " / " + page.form.steps.length
+                text: api.language.tr(((page.form.step + 1) + " / " + page.form.steps.length), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontTiny)
             }
@@ -233,7 +233,7 @@ FocusScope {
             Label {
                 width: parent.width
                 objectName: "setupTitle"
-                text: page.form.title
+                text: api.language.tr((page.form.title), api.language.revision)
                 Accessible.role: Accessible.Heading
                 Accessible.name: text
                 font.pixelSize: Theme.sp(Theme.fontTitle)
@@ -245,7 +245,7 @@ FocusScope {
             Label {
                 width: parent.width
                 visible: text !== ""
-                text: page.form.loading ? "Looking at this machine…" : page.form.subtitle
+                text: api.language.tr((page.form.loading ? "Looking at this machine…" : page.form.subtitle), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
                 elide: Text.ElideRight
@@ -405,7 +405,7 @@ FocusScope {
 
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.label
+                            text: api.language.tr((modelData.label), api.language.revision)
                             color: Theme.accent
                         }
                     }

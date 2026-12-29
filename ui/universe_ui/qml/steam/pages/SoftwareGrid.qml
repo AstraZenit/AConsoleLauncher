@@ -163,7 +163,7 @@ FocusScope {
         visible: grid.count === 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: grid.groups ? "Collections gather your games: your favourites, each platform, each tag you give a game." : grid.addTile && api.allGames.count === 0 ? "Nothing in the library yet. Add a file on this machine, a store's games, or your Lutris library." : "No games match."
+        text: api.language.tr((grid.groups ? "Collections gather your games: your favourites, each platform, each tag you give a game." : grid.addTile && api.allGames.count === 0 ? "Nothing in the library yet. Add a file on this machine, a store's games, or your Lutris library." : "No games match."), api.language.revision)
         lineHeight: 1.3
     }
 
@@ -346,7 +346,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: grid.groups && cell.entry ? cell.entry.name : ""
+                    text: api.language.tr((grid.groups && cell.entry ? cell.entry.name : ""), api.language.revision)
                     color: cell.focused ? Theme.accent : Theme.text
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
@@ -357,7 +357,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: grid.groups && cell.entry ? cell.entry.count + (cell.entry.count === 1 ? " game" : " games") : ""
+                    text: api.language.tr((grid.groups && cell.entry ? cell.entry.count + (cell.entry.count === 1 ? " game" : " games") : ""), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontTiny)
                 }

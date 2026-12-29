@@ -5,6 +5,9 @@ import "../sound"
 import "../ui"
 import "../ui/Accessibility.js" as Accessibility
 import "../ui/Controls.js" as Controls
+import "../ui/Graphics.js" as Graphics
+import "../ui/Language.js" as Language
+import "../ui/Volumes.js" as Volumes
 import "../ui/Macros.js" as Macros
 import "../ui/Sections.js" as Sections
 import "../ui/Wifi.js" as Wifi
@@ -23,6 +26,7 @@ FocusScope {
     signal moduleRequested(string module)
     signal sourceRequested(string source)
     signal updatesRequested
+    signal addGameRequested(string start)
     signal addonsRequested(string kind)
     signal setupRequested
     signal changelogRequested
@@ -531,6 +535,32 @@ FocusScope {
                 groups: groups
             };
         }
+        if (sectionId === "graphics") {
+            rows = Graphics.rows(api.display);
+            groups.push({
+                title: "Display",
+                rows: rows.map(function (r, i) {
+                    return i;
+                })
+            });
+            return {
+                rows: rows,
+                groups: groups
+            };
+        }
+        if (sectionId === "language") {
+            rows = Language.rows(api.language);
+            groups.push({
+                title: "Language",
+                rows: rows.map(function (r, i) {
+                    return i;
+                })
+            });
+            return {
+                rows: rows,
+                groups: groups
+            };
+        }
         if (sectionId === "sound") {
             var outs = api.home.outputs;
             for (var k = 0; k < outs.length; k++)
@@ -555,9 +585,19 @@ FocusScope {
                     value: false,
                     detail: "PipeWire lists none"
                 });
+            var volumes = Volumes.rows(api.sound);
+            var volumeRows = [];
+            for (var v = 0; v < volumes.length; v++) {
+                rows.push(volumes[v]);
+                volumeRows.push(rows.length - 1);
+            }
+            groups.push({
+                title: "Volume",
+                rows: volumeRows
+            });
             groups.push({
                 title: "Output",
-                rows: rows.map(function (r, i) {
+                rows: rows.slice(0, volumeRows[0]).map(function (r, i) {
                     return i;
                 })
             });
@@ -1212,6 +1252,8 @@ FocusScope {
     }
 
     function activate(index, row) {
+        if (row.type === "slider")
+            return;
         if (row.key === "advanced" && sectionId === "controller") {
             Sound.panel();
             controller.showAdvanced = !controller.showAdvanced;
@@ -1232,6 +1274,12 @@ FocusScope {
         } else if (sectionId === "launch" && row.key === "game_updates") {
             cards.forceActiveFocus();
             page.updatesRequested();
+        } else if (sectionId === "launch" && row.key === "import_from") {
+            cards.forceActiveFocus();
+            editor.edit(row, function (value) {
+                Sound.enter();
+                page.addGameRequested("import:" + String(value).toLowerCase());
+            });
         } else if (sectionId === "launch") {
             if (row.type === "bool") {
                 launch.toggle(index);
@@ -1317,6 +1365,22 @@ FocusScope {
                     api.theme.set(id);
                 });
             });
+        } else if (sectionId === "graphics") {
+            if (row.type === "enum") {
+                Sound.panel();
+                editor.edit(row, function (value) {
+                    Graphics.choose(api.display, row.key, value);
+                });
+            } else
+                Sound.edge();
+        } else if (sectionId === "language") {
+            if (row.type === "enum") {
+                Sound.panel();
+                editor.edit(row, function (value) {
+                    Language.choose(api.language, row.key, value);
+                });
+            } else
+                Sound.edge();
         } else if (sectionId === "sound") {
             if (row.output && row.action !== "") {
                 Sound.enter();
@@ -1831,7 +1895,8 @@ FocusScope {
         x: page.sideMargin
         y: page.mainTop
         width: page.sideWidth
-        room: page.height - y
+        // The hint bar sits over the page's bottom: keep the entries clear of it.
+        room: page.height - y - Theme.dp(Theme.hintBarHeight)
         focus: true
         sections: page.sections
         badges: page.sections.map(function (s, i) {
@@ -1927,7 +1992,7 @@ FocusScope {
                 anchors.rightMargin: hideButton.visible ? Theme.dp(8) : Theme.dp(22)
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -Theme.dp(6)
-                text: jobBar.job ? jobBar.job.message + (jobBar.job.ok === true ? " ✓" : jobBar.job.ok === false && !jobBar.job.cancelled ? " ✗" : "") : ""
+                text: api.language.tr((jobBar.job ? jobBar.job.message + (jobBar.job.ok === true ? " ✓" : jobBar.job.ok === false && !jobBar.job.cancelled ? " ✗" : "") : ""), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Medium
@@ -2030,7 +2095,7 @@ FocusScope {
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.text
+                        text: api.language.tr((modelData.text), api.language.revision)
                         color: Theme.text
                         font.family: Theme.sans
                         font.weight: Font.Medium

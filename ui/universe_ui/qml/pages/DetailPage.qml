@@ -337,7 +337,7 @@ FocusScope {
 
                     width: body.width - body.shotsWidth - Theme.dp(100)
                     visible: page.hasAbout
-                    text: page.description
+                    text: api.language.tr((page.description), api.language.revision)
                     color: about.focused ? Theme.text : Theme.textSecondary
                     font.family: Theme.sans
                     font.pixelSize: Theme.sp(24)

@@ -124,6 +124,21 @@ struct SyncCache {
     sources: BTreeMap<String, String>,
     /// A refresh since backgrounds came at 2× reached the game: a 1× Steam hero left from before was asked for again.
     hero_2x: bool,
+    /// The Steam store language the fields in game.toml were read in; empty is English from before languages.
+    details_language: String,
+    /// Steam store details per language, so switching back and forth asks the store once.
+    localized: BTreeMap<String, LocalizedDetails>,
+}
+
+/// The fields Steam's store page gives in each language.
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+#[serde(default)]
+struct LocalizedDetails {
+    description: String,
+    summary: String,
+    developers: Vec<String>,
+    publishers: Vec<String>,
+    genres: Vec<String>,
 }
 
 /// Where the requests go, and whether any server answered one (even with an error status).
@@ -598,8 +613,49 @@ fn steam_items_url(appid: u64) -> String {
     format!("{STEAM_ITEMS}?input_json={}", encode(&input.to_string()))
 }
 
+#[cfg(test)]
 fn steam_details_url(appid: u64) -> String {
-    format!("{STEAM_APPDETAILS}?appids={appid}&l=english")
+    steam_details_url_in(appid, "english")
+}
+
+fn steam_details_url_in(appid: u64, language: &str) -> String {
+    format!("{STEAM_APPDETAILS}?appids={appid}&l={language}")
+}
+
+/// The interface language's Steam store code: `es-419` is Steam's `latam`, `en` its `english`.
+pub fn steam_language(code: &str) -> &'static str {
+    let folded = code.trim().to_ascii_lowercase();
+    match folded.as_str() {
+        "es-419" | "es-mx" => "latam",
+        "es" | "es-es" => "spanish",
+        "pt-br" => "brazilian",
+        "pt" | "pt-pt" => "portuguese",
+        "zh-cn" | "zh-hans" => "schinese",
+        "zh-tw" | "zh-hant" => "tchinese",
+        "fr" | "fr-fr" => "french",
+        "de" | "de-de" => "german",
+        "it" | "it-it" => "italian",
+        "ja" | "ja-jp" => "japanese",
+        "ko" | "ko-kr" => "koreana",
+        "ru" | "ru-ru" => "russian",
+        "pl" | "pl-pl" => "polish",
+        "nl" | "nl-nl" => "dutch",
+        "sv" | "sv-se" => "swedish",
+        "tr" | "tr-tr" => "turkish",
+        "uk" | "uk-ua" => "ukrainian",
+        "th" | "th-th" => "thai",
+        "vi" | "vi-vn" => "vietnamese",
+        "id" | "id-id" => "indonesian",
+        "cs" | "cs-cz" => "czech",
+        "da" | "da-dk" => "danish",
+        "fi" | "fi-fi" => "finnish",
+        "no" | "nb" | "nb-no" => "norwegian",
+        "hu" | "hu-hu" => "hungarian",
+        "ro" | "ro-ro" => "romanian",
+        "bg" | "bg-bg" => "bulgarian",
+        "el" | "el-gr" => "greek",
+        _ => "english",
+    }
 }
 
 fn steam_file(appid: u64, file: &str) -> String {
@@ -808,16 +864,29 @@ struct Lookup<'a> {
     items: Option<Option<Value>>,
     details: Option<Option<Value>>,
     sgdb: Option<u64>,
+    /// The Steam store language of the details this lookup reads.
+    language: &'a str,
 }
 
 impl<'a> Lookup<'a> {
-    fn new(net: &'a Net, config: &Config, game: Game, force: bool) -> Lookup<'a> {
+    fn new(net: &'a Net, config: &Config, game: Game, force: bool, language: &'a str) -> Lookup<'a> {
         let mut cache = read_cache_in(&game.media_dir());
         if force {
             cache.gamesdb_miss = false;
             cache.sgdb_miss = false;
         }
-        Lookup { net, game, key: config.sgdb_key(), prefer_sgdb: config.keys.prefer_sgdb, cache, gamesdb: None, items: None, details: None, sgdb: None }
+        Lookup {
+            net,
+            game,
+            key: config.sgdb_key(),
+            prefer_sgdb: config.keys.prefer_sgdb,
+            cache,
+            gamesdb: None,
+            items: None,
+            details: None,
+            sgdb: None,
+            language,
+        }
     }
 
     fn order(&self) -> Vec<&'static str> {
@@ -952,7 +1021,7 @@ impl<'a> Lookup<'a> {
 
     async fn details(&mut self, appid: u64) -> Option<Value> {
         if self.details.is_none() {
-            let v = self.net.json(&steam_details_url(appid), None).await.ok();
+            let v = self.net.json(&steam_details_url_in(appid, self.language), None).await.ok();
             self.details = Some(v.map(|v| v[appid.to_string()]["data"].clone()).filter(Value::is_object));
         }
         self.details.clone().flatten()
@@ -1212,6 +1281,29 @@ fn fill_from_steam(g: &mut Game, d: &Value, over: bool) -> (bool, bool) {
     (changed, described)
 }
 
+/// The fields Steam's store page gives in its language.
+fn localized_details(d: &Value) -> LocalizedDetails {
+    let names = |k: &str| -> Vec<String> { d[k].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect() };
+    LocalizedDetails {
+        description: d["about_the_game"].as_str().or(d["detailed_description"].as_str()).map(html_text).unwrap_or_default(),
+        summary: html_text(d["short_description"].as_str().unwrap_or("")),
+        developers: names("developers"),
+        publishers: names("publishers"),
+        genres: d["genres"].as_array().into_iter().flatten().filter_map(|x| x["description"].as_str().map(str::to_string)).collect(),
+    }
+}
+
+/// Writes localized details over the game's own, keeping a field the store left empty in this language.
+fn apply_localized(g: &mut Game, d: &LocalizedDetails) -> bool {
+    let m = &mut g.metadata;
+    let mut changed = take_text(&mut m.description, d.description.clone(), true);
+    changed |= take_text(&mut m.summary, d.summary.clone(), true);
+    changed |= take_list(&mut m.developers, d.developers.clone(), true);
+    changed |= take_list(&mut m.publishers, d.publishers.clone(), true);
+    changed |= take_list(&mut m.genres, d.genres.clone(), true);
+    changed
+}
+
 /// GamesDB fills what Steam left empty.
 fn fill_from_gamesdb(g: &mut Game, item: &Value) -> (bool, bool) {
     let names = |k: &str| -> Vec<String> { item[k].as_array().into_iter().flatten().map(|x| localized(&x["name"])).filter(|s| !s.is_empty()).collect() };
@@ -1237,7 +1329,47 @@ fn wants_details(g: &Game) -> bool {
 
 /// A pick over a slot does not stop its default from being fetched; pins in game.toml win.
 pub async fn refresh(config: &Config, game: &Game, force: bool) -> crate::Result<bool> {
-    refresh_with(&Net::new(Via::Live), config, game, force).await
+    refresh_in(config, game, force, "en").await
+}
+
+/// As `refresh`, reading Steam's details in the interface language `code`.
+pub async fn refresh_in(config: &Config, game: &Game, force: bool, code: &str) -> crate::Result<bool> {
+    refresh_with(&Net::new(Via::Live), config, game, force, steam_language(code)).await
+}
+
+/// Switches a game's description and metadata to `code`'s language from the cache or Steam's store page, asking
+/// Steam once per language; `true` when the game's fields changed.
+pub async fn refresh_language(config: &Config, game: &Game, code: &str) -> crate::Result<bool> {
+    refresh_language_with(&Net::new(Via::Live), config, game, steam_language(code)).await
+}
+
+async fn refresh_language_with(net: &Net, _config: &Config, game: &Game, language: &str) -> crate::Result<bool> {
+    let mut g = Game::load(&game.toml_path())?;
+    let dir = g.media_dir();
+    let mut cache = read_cache_in(&dir);
+    let appid = [g.metadata.steam_appid, cache.source_appid, cache.steam_appid].into_iter().find(|a| *a > 0).unwrap_or(0);
+    let mut details = cache.localized.get(language).cloned();
+    if details.is_none() && appid > 0 && !net.offline() {
+        if let Some(d) =
+            net.json(&steam_details_url_in(appid, language), None).await.ok().map(|v| v[appid.to_string()]["data"].clone()).filter(Value::is_object)
+        {
+            let loc = localized_details(&d);
+            cache.localized.insert(language.to_string(), loc.clone());
+            details = Some(loc);
+        }
+    }
+    let mut changed = false;
+    if let Some(d) = details {
+        changed = apply_localized(&mut g, &d);
+    }
+    if appid > 0 {
+        cache.details_language = language.to_string();
+    }
+    write_cache_in(&dir, &cache)?;
+    if changed {
+        g.save()?;
+    }
+    Ok(changed)
 }
 
 /// No refresh has reached the game yet (`fetched_at` empty), or its background is a 1× Steam hero a refresh before 2× left:
@@ -1258,9 +1390,9 @@ fn blurry_hero(media_dir: &Path, cache: &SyncCache, steam_appid: u64) -> Option<
     file_size(Path::new(&path)).filter(|size| hero_shaped(*size) && size.0 < HERO_2X_WIDTH)
 }
 
-async fn refresh_with(net: &Net, config: &Config, game: &Game, force: bool) -> crate::Result<bool> {
+async fn refresh_with(net: &Net, config: &Config, game: &Game, force: bool, language: &str) -> crate::Result<bool> {
     let mut g = Game::load(&game.toml_path())?;
-    let mut look = Lookup::new(net, config, g.clone(), force);
+    let mut look = Lookup::new(net, config, g.clone(), force, language);
     // Browsing art caches misses too, under the matching of its day: the first refresh asks again.
     if look.cache.fetched_at.is_empty() {
         look.cache.gamesdb_miss = false;
@@ -1304,15 +1436,19 @@ async fn refresh_with(net: &Net, config: &Config, game: &Game, force: bool) -> c
 
     // A game filled before `playstation` existed reads its Steam page once more, when its app id is known.
     let known = look.known_appid();
-    if force || wants_details(&g) || (g.metadata.playstation.is_empty() && known > 0 && known != look.cache.steam_page_miss) {
+    let stored_language = if look.cache.details_language.is_empty() { "english" } else { look.cache.details_language.as_str() };
+    let language_changed = stored_language != language && known > 0 && !g.metadata.description.is_empty();
+    if force || wants_details(&g) || language_changed || (g.metadata.playstation.is_empty() && known > 0 && known != look.cache.steam_page_miss) {
         let appid = look.steam_appid().await;
         let mut described_by = None;
         if appid > 0 {
             match look.details(appid).await {
                 Some(d) => {
-                    let (filled, described) = fill_from_steam(&mut g, &d, force);
+                    let (filled, described) = fill_from_steam(&mut g, &d, force || language_changed);
                     changed |= filled;
                     described_by = described.then_some("steam");
+                    look.cache.localized.insert(language.to_string(), localized_details(&d));
+                    look.cache.details_language = language.to_string();
                 }
                 None => look.cache.steam_page_miss = appid,
             }
@@ -1396,7 +1532,7 @@ async fn candidates_with(net: &Net, config: &Config, game: &Game, slot: &str, pa
     if !MEDIA_SLOTS.contains(&slot) {
         return Err(crate::Error::Invalid(format!("unknown slot {slot}")));
     }
-    let mut look = Lookup::new(net, config, game.clone(), false);
+    let mut look = Lookup::new(net, config, game.clone(), false, "english");
     let before = serde_json::to_string(&look.cache).unwrap_or_default();
     let mut keyless: Vec<Candidate> = Vec::new();
     if page == 0 {
@@ -1511,6 +1647,19 @@ pub fn set_slot(game: &Game, slot: &str, src: &Path) -> crate::Result<PathBuf> {
     place_pick(game, slot, src, &name)
 }
 
+/// The game's own icon (its executable's icon resources or a `.ico` beside it, the largest picture, enlarged to 512) as the square pick.
+pub fn set_square_from_icon(game: &Game) -> crate::Result<PathBuf> {
+    let img = crate::icons::game_icon(game)?;
+    let dir = game.picked_dir();
+    std::fs::create_dir_all(&dir)?;
+    clear_slot(&dir, "square");
+    let dest = dir.join("square.png");
+    let part = dest.with_extension("part");
+    img.save_with_format(&part, image::ImageFormat::Png).map_err(|e| crate::Error::Io(format!("{}: {e}", dest.display())))?;
+    std::fs::rename(&part, &dest)?;
+    Ok(dest)
+}
+
 pub async fn set_slot_url(game: &Game, slot: &str, url: &str) -> crate::Result<PathBuf> {
     check_slot(slot)?;
     if !url.starts_with("http://") && !url.starts_with("https://") {
@@ -1540,7 +1689,7 @@ pub fn unset(game: &Game, slot: &str) -> crate::Result<bool> {
 }
 
 pub fn status(config: &Config, game: &Game) -> MediaStatus {
-    let look = Lookup::new(&LIVE, config, game.clone(), false);
+    let look = Lookup::new(&LIVE, config, game.clone(), false, "english");
     let (default, _) = scan_media_dir(&game.media_dir());
     let (picked, _) = scan_media_dir(&game.picked_dir());
     let slots = MEDIA_SLOTS
@@ -1729,7 +1878,7 @@ mod tests {
         answers.extend(d["367520"]["data"]["screenshots"].as_array().unwrap().iter().map(|s| (s["path_full"].as_str().unwrap().to_string(), png(128, 72))));
         let net = saved(answers);
 
-        assert!(refresh_with(&net, &keyless(), &game, false).await.unwrap());
+        assert!(refresh_with(&net, &keyless(), &game, false, "english").await.unwrap());
         let got = sources(&game);
         for slot in ["box_front", "banner", "background", "logo", "description", "screenshots"] {
             assert_eq!(got.get(slot).map(String::as_str), Some("steam"), "{slot}");
@@ -1748,8 +1897,54 @@ mod tests {
         assert_eq!((square.width(), square.height()), (SQUARE_SIDE, SQUARE_SIDE));
 
         let again = saved(vec![]);
-        assert!(!refresh_with(&again, &keyless(), &game, false).await.unwrap());
+        assert!(!refresh_with(&again, &keyless(), &game, false, "english").await.unwrap());
         assert!(asked(&again).iter().all(|u| *u == steam_items_url(367520) || u.starts_with(GAMESDB)), "only the missing wallpaper asks again");
+    }
+
+    #[tokio::test]
+    async fn a_language_reads_steams_description_in_it_once_and_switches_back_from_cache() {
+        let (_env, mut game) = setup("hollow-knight");
+        game.title = "Hollow Knight".into();
+        game.source.kind = "steam".into();
+        game.source.id = "367520".into();
+        game.save().unwrap();
+        note_source_art(&game.media_dir(), &BTreeMap::new(), 367520).unwrap();
+        let mut answers = steam_answers(367520);
+        let d = json_of("steam-appdetails-367520.json");
+        answers.extend(d["367520"]["data"]["screenshots"].as_array().unwrap().iter().map(|s| (s["path_full"].as_str().unwrap().to_string(), png(128, 72))));
+        let es = serde_json::json!({"367520": {"success": true, "data": {
+            "about_the_game": "<p>Forja tu propio camino</p>",
+            "short_description": "Forja tu propio camino en un reino en ruinas.",
+            "developers": ["Team Cherry"],
+            "publishers": ["Team Cherry"],
+            "genres": [{"description": "Acción"}],
+            "categories": [],
+            "screenshots": []
+        }}});
+        answers.push((steam_details_url_in(367520, "latam"), serde_json::to_vec(&es).unwrap()));
+        let net = saved(answers);
+        assert!(refresh_with(&net, &keyless(), &game, false, "english").await.unwrap());
+        let g = Game::load(&game.toml_path()).unwrap();
+        assert!(g.metadata.description.starts_with("Hollow Knight Expands"));
+
+        let before = asked(&net).len();
+        let g = Game::load(&game.toml_path()).unwrap();
+        assert!(refresh_language_with(&net, &keyless(), &g, "latam").await.unwrap());
+        let g = Game::load(&game.toml_path()).unwrap();
+        assert_eq!(g.metadata.description, "Forja tu propio camino");
+        assert_eq!(g.metadata.summary, "Forja tu propio camino en un reino en ruinas.");
+        assert_eq!(g.metadata.genres, ["Acción"]);
+        let asked_latam: Vec<String> = asked(&net).into_iter().skip(before).filter(|u| u.contains("l=latam")).collect();
+        assert_eq!(asked_latam, [steam_details_url_in(367520, "latam")], "the new language is asked once");
+
+        let before = asked(&net).len();
+        let g = Game::load(&game.toml_path()).unwrap();
+        assert!(refresh_language_with(&net, &keyless(), &g, "english").await.unwrap());
+        assert!(Game::load(&game.toml_path()).unwrap().metadata.description.starts_with("Hollow Knight Expands"));
+        assert_eq!(asked(&net).len(), before, "going back reads the cache, not the network");
+        assert_eq!(steam_language("es-419"), "latam");
+        assert_eq!(steam_language("en"), "english");
+        assert_eq!(steam_language("fr"), "french");
     }
 
     #[tokio::test]
@@ -1764,7 +1959,7 @@ mod tests {
         let items = json_of("steam-getitems-367520.json");
         let hashed = |key| steam_asset(&items["response"]["store_items"][0]["assets"], key).unwrap();
         let net = saved(steam_answers(367520));
-        refresh_with(&net, &keyless(), &game, false).await.unwrap();
+        refresh_with(&net, &keyless(), &game, false, "english").await.unwrap();
         let heroes: Vec<String> = asked(&net).into_iter().filter(|u| u.contains("library_hero")).collect();
         let order = [hashed("library_hero_2x"), steam_file(367520, "library_hero_2x.jpg"), hashed("library_hero"), steam_file(367520, "library_hero.jpg")];
         assert_eq!(heroes, order, "2× first, then 1×");
@@ -1777,12 +1972,12 @@ mod tests {
         write_cache_in(&dir, &before).unwrap();
         assert!(unfetched(&dir, 367520), "a 1× hero from before 2× is fetched at the next start");
         let net = saved(vec![(steam_file(367520, "library_hero_2x.jpg"), png(384, 124))]);
-        assert!(refresh_with(&net, &keyless(), &game, false).await.unwrap());
+        assert!(refresh_with(&net, &keyless(), &game, false, "english").await.unwrap());
         assert_eq!(file_size(&dir.join("background.jpg")), Some((384, 124)));
         assert_eq!(sources(&game)["background"], "steam");
         assert!(!unfetched(&dir, 367520));
         let again = saved(vec![]);
-        refresh_with(&again, &keyless(), &game, false).await.unwrap();
+        refresh_with(&again, &keyless(), &game, false, "english").await.unwrap();
         assert!(!asked(&again).iter().any(|u| u.contains("library_hero")), "asked once");
 
         before.sources.insert("background".into(), "sgdb".into());
@@ -1804,7 +1999,7 @@ mod tests {
         answers.extend(gamesdb_answers(&release["game"]));
         let net = saved(answers);
 
-        refresh_with(&net, &keyless(), &game, false).await.unwrap();
+        refresh_with(&net, &keyless(), &game, false, "english").await.unwrap();
         let cache = read_cache_in(&game.media_dir());
         assert_eq!(cache.steam_appid, 367520, "the first steam release, not the stray one");
         assert_eq!(cache.gamesdb_name, "Hollow Knight");
@@ -1830,12 +2025,12 @@ mod tests {
             game.save().unwrap();
             touch(&game.media_dir().join("screenshots/steam-01.jpg"));
             let net = saved(vec![(steam_details_url(appid), fixture(&format!("steam-appdetails-{appid}.json")))]);
-            refresh_with(&net, &keyless(), &game, false).await.unwrap();
+            refresh_with(&net, &keyless(), &game, false, "english").await.unwrap();
             let g = Game::load(&game.toml_path()).unwrap();
             assert_eq!(g.metadata.playstation, pads, "{appid}");
             assert_eq!(g.metadata.developers, ["Dev"], "a filled game keeps its fields");
             let again = saved(vec![]);
-            refresh_with(&again, &keyless(), &g, false).await.unwrap();
+            refresh_with(&again, &keyless(), &g, false, "english").await.unwrap();
             assert!(!asked(&again).contains(&steam_details_url(appid)), "read once");
         }
         assert_eq!(playstation_of(&serde_json::json!({"categories": [{"id": 28}, {"id": 55}]})), "dualshock");
@@ -1847,7 +2042,7 @@ mod tests {
         touch(&game.media_dir().join("screenshots/steam-01.jpg"));
         for round in 0..2 {
             let net = saved(vec![]);
-            refresh_with(&net, &keyless(), &Game::load(&game.toml_path()).unwrap(), false).await.unwrap();
+            refresh_with(&net, &keyless(), &Game::load(&game.toml_path()).unwrap(), false, "english").await.unwrap();
             assert_eq!(asked(&net).contains(&steam_details_url(404)), round == 0, "a page Steam has nothing for is asked once, round {round}");
         }
     }
@@ -1870,7 +2065,7 @@ mod tests {
         answers.push((art["logo"].clone(), logo()));
         let net = saved(answers);
 
-        refresh_with(&net, &keyless(), &game, false).await.unwrap();
+        refresh_with(&net, &keyless(), &game, false, "english").await.unwrap();
         let got = sources(&game);
         assert_eq!((got["box_front"].as_str(), got["logo"].as_str()), ("epic", "epic"));
         assert_eq!((got["banner"].as_str(), got["background"].as_str()), ("steam", "steam"));
@@ -1900,7 +2095,7 @@ mod tests {
         answers.push((retro_logo, logo()));
         let net = saved(answers);
 
-        refresh_with(&net, &keyless(), &game, false).await.unwrap();
+        refresh_with(&net, &keyless(), &game, false, "english").await.unwrap();
         let got = sources(&game);
         for slot in ["box_front", "banner", "background", "description", "screenshots"] {
             assert_eq!(got.get(slot).map(String::as_str), Some("gamesdb"), "{slot}");
@@ -1935,7 +2130,7 @@ mod tests {
         }
         let net = saved(answers);
 
-        refresh_with(&net, &keyed, &game, false).await.unwrap();
+        refresh_with(&net, &keyed, &game, false, "english").await.unwrap();
         let got = sources(&game);
         assert_eq!((got["box_front"].as_str(), got["logo"].as_str()), ("steam", "steam"), "the stores come first");
         assert_eq!(got["square"], "sgdb", "SteamGridDB fills what they lack, the made square not needed");
@@ -1945,7 +2140,7 @@ mod tests {
         assert_eq!(page.entry.map(|e| (e.provider, e.id, e.name)), Some(("sgdb".to_string(), 7, "Hollow Knight".to_string())));
 
         keyed.keys.prefer_sgdb = true;
-        refresh_with(&net, &keyed, &game, true).await.unwrap();
+        refresh_with(&net, &keyed, &game, true, "english").await.unwrap();
         assert_eq!(sources(&game)["box_front"], "sgdb", "preferred, it leads");
         let page = candidates_with(&net, &keyed, &game, "box_front", 0).await.unwrap();
         assert_eq!(page.items.first().map(|c| c.provider.as_str()), Some("sgdb"));
@@ -1973,7 +2168,7 @@ mod tests {
         let unfetched = || async { core.media_unfetched().await.into_iter().collect::<std::collections::BTreeSet<_>>() };
         assert_eq!(unfetched().await, ["kingdom-hearts".to_string(), "xenoblade-x".to_string()].into(), "a refreshed game is skipped");
 
-        refresh_with(&Net::new(Via::Unplugged), &keyless(), &kh, false).await.unwrap();
+        refresh_with(&Net::new(Via::Unplugged), &keyless(), &kh, false, "english").await.unwrap();
         assert!(unfetched().await.contains("kingdom-hearts"), "offline, it is asked again at the next start");
 
         let kh_hit = json_of("gamesdb-search-kingdom-hearts.json")["items"][0].clone();
@@ -1989,7 +2184,7 @@ mod tests {
         ]);
         let net = saved(answers);
         for id in unfetched().await {
-            refresh_with(&net, &keyless(), &core.get(&id).await.unwrap().game, false).await.unwrap();
+            refresh_with(&net, &keyless(), &core.get(&id).await.unwrap().game, false, "english").await.unwrap();
         }
         assert!(unfetched().await.is_empty(), "each is refreshed once");
 
@@ -2012,10 +2207,10 @@ mod tests {
         game.title = "Nothing Like It".into();
         game.save().unwrap();
         let net = saved(vec![(format!("{GAMESDB}/games?title=Nothing%20Like%20It"), br#"{"items":[]}"#.to_vec())]);
-        assert!(!refresh_with(&net, &keyless(), &game, false).await.unwrap());
+        assert!(!refresh_with(&net, &keyless(), &game, false, "english").await.unwrap());
         assert!(read_cache_in(&game.media_dir()).gamesdb_miss);
         let again = saved(vec![]);
-        refresh_with(&again, &keyless(), &game, false).await.unwrap();
+        refresh_with(&again, &keyless(), &game, false, "english").await.unwrap();
         assert!(asked(&again).is_empty(), "a miss is not asked again: {:?}", asked(&again));
     }
 
@@ -2086,7 +2281,7 @@ mod tests {
         let shot = game.media_dir().join("screenshots/s.png");
         touch(&shot);
         let none = saved(vec![(format!("{GAMESDB}/games?title=G"), br#"{"items":[]}"#.to_vec())]);
-        assert!(refresh_with(&none, &keyless(), &g, false).await.unwrap());
+        assert!(refresh_with(&none, &keyless(), &g, false, "english").await.unwrap());
         assert_eq!(sources(&g)["square"], GENERATED);
 
         let art = BTreeMap::from([("square".to_string(), "https://x/sq.png".to_string())]);
@@ -2094,7 +2289,7 @@ mod tests {
         g.source.kind = "itch".into();
         g.save().unwrap();
         let real = saved(vec![("https://x/sq.png".into(), png(50, 50))]);
-        assert!(refresh_with(&real, &keyless(), &g, false).await.unwrap());
+        assert!(refresh_with(&real, &keyless(), &g, false, "english").await.unwrap());
         assert_eq!(sources(&g)["square"], "itch");
         assert!(g.media_dir().join("square.png").is_file() && !g.media_dir().join("square.jpg").exists());
     }
@@ -2142,6 +2337,38 @@ mod tests {
         assert_eq!(bf.kind, "default");
         assert!(bf.path.ends_with("media/boxFront.png"));
         assert!(set_slot(&game, "cover", &src).is_err());
+    }
+
+    #[test]
+    fn the_game_icon_becomes_the_square_pick() {
+        let (env, mut game) = setup("icon-game");
+        let dir = env.path().join("Game");
+        std::fs::create_dir_all(&dir).unwrap();
+        let img = image::RgbaImage::from_pixel(128, 128, image::Rgba([7, 8, 9, 255]));
+        let mut png = std::io::Cursor::new(Vec::new());
+        img.write_to(&mut png, image::ImageFormat::Png).unwrap();
+        let png = png.into_inner();
+        let mut ico = Vec::new();
+        ico.extend_from_slice(&0u16.to_le_bytes());
+        ico.extend_from_slice(&1u16.to_le_bytes());
+        ico.extend_from_slice(&1u16.to_le_bytes());
+        ico.extend_from_slice(&[128, 128, 0, 0]);
+        ico.extend_from_slice(&1u16.to_le_bytes());
+        ico.extend_from_slice(&32u16.to_le_bytes());
+        ico.extend_from_slice(&(png.len() as u32).to_le_bytes());
+        ico.extend_from_slice(&22u32.to_le_bytes());
+        ico.extend_from_slice(&png);
+        std::fs::write(dir.join("Game.ico"), ico).unwrap();
+        game.launch.exe = dir.join("Game.exe").to_string_lossy().into();
+        let placed = set_square_from_icon(&game).unwrap();
+        assert_eq!(placed, game.picked_dir().join("square.png"));
+        let got = image::open(&placed).unwrap().to_rgba8();
+        assert_eq!((got.width(), got.height()), (512, 512), "enlarged to the square slot's size");
+        assert_eq!(got.get_pixel(0, 0).0, [7, 8, 9, 255]);
+        let st = status(&keyless(), &game);
+        let square = st.slots.iter().find(|x| x.slot == "square").unwrap();
+        assert_eq!(square.kind, "picked");
+        assert_eq!(square.path, placed.to_string_lossy());
     }
 
     #[test]

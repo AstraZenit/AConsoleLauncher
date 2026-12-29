@@ -58,7 +58,7 @@ impl AddGame {
     }
 }
 
-/// Everything that brings games in: a file picked by hand, the Lutris and emulator imports, the stores.
+/// Everything that brings games in: a file picked by hand, the Lutris, Faugus and emulator imports, the stores.
 pub fn present(win: &Window) {
     let dialog = adw::Dialog::builder().title(gettext("Add Games")).content_width(560).content_height(640).build();
     let toasts = adw::ToastOverlay::new();
@@ -121,6 +121,7 @@ fn home(this: &Rc<AddGame>) -> adw::NavigationPage {
 
     let imports = adw::PreferencesGroup::builder().title(gettext("Import")).build();
     imports.add(&import_row(this, Import::Lutris));
+    imports.add(&import_row(this, Import::Faugus));
     imports.add(&import_row(this, Import::Roms));
     prefs.add(&imports);
 
@@ -156,6 +157,7 @@ fn home(this: &Rc<AddGame>) -> adw::NavigationPage {
 #[derive(Clone, Copy)]
 enum Import {
     Lutris,
+    Faugus,
     Roms,
 }
 
@@ -163,11 +165,13 @@ enum Import {
 fn import_row(this: &Rc<AddGame>, kind: Import) -> adw::ActionRow {
     let (title, subtitle) = match kind {
         Import::Lutris => (gettext("Lutris"), gettext("Its games with their hours; games already here are kept")),
+        Import::Faugus => (gettext("Faugus Launcher"), gettext("Its configured games with their launch settings and hours; games already here are kept")),
         Import::Roms => (gettext("Emulator Folders"), gettext("The games under the folders your emulators list")),
     };
     let row = adw::ActionRow::builder().title(title).subtitle(subtitle).build();
     row.add_prefix(&gtk::Image::from_icon_name(match kind {
         Import::Lutris => "source-lutris-symbolic",
+        Import::Faugus => "input-gaming-symbolic",
         Import::Roms => "input-gaming-symbolic",
     }));
     let spinner = adw::Spinner::new();
@@ -219,12 +223,14 @@ async fn preview(kind: Import) -> Result<usize, String> {
     backend::pinned(move |core| async move {
         match kind {
             Import::Lutris => core.import_lutris(false).await.map(|r| r.imported.len()),
+            Import::Faugus => core.import_faugus(false).await.map(|r| r.imported.len()),
             Import::Roms => core.import_roms(false).await.map(|r| r.imported.len()),
         }
     })
     .await
     .map_err(|e| match kind {
         Import::Lutris => gettext("Lutris is not set up here"),
+        Import::Faugus => gettext("Faugus Launcher is not set up here"),
         Import::Roms => e.to_string(),
     })
 }
@@ -234,6 +240,10 @@ async fn apply(kind: Import) -> Result<(usize, Vec<(String, String)>), String> {
     backend::pinned(move |core| async move {
         match kind {
             Import::Lutris => match core.import_lutris(true).await {
+                Ok(r) => Ok((r.imported.len(), crate::jobs::titled(&core, r.imported).await)),
+                Err(e) => Err(e),
+            },
+            Import::Faugus => match core.import_faugus(true).await {
                 Ok(r) => Ok((r.imported.len(), crate::jobs::titled(&core, r.imported).await)),
                 Err(e) => Err(e),
             },

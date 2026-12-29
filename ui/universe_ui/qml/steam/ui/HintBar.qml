@@ -64,7 +64,7 @@ Rectangle {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: bar.menuLabel.toUpperCase()
+                text: api.language.tr((bar.menuLabel.toUpperCase()), api.language.revision)
                 color: bar.ink
                 font.pixelSize: bar.textSize
                 font.weight: Font.Bold
@@ -115,7 +115,7 @@ Rectangle {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.label.toUpperCase()
+                    text: api.language.tr((modelData.label.toUpperCase()), api.language.revision)
                     color: modelData.dim === true ? bar.muted : bar.ink
                     font.pixelSize: bar.textSize
                     font.weight: Font.Bold

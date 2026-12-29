@@ -84,7 +84,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.kind === "add" ? "Add a game" : "Library"
+                text: api.language.tr((root.kind === "add" ? "Add a game" : "Library"), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold

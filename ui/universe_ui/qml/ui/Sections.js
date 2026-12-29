@@ -69,6 +69,18 @@ var list = [
         group: "System"
     },
     {
+        id: "graphics",
+        name: "Graphics",
+        icon: "screen",
+        group: "System"
+    },
+    {
+        id: "language",
+        name: "Language",
+        icon: "keyboard",
+        group: "System"
+    },
+    {
         id: "sound",
         name: "Sound",
         icon: "volume-up",

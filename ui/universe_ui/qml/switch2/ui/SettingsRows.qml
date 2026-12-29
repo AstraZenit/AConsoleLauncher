@@ -2,6 +2,7 @@ import QtQuick
 import "../core"
 import "../sound"
 import "../../ui" as Base
+import "../../ui/Volumes.js" as Volumes
 import "../../kit" as Kit
 import "../../kit/Forms.js" as Forms
 
@@ -212,9 +213,18 @@ FocusScope {
     Keys.onDownPressed: step(1)
     Keys.onLeftPressed: {
         Sound.play("tick");
-        rows.escapedLeft();
+        if (currentRow && currentRow.type === "slider")
+            Volumes.adjust(api.sound, currentRow.key, -(currentRow.step || 5), currentRow.step || 5);
+        else
+            rows.escapedLeft();
     }
-    Keys.onRightPressed: Sound.play("edge")
+    Keys.onRightPressed: {
+        if (currentRow && currentRow.type === "slider") {
+            Sound.play("tick");
+            Volumes.adjust(api.sound, currentRow.key, currentRow.step || 5, currentRow.step || 5);
+        } else
+            Sound.play("edge");
+    }
 
     Keys.onPressed: function (event) {
         var screen = api.keys.isScreenUp(event) ? -1 : api.keys.isScreenDown(event) ? 1 : 0;
@@ -245,7 +255,7 @@ FocusScope {
         anchors.centerIn: parent
         width: Math.min(implicitWidth, parent.width - Theme.dp(80))
         visible: rows.model.length === 0
-        text: rows.emptyText
+        text: api.language.tr((rows.emptyText), api.language.revision)
         wrapMode: Text.WordWrap
         lineHeight: 1.2
         horizontalAlignment: Text.AlignHCenter
@@ -289,6 +299,7 @@ FocusScope {
                     id: row
 
                     readonly property var entry: modelData
+                    readonly property int sliderValue: entry !== null && entry.type === "slider" ? Volumes.value(api.sound, entry.key) : 0
 
                     Accessible.role: entry.type === "bool" ? Accessible.CheckBox : info || entry.type === "static" ? Accessible.StaticText : Accessible.Button
                     Accessible.name: entry.label || ""
@@ -349,7 +360,7 @@ FocusScope {
                             x: Theme.dp(20)
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: Theme.dp(8)
-                            text: row.entry.label || ""
+                            text: api.language.tr((row.entry.label || ""), api.language.revision)
                         }
 
                         Label {
@@ -358,7 +369,7 @@ FocusScope {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: Theme.dp(8)
                             width: Math.min(implicitWidth, parent.width - rows.inset - headingTitle.x - headingTitle.width - Theme.dp(40))
-                            text: row.entry.display || ""
+                            text: api.language.tr((row.entry.display || ""), api.language.revision)
                             color: Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                             lineHeight: 1.2
@@ -488,7 +499,7 @@ FocusScope {
                             height: row.hasSecondary ? implicitHeight : rows.rowHeight
                             width: (row.changed ? ownTag.x : originText.visible ? originText.x : control.x) - x - Theme.dp(24)
                             verticalAlignment: Text.AlignVCenter
-                            text: row.path !== "" ? "<font color=\"" + Theme.textSecondary + "\">" + row.esc(row.path) + " › </font>" + row.esc(row.entry.label || "") : row.entry.label || ""
+                            text: api.language.tr((row.path !== "" ? "<font color=\"" + Theme.textSecondary + "\">" + row.esc(row.path) + " › </font>" + row.esc(row.entry.label || "") : row.entry.label || ""), api.language.revision)
                             textFormat: row.path !== "" ? Text.StyledText : Text.PlainText
                             color: row.ink
                             elide: Text.ElideRight
@@ -504,7 +515,7 @@ FocusScope {
                             anchors.topMargin: Theme.dp(4)
                             width: label.width
                             visible: row.hasSecondary
-                            text: row.entry.secondary || ""
+                            text: api.language.tr((row.entry.secondary || ""), api.language.revision)
                             color: row.disabled || row.entry.dim === true ? Theme.textDisabled : Theme.textSecondary
                             elide: /^[\/~]/.test(text) ? Text.ElideMiddle : Text.ElideRight
                             font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -536,7 +547,7 @@ FocusScope {
                             Label {
                                 id: ownText
                                 anchors.centerIn: parent
-                                text: "CHANGED"
+                                text: api.language.tr(("CHANGED"), api.language.revision)
                                 color: Theme.accent
                                 font.pixelSize: Theme.sp(Theme.fontTiny)
                                 font.letterSpacing: Theme.dp(2)
@@ -550,16 +561,17 @@ FocusScope {
                             anchors.rightMargin: Theme.dp(22)
                             anchors.verticalCenter: control.verticalCenter
                             visible: !row.changed && text !== ""
-                            text: row.entry.originLabel || ""
+                            text: api.language.tr((row.entry.originLabel || ""), api.language.revision)
                             color: Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontTiny)
                         }
 
                         Item {
                             id: control
+                            z: 2
                             x: parent.width - width - rows.inset
                             height: rows.rowHeight
-                            width: toggle.visible ? toggle.width : radio.visible ? radio.width : valueText.visible ? valueText.width + (row.hasValueMark ? valueMark.width + Theme.dp(16) : 0) + (opens.visible ? opens.width + Theme.dp(8) : 0) : check.visible ? check.width : 0
+                            width: soundSlider.visible ? soundSlider.width : toggle.visible ? toggle.width : radio.visible ? radio.width : valueText.visible ? valueText.width + (row.hasValueMark ? valueMark.width + Theme.dp(16) : 0) + (opens.visible ? opens.width + Theme.dp(8) : 0) : check.visible ? check.width : 0
 
                             Image {
                                 id: valueMark
@@ -628,13 +640,31 @@ FocusScope {
                                 }
                             }
 
+                            Base.SliderBar {
+                                id: soundSlider
+                                visible: row.entry.type === "slider"
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Theme.dp(250)
+                                height: Theme.dp(40)
+                                soundKey: String(row.entry.key || "")
+                                value: row.sliderValue
+                                step: row.entry.step || 5
+                                fillColor: Theme.accent
+                                trackColor: Theme.hairline
+                                knobColor: Theme.text
+                                textColor: Theme.text
+                                fontFamily: Theme.sans
+                                fontSize: Theme.sp(22)
+                                focused: row.focused
+                                onGrabbed: rows.point(index)
+                            }
                             Label {
                                 id: valueText
-                                visible: row.entry.type !== "bool" && row.entry.type !== "radio" && !row.info && !toggle.visible
+                                visible: row.entry.type !== "bool" && row.entry.type !== "radio" && !row.info && !toggle.visible && row.entry.type !== "slider"
                                 anchors.right: opens.visible ? opens.left : parent.right
                                 anchors.rightMargin: opens.visible ? Theme.dp(8) : 0
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: row.entry.display || ""
+                                text: api.language.tr((row.entry.display || ""), api.language.revision)
                                 color: row.disabled ? Theme.textDisabled : row.entry.inherited === true || row.entry.type === "static" ? Theme.textSecondary : Theme.accent
                                 elide: Text.ElideMiddle
                                 width: Math.min(implicitWidth, row.width * 0.5)
@@ -651,7 +681,7 @@ FocusScope {
                                 Label {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: text !== ""
-                                    text: row.entry.display || ""
+                                    text: api.language.tr((row.entry.display || ""), api.language.revision)
                                     color: Theme.textSecondary
                                     font.pixelSize: Theme.sp(Theme.fontSmall)
                                     elide: Text.ElideMiddle
@@ -692,7 +722,7 @@ FocusScope {
                             x: rows.inset
                             y: rows.rowHeight + rows.detailTop
                             width: parent.width - rows.inset * 2
-                            text: row.entry.detail || ""
+                            text: api.language.tr((row.entry.detail || ""), api.language.revision)
                             color: Theme.textSecondary
                             wrapMode: Text.Wrap
                             lineHeightMode: Text.FixedHeight
@@ -720,7 +750,7 @@ FocusScope {
 
                             Label {
                                 width: parent.width
-                                text: row.entry.detail || ""
+                                text: api.language.tr((row.entry.detail || ""), api.language.revision)
                                 wrapMode: Text.Wrap
                                 lineHeightMode: Text.FixedHeight
                                 lineHeight: rows.detailPitch
@@ -731,7 +761,7 @@ FocusScope {
                             Label {
                                 width: parent.width
                                 visible: row.hasFix
-                                text: "<b>To fix:</b> " + row.esc(row.entry.fix || "")
+                                text: api.language.tr(("<b>To fix:</b> " + row.esc(row.entry.fix || "")), api.language.revision)
                                 textFormat: Text.StyledText
                                 wrapMode: Text.Wrap
                                 lineHeightMode: Text.FixedHeight

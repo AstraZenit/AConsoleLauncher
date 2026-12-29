@@ -138,7 +138,7 @@ FocusScope {
                     anchors.topMargin: root.unit * 20
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: modelData.name + (cell.here ? " ✓" : "")
+                    text: api.language.tr((modelData.name + (cell.here ? " ✓" : "")), api.language.revision)
                     color: cell.here || cell.focused ? root.ink : root.muted
                     font.family: root.fontFamily
                     font.weight: cell.here ? Font.Bold : Font.Normal

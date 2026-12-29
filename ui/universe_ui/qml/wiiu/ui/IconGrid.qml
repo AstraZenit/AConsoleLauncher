@@ -239,7 +239,7 @@ Item {
         id: bubble
         objectName: "nameBubble"
         z: 4
-        text: grid.active && grid.settled && (grid.carried || grid.current) ? (grid.carried || grid.current).title : ""
+        text: api.language.tr((grid.active && grid.settled && (grid.carried || grid.current) ? (grid.carried || grid.current).title : ""), api.language.revision)
         below: grid.row === 0
         bounds: grid.width
         margin: !below && y < grid.held.y ? grid.held.x : Theme.dp(24)

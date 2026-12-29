@@ -69,6 +69,11 @@ OPTIONAL = {
     "dlcs": list,
     "art": dict,
     "steam_appid": (int, str),
+    "args": list,
+    "env": dict,
+    "wrapper": str,
+    "working_dir": str,
+    "dll_overrides": dict,
 }
 UPDATE_OPTIONAL = {"local_version": (str, NULL), "current": bool, "skipped": str}
 

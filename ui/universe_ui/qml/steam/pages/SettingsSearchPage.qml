@@ -33,7 +33,7 @@ Kit.SettingsSearchPage {
             x: Theme.dp(8)
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - Theme.dp(240)
-            text: page.search.query
+            text: api.language.tr((page.search.query), api.language.revision)
             elide: Text.ElideLeft
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
@@ -44,7 +44,7 @@ Kit.SettingsSearchPage {
             x: Theme.dp(8)
             anchors.verticalCenter: parent.verticalCenter
             visible: page.search.query === ""
-            text: page.placeholder
+            text: api.language.tr((page.placeholder), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(40)
         }
@@ -69,7 +69,7 @@ Kit.SettingsSearchPage {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: !page.blank
-            text: page.counted
+            text: api.language.tr((page.counted), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -89,7 +89,7 @@ Kit.SettingsSearchPage {
         y: field.y + field.height + Theme.dp(40)
         width: parent.width - x * 2
         visible: text !== ""
-        text: page.about
+        text: api.language.tr((page.about), api.language.revision)
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
         lineHeight: 1.3

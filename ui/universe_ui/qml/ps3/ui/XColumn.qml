@@ -2,6 +2,7 @@ import QtQuick
 import "../core"
 import "../sound"
 import "../../kit" as Kit
+import "../../ui/Volumes.js" as Volumes
 
 // Entries: { key, title, desc, value, icon, picture, wide, dim, badge, bar, heading, tint }.
 FocusScope {
@@ -153,6 +154,11 @@ FocusScope {
         else if (api.keys.isPageUp(event) || api.keys.isPageDown(event))
             page(api.keys.isPageUp(event) ? -1 : 1);
         else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+            if (column.current && column.current.slider !== undefined && column.current.slider !== "") {
+                Volumes.adjust(api.sound, column.current.slider, event.key === Qt.Key_Left ? -5 : 5, 5);
+                Sound.play("tick");
+                return;
+            }
             if (held && !column.walksSideways)
                 return;
             if (event.key === Qt.Key_Left)
@@ -209,7 +215,7 @@ FocusScope {
         x: Theme.dp(Theme.titleX) + column.anchorX - Theme.dp(Theme.catX)
         y: column.selectedY - height / 2
         width: column.titleRight - x
-        text: column.empty
+        text: api.language.tr((column.empty), api.language.revision)
         color: Theme.textSecondary
         wrapMode: Text.WordWrap
         font.pixelSize: Theme.sp(Theme.fontRow)
@@ -244,7 +250,7 @@ FocusScope {
             objectName: entry !== null && picked ? "crossCurrent" : ""
             visible: entry !== null && y > Theme.sp(Theme.fontTitle) && y < (column.foot > 0 ? column.height - column.foot : column.height + Theme.dp(120))
             y: column.yAt(d)
-            z: weight
+            z: entry !== null && entry.slider !== undefined && entry.slider !== "" ? Math.max(1.5, weight) : weight
 
             Binding {
                 when: row.picked && row.entry !== null
@@ -293,6 +299,7 @@ FocusScope {
 
             Item {
                 id: words
+                z: 2
 
                 x: row.titleX + Theme.dp(48) * column.grown * row.weight
                 width: (row.valued ? Math.min(column.titleRight, valueText.x - Theme.dp(30)) : column.titleRight) - row.titleX
@@ -306,7 +313,7 @@ FocusScope {
                     objectName: "rowTitle"
 
                     width: parent.width
-                    text: row.entry === null ? "" : row.entry.title || ""
+                    text: api.language.tr((row.entry === null ? "" : row.entry.title || ""), api.language.revision)
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     color: row.heading ? Theme.textSecondary : Theme.text
@@ -335,21 +342,23 @@ FocusScope {
                     elide: Text.ElideRight
                     visible: opacity > 0 && text !== ""
                     opacity: Math.max(0, row.weight * 2 - 1)
-                    text: row.entry === null ? "" : row.entry.desc || ""
+                    text: api.language.tr((row.entry === null ? "" : row.entry.desc || ""), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontDesc)
                 }
 
                 Rectangle {
+                    id: rowBar
                     readonly property bool underDesc: row.picked && desc.text !== ""
+                    readonly property string soundKey: row.entry !== null && row.entry.slider !== undefined ? row.entry.slider : ""
 
                     anchors.top: underDesc ? desc.bottom : title.bottom
-                    anchors.topMargin: Theme.dp(underDesc ? 8 : 4)
+                    anchors.topMargin: Theme.dp(underDesc ? 10 : 12)
                     width: Math.min(Theme.dp(420), parent.width)
-                    height: Theme.dp(8)
+                    height: soundKey !== "" ? Theme.dp(14) : Theme.dp(8)
                     radius: height / 2
                     visible: row.entry !== null && row.entry.bar !== undefined
                     color: Theme.well
-                    objectName: row.level ? "volumeLevel" : ""
+                    objectName: soundKey !== "" ? "volumeSlider" : row.level ? "volumeLevel" : ""
                     opacity: row.level && row.entry.hushed ? 0.4 : 1
 
                     Rectangle {
@@ -358,6 +367,35 @@ FocusScope {
                         height: parent.height
                         radius: height / 2
                         color: Theme.textSecondary
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.leftMargin: -Theme.dp(12)
+                        anchors.rightMargin: -Theme.dp(12)
+                        anchors.topMargin: -Theme.dp(8)
+                        anchors.bottomMargin: -Theme.dp(8)
+                        acceptedButtons: Qt.LeftButton
+                        preventStealing: true
+                        enabled: row.entry !== null && row.entry.slider !== undefined && row.entry.slider !== ""
+                        onPressed: function (mouse) {
+                            rowBar.updateVolume(mouse.x - Theme.dp(12));
+                            column.jumpTo(row.at);
+                            if (!column.activeFocus)
+                                column.forceActiveFocus();
+                        }
+                        onPositionChanged: function (mouse) {
+                            if (pressed)
+                                rowBar.updateVolume(mouse.x - Theme.dp(12));
+                        }
+                    }
+
+                    function updateVolume(x) {
+                        if (row.entry === null || row.entry.slider === undefined)
+                            return;
+                        var fraction = Math.max(0, Math.min(1, x / Math.max(1, width)));
+                        var next = Math.max(0, Math.min(100, Math.round(fraction * 20) * 5));
+                        api.sound.setVolume(row.entry.slider, next);
                     }
                 }
             }
@@ -374,7 +412,7 @@ FocusScope {
                 maximumLineCount: 2
                 y: -height / 2
                 opacity: column.wording * (Theme.resting + (1 - Theme.resting) * row.weight)
-                text: row.entry === null ? "" : row.entry.value || ""
+                text: api.language.tr((row.entry === null ? "" : row.entry.value || ""), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontRow)
             }
 

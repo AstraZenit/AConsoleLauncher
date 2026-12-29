@@ -77,7 +77,7 @@ FocusScope {
                 Sound.play("edge");
                 return;
             }
-            Sound.play(r.toggle !== undefined ? "select" : "ok");
+            Sound.play(r.toggle !== undefined ? r.toggle ? "switch-off" : "switch-on" : "ok");
             drawer.activated(r.id);
         } else if (api.keys.isCancel(event) || api.keys.isMenu(event)) {
             Sound.play("back");
@@ -151,7 +151,7 @@ FocusScope {
                     x: Theme.dp(30)
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: Theme.dp(12)
-                    text: line.row.label || ""
+                    text: api.language.tr((line.row.label || ""), api.language.revision)
                     color: Theme.textMuted
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -189,7 +189,7 @@ FocusScope {
                         x: line.row.button ? (parent.width - width) / 2 : Theme.dp(30)
                         anchors.verticalCenter: parent.verticalCenter
                         width: line.row.button ? implicitWidth : Math.min(implicitWidth, parent.width - Theme.dp(60) - (valueText.visible ? valueText.implicitWidth + Theme.dp(16) : 0) - (toggle.visible ? toggle.width + Theme.dp(16) : 0))
-                        text: line.row.label || ""
+                        text: api.language.tr((line.row.label || ""), api.language.revision)
                         color: line.row.disabled ? Theme.textDisabled : Theme.text
                         elide: Text.ElideRight
                         fontSizeMode: Text.HorizontalFit
@@ -205,7 +205,7 @@ FocusScope {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: line.row.value !== undefined && line.row.value !== ""
                         width: Math.min(implicitWidth, parent.width * 0.5)
-                        text: line.row.value || ""
+                        text: api.language.tr((line.row.value || ""), api.language.revision)
                         color: Theme.textSecondary
                         elide: Text.ElideRight
                         fontSizeMode: Text.HorizontalFit

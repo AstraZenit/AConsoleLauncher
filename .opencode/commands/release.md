@@ -1,6 +1,6 @@
 The apps show the section too (Settings › About, the what's-new page, Universe Desktop's About): one line per entry, plain Markdown, backticks but no links.
 
-Highlights are the 1 to 4 entries a player sees most, picked with AskUserQuestion, each with its image line (the head of `site/media/takes.toml` has the form); a fixes-only hotfix may have none. `tools/changelog check X.Y.Z` passes and `tools/changelog media X.Y.Z` lists the assets.
+Highlights are the 1 to 4 entries a player sees most, picked with the question tool, each with its image line (the head of `site/media/takes.toml` has the form); a fixes-only hotfix may have none. `tools/changelog check X.Y.Z` passes and `tools/changelog media X.Y.Z` lists the assets.
 
 `just crawl` passes on the release commit: the only run of the keyboard walk, which no change runs on its own (AGENTS.md).
 

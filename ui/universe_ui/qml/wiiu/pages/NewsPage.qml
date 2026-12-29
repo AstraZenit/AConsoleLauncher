@@ -228,7 +228,7 @@ FocusScope {
     Label {
         anchors.centerIn: grid
         visible: page.articles.length === 0 && !page.store.loading
-        text: page.rows.length === 0 ? "No entries yet. The journal writes one after each session." : "No entries for this game yet."
+        text: api.language.tr((page.rows.length === 0 ? "No entries yet. The journal writes one after each session." : "No entries for this game yet."), api.language.revision)
         color: Theme.textMuted
     }
 
@@ -318,7 +318,7 @@ FocusScope {
                 width: parent.width - x - Theme.dp(18)
                 height: page.captionHeight - Theme.dp(14)
                 verticalAlignment: Text.AlignVCenter
-                text: Feed.heading(entry)
+                text: api.language.tr((Feed.heading(entry)), api.language.revision)
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight

@@ -103,7 +103,7 @@ Item {
             Label {
                 id: badgeText
                 anchors.centerIn: parent
-                text: title.badge
+                text: api.language.tr((title.badge), api.language.revision)
                 color: Theme.onLight
                 bold: true
                 font.letterSpacing: Theme.dp(1)
@@ -114,7 +114,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, rail.width - title.x - Theme.dp(Theme.columnRight) - Theme.dp(120))
-            text: rail.entry ? (title.game ? title.game.title : rail.entry.label || "") : ""
+            text: api.language.tr((rail.entry ? (title.game ? title.game.title : rail.entry.label || "") : ""), api.language.revision)
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
@@ -124,7 +124,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             visible: title.game !== null && title.game.installing
-            text: title.game && title.game.installing ? (title.game.progress >= 0 ? "Installing · " + Math.round(title.game.progress * 100) + "%" : "Installing…") : ""
+            text: api.language.tr((title.game && title.game.installing ? (title.game.progress >= 0 ? "Installing · " + Math.round(title.game.progress * 100) + "%" : "Installing…") : ""), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }

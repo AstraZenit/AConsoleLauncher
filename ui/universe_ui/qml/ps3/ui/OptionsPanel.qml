@@ -116,7 +116,7 @@ Modal {
             y: Theme.dp(72)
             width: parent.width - x - Theme.dp(30)
             visible: menu.title !== ""
-            text: menu.title
+            text: api.language.tr((menu.title), api.language.revision)
             color: Theme.textSecondary
             wrapMode: Text.WordWrap
             maximumLineCount: 2
@@ -224,7 +224,7 @@ Modal {
                             id: label
 
                             width: parent.width
-                            text: row.modelData.label || ""
+                            text: api.language.tr((row.modelData.label || ""), api.language.revision)
                             color: row.modelData.danger ? Theme.danger : row.focused ? Theme.text : Theme.textSecondary
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2
@@ -233,7 +233,7 @@ Modal {
                         Label {
                             width: parent.width
                             visible: row.detail !== ""
-                            text: row.detail
+                            text: api.language.tr((row.detail), api.language.revision)
                             color: Theme.textMuted
                             wrapMode: Text.WordWrap
                             maximumLineCount: 3

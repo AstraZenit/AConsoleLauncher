@@ -41,7 +41,9 @@ Kit.AddGamePage {
             var icon = ({
                     pick_file: "folder",
                     store: "bag",
-                    lutris: "down"
+                    steam: "down",
+                    lutris: "down",
+                    faugus: "down"
                 })[r.key];
             return icon ? Object.assign({}, r, {
                 icon: icon

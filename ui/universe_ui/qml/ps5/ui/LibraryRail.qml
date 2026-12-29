@@ -115,7 +115,7 @@ FocusScope {
                 Label {
                     id: tip
                     anchors.centerIn: parent
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
             }

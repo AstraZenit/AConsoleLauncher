@@ -128,12 +128,12 @@ FocusScope {
     Label {
         id: nameLine
         visible: false
-        text: " "
+        text: api.language.tr((" "), api.language.revision)
     }
     Label {
         id: stateLine
         visible: false
-        text: " "
+        text: api.language.tr((" "), api.language.revision)
         font.pixelSize: Theme.sp(Theme.fontTiny)
     }
 
@@ -440,7 +440,7 @@ FocusScope {
         Label {
             anchors.centerIn: parent
             visible: page.cells.length === 0
-            text: page.sources.busy ? "Loading…" : !page.loggedIn ? "Sign in to see your games." : page.listed.length > 0 ? "Everything you own is installed." : "Nothing here yet."
+            text: api.language.tr((page.sources.busy ? "Loading…" : !page.loggedIn ? "Sign in to see your games." : page.listed.length > 0 ? "Everything you own is installed." : "Nothing here yet."), api.language.revision)
             color: Theme.textMuted
         }
 
@@ -509,14 +509,14 @@ FocusScope {
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: Theme.dp(-8)
-                        text: cell.row.label
+                        text: api.language.tr((cell.row.label), api.language.revision)
                     }
 
                     Label {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: Theme.dp(-8)
-                        text: Format.plural(cell.row.count, "game", "games")
+                        text: api.language.tr((Format.plural(cell.row.count, "game", "games")), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
@@ -564,7 +564,7 @@ FocusScope {
                         z: 3
                         width: art.width - Theme.dp(30)
                         visible: cell.libraryGame === null && !(g && g.image && storeImage.status === Image.Ready)
-                        text: g ? g.title : ""
+                        text: api.language.tr((g ? g.title : ""), api.language.revision)
                         color: Theme.textSecondary
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
@@ -587,7 +587,7 @@ FocusScope {
                             x: Theme.dp(14)
                             y: Theme.dp(8)
                             width: parent.width - Theme.dp(28)
-                            text: !g ? "" : g.busy ? g.status : "Paused"
+                            text: api.language.tr((!g ? "" : g.busy ? g.status : "Paused"), api.language.revision)
                             color: Theme.onArt
                             elide: Text.ElideRight
                             font.pixelSize: Theme.sp(20)
@@ -621,7 +621,7 @@ FocusScope {
 
                         Label {
                             width: parent.width
-                            text: g ? g.title : ""
+                            text: api.language.tr((g ? g.title : ""), api.language.revision)
                             color: cell.focused ? Theme.accent : Theme.text
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2
@@ -632,7 +632,7 @@ FocusScope {
 
                         Label {
                             width: parent.width
-                            text: !g ? "" : inProgress ? g.status : g.sizeText ? g.sizeText + " to download" : g.status
+                            text: api.language.tr((!g ? "" : inProgress ? g.status : g.sizeText ? g.sizeText + " to download" : g.status), api.language.revision)
                             color: g && (g.pending || g.busy) ? Theme.accent : Theme.textSecondary
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2
@@ -716,7 +716,7 @@ FocusScope {
                 anchors.left: diskGlyph.right
                 anchors.leftMargin: Theme.dp(20)
                 anchors.verticalCenter: parent.verticalCenter
-                text: page.gamesDir
+                text: api.language.tr((page.gamesDir), api.language.revision)
                 elide: Text.ElideMiddle
                 width: Math.min(implicitWidth, parent.width * 0.4)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -745,7 +745,7 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.dp(24)
                 anchors.verticalCenter: parent.verticalCenter
-                text: (page.onDisk > 0 ? Format.bytes(page.onDisk) + " used" : "") + (page.sources.freeSpace > 0 ? (page.onDisk > 0 ? " · " : "") + Format.bytes(page.sources.freeSpace) + " free" : "")
+                text: api.language.tr(((page.onDisk > 0 ? Format.bytes(page.onDisk) + " used" : "") + (page.sources.freeSpace > 0 ? (page.onDisk > 0 ? " · " : "") + Format.bytes(page.sources.freeSpace) + " free" : "")), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -754,7 +754,7 @@ FocusScope {
         Label {
             anchors.centerIn: parent
             visible: page.lines.length <= 1
-            text: page.sources.busy ? "Loading…" : "Nothing installed yet."
+            text: api.language.tr((page.sources.busy ? "Loading…" : "Nothing installed yet."), api.language.revision)
             color: Theme.textMuted
         }
 
@@ -817,7 +817,7 @@ FocusScope {
                             id: section
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: Theme.dp(4)
-                            text: line.heading ? line.entry.label : ""
+                            text: api.language.tr((line.heading ? line.entry.label : ""), api.language.revision)
                         }
 
                         Label {
@@ -827,7 +827,7 @@ FocusScope {
                             width: Math.min(implicitWidth, parent.width - section.width - Theme.dp(28))
                             fontSizeMode: Text.HorizontalFit
                             minimumPixelSize: Theme.dp(14)
-                            text: line.heading ? line.entry.meta : ""
+                            text: api.language.tr((line.heading ? line.entry.meta : ""), api.language.revision)
                             color: Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }
@@ -881,7 +881,7 @@ FocusScope {
                             anchors.right: size.left
                             anchors.rightMargin: Theme.dp(28)
                             y: Theme.dp(22)
-                            text: line.g ? line.g.title : ""
+                            text: api.language.tr((line.g ? line.g.title : ""), api.language.revision)
                             color: line.focused ? Theme.accent : Theme.text
                             elide: Text.ElideRight
                             fontSizeMode: Text.HorizontalFit
@@ -893,7 +893,7 @@ FocusScope {
                             anchors.right: title.right
                             anchors.top: title.bottom
                             anchors.topMargin: Theme.dp(2)
-                            text: line.meta
+                            text: api.language.tr((line.meta), api.language.revision)
                             color: line.g && (line.g.busy || line.g.pending) ? Theme.accent : Theme.textSecondary
                             elide: Text.ElideRight
                             fontSizeMode: Text.HorizontalFit
@@ -928,7 +928,7 @@ FocusScope {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Math.max(Theme.dp(180), implicitWidth)
                             horizontalAlignment: Text.AlignRight
-                            text: line.g ? line.g.sizeText : ""
+                            text: api.language.tr((line.g ? line.g.sizeText : ""), api.language.revision)
                             font.features: { "tnum": 1 }
                         }
 
@@ -939,7 +939,7 @@ FocusScope {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Theme.dp(240)
                             horizontalAlignment: Text.AlignRight
-                            text: !line.g ? "" : line.g.busy ? "Cancel" : line.g.partial ? "Resume" : line.g.pending ? "Update" : "Options"
+                            text: api.language.tr((!line.g ? "" : line.g.busy ? "Cancel" : line.g.partial ? "Resume" : line.g.pending ? "Update" : "Options"), api.language.revision)
                             color: line.g && line.g.busy ? Theme.danger : line.focused ? Theme.accent : Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }

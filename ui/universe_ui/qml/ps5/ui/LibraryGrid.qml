@@ -237,7 +237,7 @@ FocusScope {
                     model: grid.tabNames
 
                     TabLabel {
-                        text: modelData
+                        text: api.language.tr((modelData), api.language.revision)
                         current: index === grid.tab
                         focused: grid.tabsActive && index === grid.tab
                         pad: Theme.dp(18)
@@ -249,14 +249,14 @@ FocusScope {
 
             Label {
                 y: Theme.dp(153) - height / 2
-                text: grid.countText
+                text: api.language.tr((grid.countText), api.language.revision)
                 font.pixelSize: Theme.sp(26)
             }
 
             Label {
                 anchors.right: parent.right
                 y: Theme.dp(153) - height / 2
-                text: grid.sortText
+                text: api.language.tr((grid.sortText), api.language.revision)
                 font.pixelSize: Theme.sp(26)
             }
         }
@@ -314,7 +314,7 @@ FocusScope {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: Math.round(parent.width * (cell.installing ? 0.1 : 0.05))
                     visible: cell.installing || cell.playing
-                    text: cell.installing ? "Installing" : "Playing"
+                    text: api.language.tr((cell.installing ? "Installing" : "Playing"), api.language.revision)
                     style: Text.Raised
                     styleColor: Qt.rgba(0, 0, 0, 0.6)
                     font.pixelSize: Math.max(Theme.sp(14), Math.round(grid.tile * 0.064))
@@ -355,7 +355,7 @@ FocusScope {
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Math.round(parent.height * 0.1)
                         width: parent.width * 0.6
-                        text: cell.gamelist ? cell.gamelist.name : ""
+                        text: api.language.tr((cell.gamelist ? cell.gamelist.name : ""), api.language.revision)
                         elide: Text.ElideRight
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: Theme.dp(14)
@@ -367,7 +367,7 @@ FocusScope {
                         anchors.rightMargin: mosaic.x
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Math.round(parent.height * 0.1)
-                        text: cell.gamelist ? cell.gamelist.count + (cell.gamelist.count === 1 ? " game" : " games") : ""
+                        text: api.language.tr((cell.gamelist ? cell.gamelist.count + (cell.gamelist.count === 1 ? " game" : " games") : ""), api.language.revision)
                         bold: true
                         font.pixelSize: Theme.sp(22)
                     }
@@ -418,7 +418,7 @@ FocusScope {
             anchors.centerIn: parent
             width: parent.width - Theme.dp(32)
             horizontalAlignment: Text.AlignHCenter
-            text: grid.current && !grid.lists && grid.current.title ? grid.current.title : ""
+            text: api.language.tr((grid.current && !grid.lists && grid.current.title ? grid.current.title : ""), api.language.revision)
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
@@ -433,7 +433,7 @@ FocusScope {
         visible: grid.count === 0 && grid.emptyText !== ""
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: grid.emptyText
+        text: api.language.tr((grid.emptyText), api.language.revision)
         color: Theme.textSecondary
         lineHeight: 1.3
         font.pixelSize: Theme.sp(Theme.fontSmall)

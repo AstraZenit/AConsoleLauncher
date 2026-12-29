@@ -260,7 +260,7 @@ FocusScope {
     Label {
         anchors.centerIn: grid
         visible: page.shown.length === 0 && !page.store.loading
-        text: page.rows.length === 0 ? "Nothing yet. Screenshots and recorded sessions land here." : "Nothing here for this filter."
+        text: api.language.tr((page.rows.length === 0 ? "Nothing yet. Screenshots and recorded sessions land here." : "Nothing here for this filter."), api.language.revision)
         color: Theme.textMuted
     }
 
@@ -336,7 +336,7 @@ FocusScope {
                     id: durationText
                     anchors.centerIn: parent
                     // The console's run-together units: 30sec, 5min, 1h10min
-                    text: String(entry.durationText || "").replace(/^(\d+) h (\d+)$/, "$1h$2min").replace(/ min$/, "min").replace(/ s$/, "sec")
+                    text: api.language.tr((String(entry.durationText || "").replace(/^(\d+) h (\d+)$/, "$1h$2min").replace(/ min$/, "min").replace(/ s$/, "sec")), api.language.revision)
                     color: Theme.onArt
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -372,7 +372,7 @@ FocusScope {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Theme.dp(Theme.hintBarHeight) + Theme.dp(12)
             anchors.horizontalCenter: parent.horizontalCenter
-            text: page.current ? page.current.gameTitle + " · " + page.current.dateText : ""
+            text: api.language.tr((page.current ? page.current.gameTitle + " · " + page.current.dateText : ""), api.language.revision)
             color: Theme.onArt
         }
 

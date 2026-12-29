@@ -37,7 +37,7 @@ Kit.GameSettingsPage {
             x: Theme.dp(Theme.paneX)
             y: Theme.dp(Theme.topBarHeight + 33)
             width: parent.width - x - Theme.dp(Theme.paneRight)
-            text: page.sections.length > 0 ? page.sections[Math.min(page.section, page.sections.length - 1)].label : ""
+            text: api.language.tr((page.sections.length > 0 ? page.sections[Math.min(page.section, page.sections.length - 1)].label : ""), api.language.revision)
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontTitle)
             font.weight: Font.Bold

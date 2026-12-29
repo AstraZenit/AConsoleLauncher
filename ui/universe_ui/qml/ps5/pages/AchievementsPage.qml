@@ -202,7 +202,7 @@ FocusScope {
         x: Theme.dp(Theme.edge)
         y: header.height + Theme.dp(6)
         visible: page.store.total > 0
-        text: page.store.unlocked + "/" + page.store.total + "  ·  " + page.progress + "%"
+        text: api.language.tr((page.store.unlocked + "/" + page.store.total + "  ·  " + page.progress + "%"), api.language.revision)
         font.pixelSize: Theme.sp(36)
     }
 
@@ -238,7 +238,7 @@ FocusScope {
         visible: page.rows.length === 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        text: page.store.loading ? "Asking the store…" : page.store.error !== "" ? page.store.error : "This game lists no trophies."
+        text: api.language.tr((page.store.loading ? "Asking the store…" : page.store.error !== "" ? page.store.error : "This game lists no trophies."), api.language.revision)
         color: page.store.failed ? Theme.danger : Theme.textMuted
     }
 

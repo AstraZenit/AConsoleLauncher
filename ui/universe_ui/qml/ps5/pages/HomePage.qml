@@ -139,14 +139,13 @@ FocusScope {
                 });
             }
         }
-        // An empty library: a game file of this machine, first on the row, as Switch 2's disc.
-        if (api.allGames.count === 0)
-            out.push({
-                kind: "add",
-                label: "Add a Game",
-                tagline: "A game file or a ROM folder on this machine",
-                action: "Add a Game"
-            });
+        // Add a game is always on the row: a file of this machine, or an import from Steam, Faugus or Lutris.
+        out.push({
+            kind: "add",
+            label: "Add a Game",
+            tagline: "A game file, or import from Steam, Faugus or Lutris",
+            action: "Add a Game"
+        });
         var guest = guestId !== "" && !ids[guestId] ? api.allGames.byId(guestId) : null;
         if (guest)
             out.splice(1, 0, {
@@ -718,7 +717,7 @@ FocusScope {
             Sound.play("edge");
             return;
         }
-        Sound.play("tick");
+        Sound.play("change-space");
         tab = t;
         if (zone !== "bar")
             zone = "rail";
@@ -1041,7 +1040,7 @@ FocusScope {
             } else if (api.keys.isFilters(event)) {
                 if (currentGame && !currentGame.installing) {
                     currentGame.favorite = !currentGame.favorite;
-                    Sound.play("select");
+                    Sound.play(currentGame.favorite ? "switch-on" : "switch-off");
                     shell.showToast(currentGame.favorite ? "Added " + currentGame.title + " to Favourites" : "Removed " + currentGame.title + " from Favourites");
                 } else
                     Sound.play("edge");
@@ -1493,7 +1492,7 @@ FocusScope {
             x: Theme.dp(Theme.edge)
             y: Theme.dp(Theme.headerY) - height / 2
             width: parent.width - x - Theme.dp(Theme.columnRight)
-            text: page.rested ? (page.rested.game ? page.rested.game.title : page.rested.label || "") : ""
+            text: api.language.tr((page.rested ? (page.rested.game ? page.rested.game.title : page.rested.label || "") : ""), api.language.revision)
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)

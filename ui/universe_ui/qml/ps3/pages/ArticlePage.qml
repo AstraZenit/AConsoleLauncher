@@ -301,7 +301,7 @@ FocusScope {
     Label {
         anchors.centerIn: parent
         visible: page.row === null && page.asked && !page.store.loading
-        text: "This entry is gone."
+        text: api.language.tr(("This entry is gone."), api.language.revision)
         color: Theme.textSecondary
     }
 
@@ -341,7 +341,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: !page.row ? "" : page.pending ? "Writing the entry…" : page.row.state === "none" ? "No entry yet" : page.row.title
+                    text: api.language.tr((!page.row ? "" : page.pending ? "Writing the entry…" : page.row.state === "none" ? "No entry yet" : page.row.title), api.language.revision)
                     wrapMode: Text.WordWrap
                     maximumLineCount: 3
                     font.pixelSize: Theme.sp(Theme.fontHead)
@@ -350,7 +350,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: page.row ? [page.row.dateText, page.row.durationText, page.row.provider].filter(Boolean).join("   ") : ""
+                    text: api.language.tr((page.row ? [page.row.dateText, page.row.durationText, page.row.provider].filter(Boolean).join("   ") : ""), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -360,7 +360,7 @@ FocusScope {
                 width: parent.width
                 visible: text !== ""
                 horizontalAlignment: Text.AlignHCenter
-                text: page.note
+                text: api.language.tr((page.note), api.language.revision)
                 color: page.row && page.row.state === "failed" ? Theme.danger : Theme.textSecondary
                 wrapMode: Text.WordWrap
                 lineHeight: 1.3
@@ -373,7 +373,7 @@ FocusScope {
                     required property string modelData
 
                     width: body.width
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     textFormat: Text.MarkdownText
                     wrapMode: Text.WordWrap
                     lineHeight: 1.2
@@ -386,14 +386,14 @@ FocusScope {
                 visible: page.row !== null && page.row.next_up !== ""
 
                 Label {
-                    text: "Next up"
+                    text: api.language.tr(("Next up"), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
 
                 Label {
                     width: parent.width
-                    text: page.row ? page.row.next_up : ""
+                    text: api.language.tr((page.row ? page.row.next_up : ""), api.language.revision)
                     textFormat: Text.MarkdownText
                     wrapMode: Text.WordWrap
                     lineHeight: 1.2
@@ -428,7 +428,7 @@ FocusScope {
                     x: Theme.dp(Theme.gameW) + Theme.dp(40)
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, parent.width - x)
-                    text: "Play Recording" + (page.row && page.row.durationText ? "   " + page.row.durationText : "")
+                    text: api.language.tr(("Play Recording" + (page.row && page.row.durationText ? "   " + page.row.durationText : "")), api.language.revision)
                     color: recording.here ? Theme.text : Theme.textSecondary
                     font.pixelSize: Theme.sp(recording.here ? Theme.fontTitle : Theme.fontRow)
                 }

@@ -219,6 +219,26 @@ pub struct EnvDiff {
     pub changed: Vec<String>,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct Candidate {
+    pub id: String,
+    pub title: String,
+    pub in_library: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ImportOptions {
+    pub launch: bool,
+    pub playtime: bool,
+    pub artwork: bool,
+}
+
+impl Default for ImportOptions {
+    fn default() -> Self {
+        ImportOptions { launch: true, playtime: true, artwork: true }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Default)]
 pub struct Report {
     pub runners: Vec<RunnerHint>,
@@ -252,16 +272,101 @@ const TOGGLE_ENV: &[(&str, bool, Switch)] = &[
     ("PROTON_USE_OPTISCALER", true, |l, on| l.optiscaler = Some(on)),
 ];
 
-fn lift_toggles(launch: &mut crate::game::Launch) {
+fn truthy(s: &str) -> bool {
+    !matches!(s.trim().to_ascii_lowercase().as_str(), "" | "0" | "false" | "off" | "no")
+}
+
+pub(crate) fn lift_toggles(launch: &mut crate::game::Launch) {
     for (var, when_set, set) in TOGGLE_ENV {
         let Some(v) = launch.env.remove(*var) else { continue };
         let on = !matches!(v.trim(), "" | "0");
         set(launch, if on { *when_set } else { !*when_set });
     }
+    // Universe's post-processing/frame-generation toggles: the importer turns raw Faugus/Lutris/Steam variables into
+    // the launch checks the editor shows instead of keeping them as opaque environment entries.
+    let enable_vk = launch.env.remove("ENABLE_VKBASALT");
+    let disable_vk = launch.env.remove("DISABLE_VKBASALT");
+    if let Some(v) = enable_vk {
+        launch.vkbasalt = Some(truthy(&v));
+    } else if let Some(v) = disable_vk {
+        launch.vkbasalt = Some(!truthy(&v));
+    }
+    if let Some(v) = launch.env.remove("MAKO_PROFILE") {
+        let profile = v.trim().to_string();
+        if !profile.is_empty() {
+            launch.mako = Some(true);
+            launch.mako_profile = profile;
+        }
+    }
+    if let Some(v) = launch.env.remove("MANGOHUD") {
+        launch.mangohud = Some(truthy(&v));
+    }
+    if !launch.wrapper.is_empty() {
+        if let Ok(words) = shell_words::split(&launch.wrapper) {
+            let is_mako = |w: &str| Path::new(w.trim_matches('"')).file_name().is_some_and(|n| n == "mako-launch");
+            if words.iter().any(|w| is_mako(w)) {
+                launch.mako = Some(true);
+                let kept: Vec<String> = words.into_iter().filter(|w| !is_mako(w)).collect();
+                launch.wrapper = shell_words::join(&kept);
+            }
+        }
+    }
+}
+
+/// Lifts the imported env/wrapper into Universe's fields, returning a copy of the lifted launch fields.
+pub(crate) fn lift_import(env: &mut BTreeMap<String, String>, wrapper: &mut String) -> crate::game::Launch {
+    let mut tmp = crate::game::Launch { env: std::mem::take(env), wrapper: std::mem::take(wrapper), ..Default::default() };
+    lift_toggles(&mut tmp);
+    *env = std::mem::take(&mut tmp.env);
+    *wrapper = std::mem::take(&mut tmp.wrapper);
+    tmp
+}
+
+/// Copies the fields `lift_import` set into a game, without touching fields the import did not carry.
+pub(crate) fn adopt_lifts(dst: &mut crate::game::Launch, src: &crate::game::Launch) -> bool {
+    let mut changed = false;
+    macro_rules! lift {
+        ($($f:ident),* $(,)?) => {$(
+            if src.$f.is_some() && dst.$f != src.$f {
+                dst.$f = src.$f.clone();
+                changed = true;
+            }
+        )*};
+    }
+    lift!(esync, fsync, ntsync, wayland, hdr, dlss_upgrade, fsr4_upgrade, xess_upgrade, optiscaler, vkbasalt, mako, mangohud);
+    if !src.mako_profile.is_empty() && dst.mako_profile != src.mako_profile {
+        dst.mako_profile = src.mako_profile.clone();
+        changed = true;
+    }
+    changed
+}
+
+/// Clears the optional launch settings of an imported game while keeping what is needed to launch it.
+pub(crate) fn strip_launch(launch: &mut crate::game::Launch) {
+    launch.args.clear();
+    launch.env.clear();
+    launch.wrapper.clear();
+    launch.pre_command.clear();
+    launch.post_command.clear();
+    launch.dll_overrides.clear();
+    launch.vkbasalt = None;
+    launch.mako = None;
+    launch.mako_profile.clear();
+    launch.mangohud = None;
+    launch.gamescope = None;
+    launch.gamescope_args.clear();
+    launch.gamescope_resolution.clear();
+    launch.gamescope_refresh.clear();
+    launch.gamescope_scaler.clear();
+    launch.gamescope_filter.clear();
+    launch.gamescope_sharpness = None;
+    launch.gamescope_adaptive_sync = None;
+    launch.fps_limit.clear();
+    launch.sony_pad.clear();
 }
 
 /// Wine takes `WINEDLLOVERRIDES=a=n,b;c=b`; keys lose a `.dll`, which Wine does not need and a dotted key cannot carry.
-fn parse_dll_overrides(s: &str) -> BTreeMap<String, String> {
+pub(crate) fn parse_dll_overrides(s: &str) -> BTreeMap<String, String> {
     s.split(';')
         .filter_map(|part| {
             let (k, v) = part.split_once('=')?;
@@ -425,7 +530,33 @@ pub fn pending() -> crate::Result<Vec<String>> {
         .collect())
 }
 
+/// Every installed Lutris game and whether it is already in the library, for the import picker.
+pub fn candidates() -> crate::Result<Vec<Candidate>> {
+    let lutris_dir = config_dir();
+    let pga = pga_db();
+    if !pga.exists() {
+        return Err(crate::Error::NotFound(format!("{}", pga.display())));
+    }
+    let runners_dir = data_dir().join("runners/wine");
+    let global_env = lutris_global_env(&lutris_dir);
+    let mut out = Vec::new();
+    for p in read_pga(&pga)? {
+        if p.name.trim().is_empty() {
+            continue;
+        }
+        let imp = convert(&p, &lutris_dir, &runners_dir, &global_env);
+        let id = imp.game.id.clone();
+        out.push(Candidate { title: imp.game.title.clone(), in_library: imp.game.toml_path().exists(), id });
+    }
+    out.sort_by_key(|a| a.title.to_lowercase());
+    Ok(out)
+}
+
 pub fn import(config: &Config, apply: bool) -> crate::Result<Report> {
+    import_with(config, apply, None, ImportOptions::default())
+}
+
+pub fn import_with(config: &Config, apply: bool, ids: Option<&[String]>, opts: ImportOptions) -> crate::Result<Report> {
     let lutris_dir = config_dir();
     let pga = pga_db();
     if !pga.exists() {
@@ -439,7 +570,13 @@ pub fn import(config: &Config, apply: bool) -> crate::Result<Report> {
         if p.name.trim().is_empty() {
             continue;
         }
-        let imp = convert(&p, &lutris_dir, &runners_dir, &global_env);
+        let mut imp = convert(&p, &lutris_dir, &runners_dir, &global_env);
+        if ids.is_some_and(|list| !list.is_empty() && !list.contains(&imp.game.id)) {
+            continue;
+        }
+        if !opts.launch {
+            strip_launch(&mut imp.game.launch);
+        }
         let toml_path = imp.game.toml_path();
         let existed = toml_path.exists();
         let game = if existed {
@@ -469,7 +606,7 @@ pub fn import(config: &Config, apply: bool) -> crate::Result<Report> {
         }
         crate::recording::import_existing(&game, &config.recordings_root())?;
         let sessions = sessions::read(&game.sessions_path())?;
-        if !sessions.iter().any(|s| s.source == "import-lutris") && imp.playtime_h > 0.0 {
+        if opts.playtime && !sessions.iter().any(|s| s.source == "import-lutris") && imp.playtime_h > 0.0 {
             let covered: u64 = sessions.iter().filter(|s| s.source == "import-recording").map(|s| s.duration_s).sum();
             let total = (imp.playtime_h * 3600.0).round() as u64;
             let remainder = total.saturating_sub(covered);

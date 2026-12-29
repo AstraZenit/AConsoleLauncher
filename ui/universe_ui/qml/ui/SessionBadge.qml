@@ -57,7 +57,7 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: (badge.session && badge.session.title ? badge.session.title : "") + " · " + Format.clockTime(badge.elapsed)
+            text: api.language.tr(((badge.session && badge.session.title ? badge.session.title : "") + " · " + Format.clockTime(badge.elapsed)), api.language.revision)
             color: badge.focused ? Theme.onLight : Theme.text
             font.family: Theme.sans
             font.weight: Font.Medium

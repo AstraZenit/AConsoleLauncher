@@ -55,6 +55,7 @@ SKIPPED_LAUNCH_TYPES = ("server", "editor", "config", "manual", "vr", "othervr",
 # Bytes between an app's size field and its KeyValues, by appinfo.vdf version: 28 added a second SHA-1, 29 a string table for the keys.
 APPINFO_BODY = {0x07564427: 40, 0x07564428: 60, 0x07564429: 60}
 APPINFO_STRING_TABLE = 0x07564429
+APPINFO_SHARD = 0x0756442A
 # SteamPlay 2.0 Manifests: its appinfo names Valve's compat tools (by app id) and the tool Valve picks for some games.
 STEAM_PLAY_APP = "891390"
 CLIENT_ENV = (
@@ -242,18 +243,27 @@ def kv_file(path):
 
 class AppInfo:
     def __init__(self, path):
-        self.offsets = {}
-        self.strings = None
-        self.buf = b""
+        self.offsets: dict[str, int] = {}
+        self.strings: list[str] | None = None
+        self.buf: mmap.mmap | bytes = b""
+        self.entries: dict[str, tuple[int, int]] = {}
+        self.buffers: list[mmap.mmap | bytes] = []
+        self.tables: list[list[str] | None] = []
+        path = Path(path)
         try:
+            if path.is_dir():
+                self.index_shards(path)
+                return
             with open(path, "rb") as f:
                 self.buf = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
         except (OSError, ValueError):
             return
+        self.buffers = [self.buf]
         try:
             self.index(path)
         except (ValueError, IndexError, struct.error) as exc:
             log(f"{path}: {exc}")
+        self.tables = [self.strings]
 
     def index(self, path):
         buf = self.buf
@@ -276,15 +286,49 @@ class AppInfo:
             appid, size = struct.unpack_from("<II", buf, pos)
             if appid == 0:
                 break
-            self.offsets[str(appid)] = pos + 8 + body
+            offset = pos + 8 + body
+            self.offsets[str(appid)] = offset
+            self.entries[str(appid)] = (0, offset)
             pos += 8 + size
 
+    # Steam 42+ splits appinfo.vdf into appcache/appinfo/appinfo_NN.vdf shards: each holds an index of app ids,
+    # a string table for the keys of its binary KeyValues, and the entries themselves.
+    def index_shards(self, folder):
+        for path in sorted(folder.glob("appinfo_*.vdf")):
+            try:
+                with open(path, "rb") as f:
+                    buf = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+                magic, _universe, _shard, _shards, apps, index_size, str_count, str_size = struct.unpack_from("<8I", buf, 0)
+                if magic != APPINFO_SHARD:
+                    log(f"{path}: unknown appinfo version {magic:#x}")
+                    continue
+                table = 44 + index_size
+                pos = table
+                strings = []
+                for _ in range(str_count):
+                    text, pos = c_string(buf, pos)
+                    strings.append(text)
+                data = table + str_size
+                at = 44
+                for _ in range(apps):
+                    appid, data_offset, _data_size, summary = struct.unpack_from("<4I", buf, at)
+                    offset = data + data_offset + 20  # the binary VDF follows its SHA-1
+                    shard = len(self.buffers)
+                    self.entries[str(appid)] = (shard, offset)
+                    self.offsets[str(appid)] = offset
+                    at += 16 + summary
+                self.buffers.append(buf)
+                self.tables.append(strings)
+            except (OSError, ValueError, IndexError, struct.error) as exc:
+                log(f"{path}: {exc}")
+
     def get(self, appid):
-        offset = self.offsets.get(str(appid))
-        if offset is None:
+        found = self.entries.get(str(appid))
+        if found is None:
             return {}
+        shard, offset = found
         try:
-            data, _ = kv_read(self.buf, offset, self.strings)
+            data, _ = kv_read(self.buffers[shard], offset, self.tables[shard])
         except (ValueError, IndexError, struct.error) as exc:
             log(f"appinfo {appid}: {exc}")
             return {}
@@ -311,6 +355,9 @@ def steam_root(settings):
 
 
 def appinfo_of(root):
+    shards = root / "appcache" / "appinfo"
+    if shards.is_dir():
+        return AppInfo(shards)
     return AppInfo(root / "appcache" / "appinfo.vdf")
 
 
@@ -389,16 +436,112 @@ def compat_mapping(root):
     return dig(config, "InstallConfigStore", "Software", "Valve", "Steam", "CompatToolMapping") or {}
 
 
+# Steam keeps a game's launch options in the signed-in user's localconfig.vdf, and in older installs in config.vdf.
+def localconfig_files(root):
+    active = signed_in_user(root)
+    if active:
+        file = root / "userdata" / active["account"] / "config" / "localconfig.vdf"
+        return [file] if file.is_file() else []
+    userdata = root / "userdata"
+    if not userdata.is_dir():
+        return []
+    others = []
+    for folder in userdata.iterdir():
+        file = folder / "config" / "localconfig.vdf"
+        if folder.name != "anonymous" and file.is_file():
+            others.append((file.stat().st_mtime, file))
+    return [file for _, file in sorted(others, reverse=True)]
+
+
+def launch_options(root):
+    """Every game's LaunchOptions string, the signed-in user's first, then config.vdf's older copy."""
+    found, seen = {}, set()
+    for file in localconfig_files(root):
+        doc = vdf_file(file) or {}
+        for keys in (
+            ("UserLocalConfigStore", "Software", "Valve", "Steam", "apps"),
+            ("UserLocalConfigStore", "apps"),
+            ("Software", "Valve", "Steam", "apps"),
+            ("apps",),
+        ):
+            apps = dig(doc, *keys)
+            if not isinstance(apps, dict):
+                continue
+            for appid, conf in apps.items():
+                if not isinstance(conf, dict) or appid in seen:
+                    continue
+                options = get(conf, "LaunchOptions")
+                if isinstance(options, str) and options.strip():
+                    found[str(appid)] = options
+                    seen.add(appid)
+    config = vdf_file(root / "config" / "config.vdf") or {}
+    legacy = dig(config, "InstallConfigStore", "Software", "Valve", "Steam", "apps")
+    if isinstance(legacy, dict):
+        for appid, conf in legacy.items():
+            options = get(conf, "LaunchOptions") if isinstance(conf, dict) else None
+            if str(appid) not in found and isinstance(options, str) and options.strip():
+                found[str(appid)] = options
+    return found
+
+
+# Steam's launch options: leading VAR=value words become the game's environment, the rest before %command% its wrapper,
+# and what follows %command% its arguments. Without %command% Steam appends the whole line as arguments.
+ASSIGNMENT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", re.DOTALL)
+
+
+def parse_launch_options(text):
+    try:
+        words = shlex.split(text, posix=True)
+    except ValueError as exc:
+        log(f"launch options ignored: {exc}")
+        return {}
+    if not words:
+        return {}
+    if "%command%" in words:
+        at = words.index("%command%")
+        before, after = words[:at], words[at + 1 :]
+    else:
+        before, after = [], words
+    env, i = {}, 0
+    while i < len(before):
+        match = ASSIGNMENT.match(before[i])
+        if match is None:
+            break
+        env[match.group(1)] = match.group(2)
+        i += 1
+    out = {}
+    if env:
+        out["env"] = env
+    if before[i:]:
+        out["wrapper"] = shlex.join(before[i:])
+    if after:
+        out["args"] = after
+    return out
+
+
+def compat_tool_dirs(root):
+    dirs = [root / "compatibilitytools.d"]
+    extra = os.environ.get("STEAM_EXTRA_COMPAT_TOOLS_PATHS", "")
+    dirs += [Path(path) for path in extra.split(os.pathsep) if path]
+    dirs += [
+        Path("/usr/share/steam/compatibilitytools.d"),
+        Path("/usr/local/share/steam/compatibilitytools.d"),
+        Path("/usr/lib/steam/compatibilitytools.d"),
+    ]
+    return dirs
+
+
 def tool_folder(root, appinfo, name):
     tools, _ = appinfo.steam_play
     for tool_name, tool in tools.items():
         if name == tool_name or name in (alias.strip() for alias in str(get(tool, "aliases") or "").split(",")):
             found = find_manifest(root, str(get(tool, "appid") or ""))
             return folder_of(*found) if found and installed(found[1]) else None
-    for manifest in sorted((root / "compatibilitytools.d").glob("*/compatibilitytool.vdf")):
-        tool = dig(vdf_file(manifest), "compatibilitytools", "compat_tools", name)
-        if isinstance(tool, dict):
-            return manifest.parent / str(get(tool, "install_path") or ".")
+    for folder in compat_tool_dirs(root):
+        for manifest in sorted(folder.glob("*/compatibilitytool.vdf")):
+            tool = dig(vdf_file(manifest), "compatibilitytools", "compat_tools", name)
+            if isinstance(tool, dict):
+                return manifest.parent / str(get(tool, "install_path") or ".")
     return None
 
 
@@ -409,6 +552,99 @@ def steam_proton(root, appinfo, appid):
     name = get(get(mapping, appid), "name") or get(get(picks, appid), "tool") or get(get(mapping, "0"), "name")
     folder = tool_folder(root, appinfo, str(name)) if name else None
     return folder if folder is not None and (folder / "proton").is_file() else None
+
+
+def shortcuts_file(root):
+    active = signed_in_user(root)
+    if active:
+        file = root / "userdata" / active["account"] / "config" / "shortcuts.vdf"
+        return file if file.is_file() else None
+    userdata = root / "userdata"
+    if not userdata.is_dir():
+        return None
+    files = []
+    for folder in userdata.iterdir():
+        file = folder / "config" / "shortcuts.vdf"
+        if folder.name != "anonymous" and file.is_file():
+            files.append((file.stat().st_mtime, file))
+    return max(files)[1] if files else None
+
+
+def shortcuts(root):
+    table = get(kv_file(shortcuts_file(root)) if shortcuts_file(root) else {}, "shortcuts") or {}
+    if not isinstance(table, dict):
+        return []
+    return sorted((entry for entry in table.values() if isinstance(entry, dict)), key=lambda entry: str(get(entry, "AppName") or "").casefold())
+
+
+def unquote_path(value):
+    text = str(value or "").strip()
+    if text.startswith('"'):
+        end = text.find('"', 1)
+        return text[1:end] if end > 0 else text[1:]
+    return text.rstrip('"')
+
+
+def shortcut_id(entry, exe):
+    value = get(entry, "appid")
+    if isinstance(value, (int, str)):
+        try:
+            return str(int(value) & 0xFFFFFFFF)
+        except ValueError:
+            pass
+    if not exe:
+        return ""
+    crc = 0xFFFFFFFF
+    for byte in f'"{exe}"{get(entry, "AppName") or ""}'.encode("utf-8", "replace"):
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc >> 1) ^ (0xEDB88320 if crc & 1 else 0)
+    return str((~crc & 0xFFFFFFFF) | 0x80000000)
+
+
+# Non-Steam shortcuts in Steam's shortcuts.vdf: a program, its working folder, launch options and the compat tool picked
+# for its shortcut id. They run native when the target is not a Windows program, else in Steam's compatdata prefix.
+def shortcut_event(settings, root, appinfo, entry, options):
+    title = str(get(entry, "AppName") or "").strip()
+    exe = unquote_path(get(entry, "Exe"))
+    if not title or not exe:
+        return
+    path = Path(exe)
+    if not path.is_file():
+        log(f"{title}: {path} is gone, skipped")
+        return
+    appid = shortcut_id(entry, exe)
+    if not appid:
+        return
+    windows = path.suffix.lower() in (".exe", ".bat", ".msi", ".com")
+    shared = settings["shared_prefix"] and windows
+    proton = steam_proton(root, appinfo, appid) if shared else None
+    prefix = None
+    if shared:
+        found = next((lib / "steamapps" / "compatdata" / appid for lib in libraries(root) if (lib / "steamapps" / "compatdata" / appid).is_dir()), None)
+        prefix = str(found or root / "steamapps" / "compatdata" / appid)
+    launch = parse_launch_options(options.get(appid) or str(get(entry, "LaunchOptions") or ""))
+    start_dir = unquote_path(get(entry, "StartDir"))
+    if start_dir:
+        launch["working_dir"] = str(Path(start_dir))
+    emit(
+        "game",
+        id=appid,
+        title=title,
+        owned=True,
+        installed=True,
+        dir=str(path.parent),
+        exe=path.name,
+        build=None,
+        dlcs=[],
+        release_year=None,
+        store="steam",
+        umu_id=f"umu-{appid}",
+        **({"runner": "linux"} if not windows else {}),
+        **({"prefix": prefix} if prefix else {}),
+        **({"proton": str(proton)} if proton else {}),
+        **launch,
+    )
 
 
 def is_game(app, title):
@@ -562,15 +798,21 @@ def launch_entry(app, platform, folder):
         oses = oslist(entry)
         return (
             (not oses or platform in oses)
-            and not get(config, "betakey")
             and not get(config, "ownsdlc")
             and str(get(config, "realm") or "").lower() != "steamchina"
             and str(get(entry, "type") or "").lower() not in SKIPPED_LAUNCH_TYPES
         )
 
     def rank(entry):
-        arch = str(get(get(entry, "config") or {}, "osarch") or "")
-        return (resolve(folder, str(get(entry, "executable"))) is not None, str(get(entry, "type") or "").lower() == "default", arch != "32")
+        config = get(entry, "config") or {}
+        arch = str(get(config, "osarch") or "")
+        # A beta-branch entry (Steam's own beta field) is used only when no release entry runs.
+        return (
+            resolve(folder, str(get(entry, "executable"))) is not None,
+            not get(config, "betakey"),
+            str(get(entry, "type") or "").lower() == "default",
+            arch != "32",
+        )
 
     fitting = [entry for entry in launch_entries(app) if fits(entry)]
     return max(fitting, key=rank) if fitting else None
@@ -604,7 +846,7 @@ def release_year(app):
     return None
 
 
-def installed_event(settings, root, appinfo, appid, lib, manifest, owned, title):
+def installed_event(settings, root, appinfo, appid, lib, manifest, owned, title, options=None):
     app = appinfo.get(appid)
     folder = folder_of(lib, manifest)
     platform = platform_of(lib, manifest, app)
@@ -614,6 +856,14 @@ def installed_event(settings, root, appinfo, appid, lib, manifest, owned, title)
         log(f"{title}: no {platform} launch entry names a program in {folder}")
     shared = settings["shared_prefix"] and platform != "linux"
     proton = steam_proton(root, appinfo, appid) if shared else None
+    launch = {}
+    if entry:
+        working_dir = get(entry, "workingdir") or get(get(entry, "config") or {}, "workingdir")
+        if isinstance(working_dir, str) and working_dir:
+            path = Path(working_dir)
+            launch["working_dir"] = str(path if path.is_absolute() else folder / path)
+    options = (launch_options(root) if options is None else options).get(str(appid), "")
+    launch.update(parse_launch_options(options))
     emit(
         "game",
         id=appid,
@@ -633,6 +883,7 @@ def installed_event(settings, root, appinfo, appid, lib, manifest, owned, title)
         **({"runner": "linux"} if platform == "linux" else {}),
         **({"prefix": str(lib / "steamapps" / "compatdata" / appid)} if shared else {}),
         **({"proton": str(proton)} if proton else {}),
+        **launch,
     )
 
 
@@ -662,9 +913,9 @@ def listed_event(appid, title, owned, partial=None):
     )
 
 
-def game_event(settings, root, appinfo, appid, title, owned, found):
+def game_event(settings, root, appinfo, appid, title, owned, found, options=None):
     if found and installed(found[1]) and not files_gone(appinfo, appid, *found):
-        installed_event(settings, root, appinfo, appid, found[0], found[1], owned, title)
+        installed_event(settings, root, appinfo, appid, found[0], found[1], owned, title, options)
     else:
         listed_event(appid, title, owned, partial_fields(*found) if found else None)
 
@@ -745,9 +996,16 @@ def cmd_library(settings, args):
     games = owned_games(saved["key"], saved["steamid"])
     installs = manifests(root)
     appinfo = appinfo_of(root)
+    options = launch_options(root)
+    listed = set()
     for game in sorted(games, key=lambda g: str(g.get("name") or "").casefold()):
         appid = str(game["appid"])
-        game_event(settings, root, appinfo, appid, str(game.get("name") or "").strip() or appid, True, installs.get(appid))
+        listed.add(appid)
+        game_event(settings, root, appinfo, appid, str(game.get("name") or "").strip() or appid, True, installs.get(appid), options)
+    for entry in shortcuts(root):
+        appid = shortcut_id(entry, unquote_path(get(entry, "Exe")))
+        if appid and appid not in listed:
+            shortcut_event(settings, root, appinfo, entry, options)
     emit("done")
 
 
@@ -772,9 +1030,10 @@ def cmd_search(settings, args):
     user = signed_in_user(root)
     installs = manifests(root)
     appinfo = appinfo_of(root)
+    options = launch_options(root)
     for appid, title in items:
         found = installs.get(appid)
-        game_event(settings, root, appinfo, appid, title, owned_status(appid, found[1] if found else None, user, index), found)
+        game_event(settings, root, appinfo, appid, title, owned_status(appid, found[1] if found else None, user, index), found, options)
     emit("done")
 
 
@@ -873,7 +1132,7 @@ def cmd_install(settings, args):
             unstarted=f"Steam started no install of {title} within {settings['confirm_timeout_s']} s: its window was closed, or is still waiting",
         )
     owned = owned_status(appid, found[1], signed_in_user(root), library_index())
-    installed_event(settings, root, appinfo_of(root), appid, found[0], found[1], owned, title_of(found[1], appid))
+    installed_event(settings, root, appinfo_of(root), appid, found[0], found[1], owned, title_of(found[1], appid), launch_options(root))
     emit("done")
 
 
@@ -931,7 +1190,7 @@ def cmd_update(settings, args):
             unstarted=f"Steam has not started updating {title}: start it from Steam's Downloads",
         )
     owned = owned_status(appid, found[1], signed_in_user(root), library_index())
-    installed_event(settings, root, appinfo_of(root), appid, found[0], found[1], owned, title)
+    installed_event(settings, root, appinfo_of(root), appid, found[0], found[1], owned, title, launch_options(root))
     emit("done")
 
 
@@ -940,15 +1199,18 @@ def cmd_scan(settings, args):
     user = signed_in_user(root)
     index = library_index()
     appinfo = appinfo_of(root)
+    options = launch_options(root)
     for appid, lib, manifest, _app in game_manifests(root, appinfo):
         title = title_of(manifest, appid)
         owned = owned_status(appid, manifest, user, index)
         if not installed(manifest):
             listed_event(appid, title, owned, partial_fields(lib, manifest))
         elif not files_gone(appinfo, appid, lib, manifest):
-            installed_event(settings, root, appinfo, appid, lib, manifest, owned, title)
+            installed_event(settings, root, appinfo, appid, lib, manifest, owned, title, options)
         else:
             log(f"{title}: its files are gone from {folder_of(lib, manifest)}, skipped")
+    for entry in shortcuts(root):
+        shortcut_event(settings, root, appinfo, entry, options)
     emit("done")
 
 
@@ -1120,6 +1382,14 @@ def hook_pre_launch(settings):
     lines = []
     if words := launch_arguments(root, appid, "linux" if kind == "linux" else "windows", exe):
         lines.append(f"UNIVERSE_GAME_ARGS={shlex.join(words)}")
+    if kind in ("proton", "wine"):
+        lines.append(f"STEAM_COMPAT_CLIENT_INSTALL_PATH={root}")
+        # umu-run blanks that path before Proton sees it, so the prefix's Steam files are linked above. Proton-CachyOS
+        # also disables lsteamclient for UMU games (even with UMU_USE_STEAM=1); a Steam app still needs it for SteamAPI
+        # to find the running client. The launcher re-enables it last in WINEDLLOVERRIDES. A non-Steam shortcut keeps umu.exe.
+        if find_manifest(root, appid) is not None:
+            lines.append("UMU_USE_STEAM=1")
+            lines.append("UNIVERSE_STEAM_CLIENT=1")
     if kind == "linux":
         lines += [f"SteamAppId={appid}", f"SteamGameId={appid}"]
     if exe and steamstub(exe):

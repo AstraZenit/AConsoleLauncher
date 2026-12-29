@@ -30,7 +30,7 @@ Kit.Shell {
 
     // One sound for a switch, on or off.
     function play(sound) {
-        Sound.play(sound === "deselect" ? "select" : sound);
+        Sound.play(sound === "deselect" ? "switch-off" : sound);
     }
 
     function choose(title, items, done) {
@@ -153,6 +153,7 @@ Kit.Shell {
                 label: api.system.session ? "Log Out" : "Quit Universe",
                 glyph: "exit",
                 act: api.system.session ? "logout" : "quit",
+                sound: api.system.session ? "logout" : "",
                 detail: api.system.steam ? "Back to Steam, whose menu has the power options." : "",
                 gap: can.length > 0
             }
@@ -198,7 +199,7 @@ Kit.Shell {
             api.updateGame(id);
         else if (act === "favourite") {
             g.favorite = !g.favorite;
-            Sound.play("select");
+            Sound.play(g.favorite ? "switch-on" : "switch-off");
             showToast(g.favorite ? "Added " + title + " to Favourites" : "Removed " + title + " from Favourites");
         } else if (act === "remove")
             dialogAsk({
@@ -256,6 +257,13 @@ Kit.Shell {
         target: api.system
         function onRadiosChanged() {
             api.screens.search.sections = Sections.forSearch(api.system);
+        }
+    }
+
+    Connections {
+        target: api.home
+        function onAchievementUnlocked(item) {
+            Sound.play(item && item.grade === "platinum" ? "platinum-trophy" : "trophy");
         }
     }
 

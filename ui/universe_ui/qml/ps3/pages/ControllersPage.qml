@@ -54,7 +54,7 @@ Kit.ControllersPage {
             x: Theme.dp(96)
             y: Theme.dp(72)
             width: Theme.dp(420)
-            text: "Accessory Settings"
+            text: api.language.tr(("Accessory Settings"), api.language.revision)
             wrapMode: Text.WordWrap
             font.pixelSize: Theme.sp(Theme.fontRow)
         }
@@ -115,7 +115,7 @@ Kit.ControllersPage {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: !page.controller.connected
-            text: api.system.bluetooth ? "Connect a controller with a USB cable, or pair one over Bluetooth" : "Connect a controller"
+            text: api.language.tr((api.system.bluetooth ? "Connect a controller with a USB cable, or pair one over Bluetooth" : "Connect a controller"), api.language.revision)
             wrapMode: Text.WordWrap
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -130,7 +130,7 @@ Kit.ControllersPage {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: page.deviceLine(modelData)
+                text: api.language.tr((page.deviceLine(modelData)), api.language.revision)
                 color: modelData.id === page.controller.current ? Theme.text : Theme.textMuted
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -140,7 +140,7 @@ Kit.ControllersPage {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: page.controller.connected && page.learning
-            text: "Press the button on the controller"
+            text: api.language.tr(("Press the button on the controller"), api.language.revision)
             color: Theme.accent
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -151,7 +151,7 @@ Kit.ControllersPage {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             visible: page.controller.connected && !page.learning && page.unknownCode !== ""
-            text: page.unknownCode + " is not one of the pad's buttons yet: learn it from a row"
+            text: api.language.tr((page.unknownCode + " is not one of the pad's buttons yet: learn it from a row"), api.language.revision)
             color: Theme.accent
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -160,7 +160,7 @@ Kit.ControllersPage {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: page.controller.connected && !page.learning && page.unknownCode === "" && page.controller.unboundSlots.length > 0
-            text: "Dashed buttons have no code on this connection: learn them"
+            text: api.language.tr(("Dashed buttons have no code on this connection: learn them"), api.language.revision)
             wrapMode: Text.WordWrap
             color: Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -175,7 +175,7 @@ Kit.ControllersPage {
         visible: page.testing
 
         Label {
-            text: "History"
+            text: api.language.tr(("History"), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -183,7 +183,7 @@ Kit.ControllersPage {
         Label {
             width: parent.width
             visible: page.inputs.length === 0
-            text: page.controller.connected ? "Press anything on the pad" : "Connect a controller"
+            text: api.language.tr((page.controller.connected ? "Press anything on the pad" : "Connect a controller"), api.language.revision)
             wrapMode: Text.WordWrap
             color: Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -220,7 +220,7 @@ Kit.ControllersPage {
                     anchors.right: gap.left
                     anchors.rightMargin: Theme.dp(8)
                     anchors.verticalCenter: parent.verticalCenter
-                    text: entry.modelData.label || ""
+                    text: api.language.tr((entry.modelData.label || ""), api.language.revision)
                     color: entry.ink
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -230,7 +230,7 @@ Kit.ControllersPage {
 
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: entry.timed ? "+" + entry.modelData.dt + " ms" : ""
+                    text: api.language.tr((entry.timed ? "+" + entry.modelData.dt + " ms" : ""), api.language.revision)
                     // A gap under 30 ms is not a human's second press: the pad double-fired.
                     color: entry.timed && entry.modelData.dt < 30 ? Theme.danger : Theme.textMuted
                     font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -249,7 +249,7 @@ Kit.ControllersPage {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: page.walking ? page.step.prompt || "" : ""
+            text: api.language.tr((page.walking ? page.step.prompt || "" : ""), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             font.pixelSize: Theme.sp(Theme.fontHead)
@@ -258,7 +258,7 @@ Kit.ControllersPage {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: page.walking && page.step.index !== undefined ? "Step " + page.step.index + " of " + page.step.count + " · skipped in " + page.step.seconds + " s" : ""
+            text: api.language.tr((page.walking && page.step.index !== undefined ? "Step " + page.step.index + " of " + page.step.count + " · skipped in " + page.step.seconds + " s" : ""), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
@@ -288,7 +288,7 @@ Kit.ControllersPage {
                     required property var modelData
 
                     visible: modelData.action !== "Left" || page.step.back === true
-                    text: modelData.label
+                    text: api.language.tr((modelData.label), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontSmall)
 
                     Kit.Touch {

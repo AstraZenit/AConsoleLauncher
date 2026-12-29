@@ -322,7 +322,7 @@ Kit.Shell {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: (root.session && root.session.title ? root.session.title : "") + " · " + Math.max(1, Math.floor(chip.elapsed / 60)) + " min"
+                text: api.language.tr(((root.session && root.session.title ? root.session.title : "") + " · " + Math.max(1, Math.floor(chip.elapsed / 60)) + " min"), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontTiny)
             }
         }

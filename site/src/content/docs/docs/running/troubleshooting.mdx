@@ -25,20 +25,24 @@ The screen says why. Fix it, then pick **Try again**.
 
 **Start with default settings** keeps your old settings file aside. `universe doctor` runs System check from a terminal.
 
+If starting a game says **Universe's own executable … is missing or not executable**, rebuild or reinstall Universe, or point **UNIVERSE_BIN** at its `universe` CLI.
+
 ## Game fixes
 
 Open **Game settings** › **Proton** from the game's menu. Press **Y** to show every row.
 Change one thing at a time.
 
 1. Check **umu id**, which picks the game's automatic fixes. Or set **Steam app id**.
-2. Try another Proton build.
+2. Try another Proton build. For a Steam game that says SteamAPI failed to initialize, prefer the current system **proton-cachyos-slr** build and keep Steam open.
 3. Under **Sync**, turn off **NTSync**, then **Esync** and **Fsync**.
 4. Turn off **Wayland**, for desktop play.
 5. Add a **DLL override**, such as `dxgi.dll` with `n,b`, or a runtime.
 6. Turn off upscaling: **DLSS**, **FSR 4**, **XeSS** upgrades or **OptiScaler**.
 7. Reset the prefix, last.
 
-PlayStation pad does nothing? Change **PlayStation controller** to **as an Xbox pad**.
+PlayStation pad does nothing, or shows Xbox glyphs? By default **Controller mode** is **native**, so the game reads the pad directly as it is. If the game only reads Xbox pads, open **Game settings** › **Proton**, turn on **Y** to show every row and change **Controller mode** to **as an Xbox pad** (or **DualSense as DualShock 4 (DualSense = DualShock 4)**); **auto** picks from the game's Steam page for you.
+
+Steam Input can also leave a virtual Xbox pad in Wine that receives no input when Steam does not see the game's window; Universe turns that pad off for Proton games outside Game Mode (`PROTON_NO_STEAMINPUT=1`), and on Proton builds without GE-Proton's PlayStation switches it uses SDL input (`PROTON_PREFER_SDL=1`) for **as an Xbox pad** and **DualSense as DualShock 4**. For a game that needs Steam Input (for example GGST launched with Steam Input), set **Controller mode** to **Steam Input**. Restart Universe after updating it so a launch picks up the new settings.
 
 Wrong version shown? Set **Installed version** in Game settings.
 

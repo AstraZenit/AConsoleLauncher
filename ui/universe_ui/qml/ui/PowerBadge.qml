@@ -106,7 +106,7 @@ Row {
                 anchors.verticalCenterOffset: -badge.size * 0.36
                 leftPadding: badge.size * 0.08
                 visible: badge.players && modelData.player > 0
-                text: modelData.player
+                text: api.language.tr((modelData.player), api.language.revision)
                 color: source.ink
                 font.family: badge.fontFamily
                 font.weight: Font.Bold
@@ -116,7 +116,7 @@ Row {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 leftPadding: Theme.dp(7)
-                text: modelData.percent + "%"
+                text: api.language.tr((modelData.percent + "%"), api.language.revision)
                 color: source.ink
                 font.family: badge.fontFamily
                 font.weight: badge.fontWeight

@@ -39,7 +39,7 @@ Item {
 
         anchors.bottom: parent.bottom
         width: root.titleWidth
-        text: root.game ? root.game.title : ""
+        text: api.language.tr((root.game ? root.game.title : ""), api.language.revision)
         color: Theme.text
         font.family: Theme.sans
         font.weight: Font.Bold

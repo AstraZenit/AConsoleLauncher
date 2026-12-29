@@ -224,6 +224,9 @@ impl Units {
                 assert!(sd.may_start, "a test starts {} on the developer's own systemd: hand it a stand-in", spec.name);
                 // The manager looks a bare name up on its own compile-time path only.
                 let program = crate::runners::on_path(&spec.program).ok_or_else(|| Error::NotFound(format!("{}: not on PATH", spec.program)))?;
+                if let Some(post) = spec.stop_post.first().filter(|p| crate::runners::on_path(p).is_none()) {
+                    return Err(Error::NotFound(format!("{}: ExecStopPost program not found: {post}", spec.name)));
+                }
                 let name = qualified(&spec.name);
                 let props = unit_properties(spec, &program);
                 let manager = sd.manager().await?;
@@ -903,6 +906,15 @@ mod cgroup {
         ) -> zbus::fdo::Result<zbus::OwnedObjectPath> {
             Err(zbus::fdo::Error::PropertyReadOnly("Cannot set property ExitType, or unknown property.".into()))
         }
+    }
+
+    #[tokio::test]
+    async fn a_stop_post_program_that_is_gone_is_refused_before_systemd_sees_it() {
+        let Some(bus) = Bus::start() else { return };
+        let spec =
+            UnitSpec { name: UNIT.into(), program: "sh".into(), stop_post: vec!["/no/such/universe".into(), "session-end".into()], ..Default::default() };
+        let said = Units::Systemd(Systemd::on(bus.connect().await)).start(&spec).await;
+        assert!(matches!(&said, Err(Error::NotFound(m)) if m.contains("/no/such/universe")), "{said:?}");
     }
 
     #[tokio::test]

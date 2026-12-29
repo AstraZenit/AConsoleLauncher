@@ -249,6 +249,21 @@ class ArtworkForm(AsyncScreen):
 
         self._run(lambda: self._client.mediaSetSlot(game_id, slot, path), done)
 
+    @Slot(str)
+    def useGameIcon(self, slot):
+        if slot != "square":
+            return
+        game_id = self._game_id
+        label = SLOT_LABELS.get(slot, slot)
+
+        def done(placed, error):
+            if not placed:
+                return
+            self.applied.emit(slot)
+            self.message.emit(f"{label} picked for {self._title}: game icon")
+
+        self._run(lambda: self._client.mediaSetSquareIcon(game_id), done)
+
     @Slot(str, result=bool)
     def removeOverride(self, slot):
         label = SLOT_LABELS.get(slot, slot)

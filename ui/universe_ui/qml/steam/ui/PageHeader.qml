@@ -36,7 +36,7 @@ Item {
 
         Label {
             visible: header.subtitle !== ""
-            text: header.subtitle.toUpperCase()
+            text: api.language.tr((header.subtitle.toUpperCase()), api.language.revision)
             color: Theme.textMuted
             font.pixelSize: Theme.sp(Theme.fontTiny)
             font.weight: Font.ExtraBold
@@ -45,7 +45,7 @@ Item {
 
         Label {
             width: Math.min(implicitWidth, header.width - titles.x - Theme.dp(Theme.edgeMargin))
-            text: header.title
+            text: api.language.tr((header.title), api.language.revision)
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontTitle)
             font.weight: Font.Bold
@@ -58,7 +58,7 @@ Item {
         anchors.bottom: titles.bottom
         anchors.bottomMargin: Theme.dp(6)
         width: Math.max(0, Math.min(implicitWidth, header.width - anchors.rightMargin - titles.x - titles.width - Theme.dp(40)))
-        text: header.trailing
+        text: api.language.tr((header.trailing), api.language.revision)
         color: Theme.textMuted
         elide: Text.ElideMiddle
         fontSizeMode: Text.HorizontalFit

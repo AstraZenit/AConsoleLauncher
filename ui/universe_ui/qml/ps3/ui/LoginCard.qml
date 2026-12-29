@@ -30,7 +30,7 @@ Column {
         objectName: "scanLine"
         width: parent.width
         visible: card.url !== ""
-        text: card.link ? "Scan to read its source on your phone" : "Scan to sign in on your phone"
+        text: api.language.tr((card.link ? "Scan to read its source on your phone" : "Scan to sign in on your phone"), api.language.revision)
         wrapMode: Text.WordWrap
     }
 
@@ -53,7 +53,7 @@ Column {
     Label {
         width: parent.width
         visible: !card.link
-        text: card.url
+        text: api.language.tr((card.url), api.language.revision)
         color: Theme.textSecondary
         wrapMode: Text.WrapAnywhere
         maximumLineCount: 4
@@ -63,7 +63,7 @@ Column {
     Label {
         width: parent.width
         visible: !card.link
-        text: card.login.status
+        text: api.language.tr((card.login.status), api.language.revision)
         wrapMode: Text.WordWrap
         font.pixelSize: Theme.sp(Theme.fontSmall)
     }

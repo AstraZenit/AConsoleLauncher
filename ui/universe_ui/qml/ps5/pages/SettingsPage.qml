@@ -4,6 +4,9 @@ import "../sound"
 import "../ui"
 import "../../ui/Accessibility.js" as Accessibility
 import "../../ui/Controls.js" as Controls
+import "../../ui/Graphics.js" as Graphics
+import "../../ui/Language.js" as Language
+import "../../ui/Volumes.js" as Volumes
 import "../../core/Format.js" as Format
 import "../../kit/Details.js" as Details
 import "../../kit/Forms.js" as Forms
@@ -525,7 +528,7 @@ FocusScope {
                     detail: ""
                 };
             });
-            return outs.length > 0 ? outs : [
+            return Volumes.rows(api.sound).concat(outs.length > 0 ? outs : [
                 {
                     label: "No output found",
                     type: "info",
@@ -533,8 +536,12 @@ FocusScope {
                     display: "PipeWire lists none",
                     detail: ""
                 }
-            ];
+            ]);
         }
+        if (sectionId === "graphics")
+            return Graphics.rows(api.display);
+        if (sectionId === "language")
+            return Language.rows(api.language);
         var looks = api.theme.themes;
         if (sectionId === "themes")
             return looks.map(function (t) {
@@ -774,6 +781,8 @@ FocusScope {
     }
 
     function activate(index, row) {
+        if (row.type === "slider")
+            return;
         if (sectionId === "security") {
             Sound.play("ok");
             api.lock.ask(row.label, row.key === "remove_pin" ? "remove" : api.lock.pinSet ? "change" : "set");
@@ -781,7 +790,7 @@ FocusScope {
             Sound.play("ok");
             shell.push("pages/ChangelogPage.qml", {});
         } else if (sectionId === "about" && row.key === "whats_new") {
-            Sound.play("select");
+            Sound.play(row.value ? "switch-off" : "switch-on");
             api.screens.changelog.opensAfterUpdate = !row.value;
         } else if (sectionId === "about" && row.key === "setup") {
             Sound.play("ok");
@@ -789,6 +798,20 @@ FocusScope {
         } else if (sectionId === "about" && row.key === "power") {
             Sound.play("ok");
             shell.askPower();
+        } else if (sectionId === "launch" && row.key === "import_from") {
+            Sound.play("ok");
+            shell.pick({
+                title: "Import from",
+                choices: row.choices || ["Steam", "Faugus", "Lutris"],
+                index: 0
+            }, function (i) {
+                if (i >= 0) {
+                    var choices = row.choices || ["Steam", "Faugus", "Lutris"];
+                    shell.push("pages/AddGamePage.qml", {
+                        start: "import:" + String(choices[i]).toLowerCase()
+                    });
+                }
+            });
         } else if (sectionId === "launch" && row.map === true) {
             Sound.play("ok");
             Forms.addEntry(shell, row, function (name, value) {
@@ -820,7 +843,7 @@ FocusScope {
         } else if (sectionId === "launch") {
             if (row.type === "bool") {
                 launch.toggle(row.form);
-                Sound.play("select");
+                Sound.play(row.value ? "switch-off" : "switch-on");
             } else {
                 rows.edit(row, function (value) {
                     launch.setValue(row.form, value);
@@ -852,7 +875,7 @@ FocusScope {
                 source: row.module
             });
         } else if (sectionId === "updates" && row.action === "game-unsure") {
-            Sound.play("select");
+            Sound.play(updates.showAdvanced ? "switch-off" : "switch-on");
             updates.showAdvanced = !updates.showAdvanced;
         } else if (sectionId === "updates" && row.action === "game-update") {
             askLatest(row);
@@ -874,9 +897,17 @@ FocusScope {
             shell.push("pages/ArtworkPage.qml", {
                 gameId: row.gameId
             });
+        } else if (sectionId === "graphics") {
+            rows.edit(row, function (label) {
+                Graphics.choose(api.display, row.key, label);
+            });
+        } else if (sectionId === "language") {
+            rows.edit(row, function (label) {
+                Language.choose(api.language, row.key, label);
+            });
         } else if (row.action === "system") {
             if (row.type === "bool") {
-                Sound.play("select");
+                Sound.play(row.value ? "switch-off" : "switch-on");
                 api.system.set(row.key, row.value ? "off" : "on");
             } else {
                 rows.edit(row, function (label) {
@@ -915,22 +946,24 @@ FocusScope {
                 api.theme.textSize = Accessibility.sizeId(label);
             });
         } else if (row.action === "contrast") {
-            Sound.play("select");
+            Sound.play(row.value ? "switch-off" : "switch-on");
             api.theme.highContrast = !row.value;
         } else if (row.action === "home-music") {
-            Sound.play("select");
+            Sound.play(row.value ? "switch-off" : "switch-on");
             api.theme.homeMusic = !row.value;
         } else if (row.action === "boot") {
-            Sound.play("select");
+            Sound.play(row.value ? "switch-off" : "switch-on");
             api.theme.bootIntro = !row.value;
         } else if (row.action === "wifi") {
-            Sound.play(wifi.setEnabled(!row.value) ? "select" : "edge");
+            var wifiOn = !row.value;
+            Sound.play(wifi.setEnabled(wifiOn) ? (wifiOn ? "switch-on" : "switch-off") : "edge");
         } else if (row.action === "network") {
             Radio.joinNetwork(shell, wifi, row, page.play);
         } else if (row.action === "check") {
             Sound.play(wifi.check() ? "ok" : "edge");
         } else if (row.action === "bt-power") {
-            Sound.play(bt.setPowered(!row.value) ? "select" : "edge");
+            var btOn = !row.value;
+            Sound.play(bt.setPowered(btOn) ? (btOn ? "switch-on" : "switch-off") : "edge");
         } else if (row.action === "device") {
             Radio.device(shell, bt, row, page.play);
         }
@@ -942,7 +975,7 @@ FocusScope {
             Sound.play("edge");
             return;
         }
-        Sound.play("select");
+        Sound.play(row.value ? "switch-off" : "switch-on");
         toggled = row.module;
         listForm.toggle(row.form);
     }
@@ -971,7 +1004,7 @@ FocusScope {
             Sound.play("ok");
             f();
         } else if (sectionId === "launch" && launch.hasAdvanced) {
-            Sound.play("select");
+            Sound.play(launch.showAdvanced ? "switch-off" : "switch-on");
             launch.showAdvanced = !launch.showAdvanced;
         } else
             Sound.play("edge");

@@ -66,7 +66,7 @@ Item {
                     Text {
                         id: capText
                         anchors.centerIn: parent
-                        text: cap.label
+                        text: api.language.tr((cap.label), api.language.revision)
                         color: root.onLight ? root.ink : Theme.textHint
                         font.family: Theme.sans
                         font.weight: Font.DemiBold
@@ -77,7 +77,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.chord && index < root.names.length - 1
-                    text: "+"
+                    text: api.language.tr(("+"), api.language.revision)
                     color: Theme.textHint
                     font.family: Theme.sans
                     font.weight: Font.DemiBold

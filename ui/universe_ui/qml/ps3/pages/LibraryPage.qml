@@ -481,7 +481,7 @@ FocusScope {
         maximumLineCount: 4
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontSmall)
-        text: [page.folder !== "" && page.openedFolder ? page.openedFolder.name : "", page.query !== "" ? "“" + page.query + "”" : ""].filter(Boolean).join("\n")
+        text: api.language.tr(([page.folder !== "" && page.openedFolder ? page.openedFolder.name : "", page.query !== "" ? "“" + page.query + "”" : ""].filter(Boolean).join("\n")), api.language.revision)
     }
 
     XColumn {

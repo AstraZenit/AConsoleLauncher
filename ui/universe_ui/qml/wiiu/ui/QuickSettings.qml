@@ -486,7 +486,7 @@ FocusScope {
                     Label {
                         x: Theme.dp(194)
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Qt.formatDate(new Date(), "d/M (ddd)") + "   " + Theme.clock
+                        text: api.language.tr((Qt.formatDate(new Date(), "d/M (ddd)") + "   " + Theme.clock), api.language.revision)
                         color: "white"
                         font.pixelSize: Theme.sp(44)
                     }
@@ -530,7 +530,7 @@ FocusScope {
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: slot.index + 1
+                                    text: api.language.tr((slot.index + 1), api.language.revision)
                                     color: "white"
                                     font.family: Theme.sans
                                     font.pixelSize: Theme.dp(36)
@@ -552,7 +552,7 @@ FocusScope {
                     y: Theme.dp(170)
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: qs.asking ? "Close this software? Unsaved progress will be lost." : qs.heading
+                    text: api.language.tr((qs.asking ? "Close this software? Unsaved progress will be lost." : qs.heading), api.language.revision)
                     color: "white"
                     elide: Text.ElideRight
                     font.family: Theme.sans
@@ -580,7 +580,7 @@ FocusScope {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, Theme.dp(1300))
-                        text: qs.session ? String(qs.session.title || "") : ""
+                        text: api.language.tr((qs.session ? String(qs.session.title || "") : ""), api.language.revision)
                         color: "white"
                         elide: Text.ElideRight
                         font.family: Theme.sans
@@ -655,7 +655,7 @@ FocusScope {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         width: Math.min(implicitWidth, wide.width - Theme.dp(wide.mark === "" ? 50 : 134))
                                         height: Math.min(implicitHeight, wide.height)
-                                        text: wide.modelData.label
+                                        text: api.language.tr((wide.modelData.label), api.language.revision)
                                         color: wide.grave ? "white" : Theme.text
                                         elide: Text.ElideRight
                                         wrapMode: Text.WordWrap
@@ -726,7 +726,7 @@ FocusScope {
                             wrapMode: Text.WordWrap
                             fontSizeMode: Text.Fit
                             minimumPixelSize: Theme.dp(20)
-                            text: tab.visible ? tab.modelData.label : ""
+                            text: api.language.tr((tab.visible ? tab.modelData.label : ""), api.language.revision)
                             color: Theme.text
                             font.family: Theme.sans
                             // Two lines of it fill the tab: it grows no further.
@@ -791,7 +791,7 @@ FocusScope {
                                 x: Theme.dp(32)
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Theme.dp(300)
-                                text: slide.modelData.label
+                                text: api.language.tr((slide.modelData.label), api.language.revision)
                                 color: Theme.text
                                 elide: Text.ElideRight
                                 font.family: Theme.sans
@@ -820,7 +820,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Theme.dp(150)
                                 horizontalAlignment: Text.AlignRight
-                                text: slide.visible ? qs.valueText(slide.modelData) : ""
+                                text: api.language.tr((slide.visible ? qs.valueText(slide.modelData) : ""), api.language.revision)
                                 color: Theme.textSecondary
                                 fontSizeMode: Text.HorizontalFit
                                 minimumPixelSize: Theme.dp(14)
@@ -923,7 +923,7 @@ FocusScope {
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
-                                text: round.modelData.label + (round.modelData.kind === "toggle" ? (round.on ? ": On" : ": Off") : round.modelData.kind === "value" && round.visible ? ": " + qs.valueText(round.modelData) : "")
+                                text: api.language.tr((round.modelData.label + (round.modelData.kind === "toggle" ? (round.on ? ": On" : ": Off") : round.modelData.kind === "value" && round.visible ? ": " + qs.valueText(round.modelData) : "")), api.language.revision)
                                 color: Theme.text
                                 font.family: Theme.sans
                                 font.pixelSize: Theme.sp(24)

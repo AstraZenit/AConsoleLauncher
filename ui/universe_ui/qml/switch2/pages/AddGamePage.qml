@@ -32,7 +32,7 @@ Kit.AddGamePage {
         x: Theme.dp(120)
         y: header.height + Theme.dp(24)
         width: parent.width - x - Theme.dp(120)
-        text: page.form.busy ? "Reading the Lutris library…" : "A file on this machine, a store, or what Lutris already has."
+        text: api.language.tr((page.form.busy ? "Reading the Lutris library…" : "A file on this machine, a store, or what Lutris already has."), api.language.revision)
         color: Theme.textSecondary
         elide: Text.ElideRight
         fontSizeMode: Text.HorizontalFit

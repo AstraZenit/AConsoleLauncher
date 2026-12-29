@@ -80,8 +80,8 @@ pub struct LaunchKey {
 
 const WINE: &[&str] = &["proton", "wine"];
 const PROTON: &[&str] = &["proton"];
-/// `auto` reads `metadata.playstation`; the other three are what `effective.sony_pad` comes to.
-pub const SONY_PADS: [&str; 4] = ["auto", "native", "dualshock4", "xinput"];
+/// `auto` reads `metadata.playstation`; the others are what `effective.sony_pad` comes to.
+pub const SONY_PADS: [&str; 5] = ["auto", "native", "steam_input", "xinput", "dualshock4"];
 
 macro_rules! key {
     ($key:literal, $kind:expr, $default:literal, $label:literal, $section:literal, $scope:ident, $runners:expr, $description:literal) => {
@@ -125,6 +125,9 @@ pub static LAUNCH_KEYS: &[LaunchKey] = &[
     key!("gamescope_refresh", Kind::Refresh, "auto", "Refresh rate", "Display", Both, &[], "The refresh rate the game sees; auto is the screen's own."),
     key!("gamescope_adaptive_sync", Kind::Toggle, "auto", "Adaptive sync", "Display", Both, &[], "Variable refresh rate (FreeSync, G-Sync): no tearing, no stutter below the refresh rate. Auto turns it on when the screen supports it."),
     key!("mangohud", Kind::Bool, "false", "Show MangoHud", "Overlay", Both, &[], "Draw the overlay (frame rate, frame time, GPU and CPU load) over the game from launch. Off keeps MangoHud loaded but hidden, the frame rate limit still holds. The in-game menu or the pad macro shows or hides it for the running game alone: the next launch starts from here again."),
+    key!("vkbasalt", Kind::Bool, "false", "vkBasalt", "Overlay", Both, &[], "Enable the vkBasalt post-processing layer for the game (CAS/sharpening/effects). Requires vkBasalt to be installed."),
+    key!("mako", Kind::Bool, "false", "Mako frame generation", "Overlay", Both, &[], "Launch the game through mako-launch so MAKO frame generation can be used. Requires MAKO to be installed."),
+    key!("mako_profile", Kind::Str, "", "Mako profile", "Overlay", Both, &[], "MAKO profile name to use when Mako frame generation is enabled (MAKO_PROFILE). Empty uses MAKO's current profile."),
     key!("fps_limit", Kind::Fps, "auto", "Frame rate limit", "Overlay", Both, &[], "MangoHud holds the game to this many frames per second, overlay or not; auto is the refresh rate the game sees, and no limit for an emulator, which paces itself. The in-game menu changes it for the running game alone."),
     key!("pause_on_home", Kind::Bool, "true", "Pause on HOME", "Overlay", Both, &[], "Freeze the game while the launcher covers it, so the pad drives the menu alone; it runs again on Resume. Off for a game that must keep running (online play)."),
     advanced!("gamescope_scaler", Kind::Enum(&gamescope::SCALERS), "", "Scaler", "Scaling", Both, &[], "How a smaller picture fills the screen: integer keeps pixels whole, fit keeps the aspect, fill and stretch do not."),
@@ -141,7 +144,7 @@ pub static LAUNCH_KEYS: &[LaunchKey] = &[
     key!("proton", Kind::Proton, "proton-ge", "Proton build", "Proton", Both, PROTON, "The Proton build umu-run starts the game with."),
     key!("wayland", Kind::Bool, "true", "Wayland", "Proton", Both, PROTON, "Proton's own Wayland driver instead of Xwayland: lower latency, proper scaling; dropped inside gamescope unless it exposes Wayland."),
     key!("hdr", Kind::Bool, "false", "HDR", "Proton", Both, PROTON, "HDR output on an HDR screen: Proton's PROTON_ENABLE_HDR, and --hdr-enabled on gamescope."),
-    key!("sony_pad", Kind::Enum(&SONY_PADS), "auto", "PlayStation controller", "Proton", Both, PROTON, "How GE-Proton hands a PlayStation controller to a Windows game. Native keeps its buttons and haptics, but a game made for Xbox pads sees nothing; an Xbox pad works in any game that takes one. Auto goes by the game's Steam page."),
+    key!("sony_pad", Kind::Enum(&SONY_PADS), "native", "Controller mode", "Proton", Both, PROTON, "How a controller reaches a Windows game. Native keeps it as the game sees it. Steam Input lets Steam handle the controller (useful when a game needs Steam Input). Xbox/XInput presents an Xbox pad for games that only read XInput. DualSense as DualShock 4 is for a DualSense in games that predate it. Auto goes by the game's Steam page."),
     advanced!("prefix", Kind::Path, "", "Wine prefix", "Proton", Game, WINE, "The Wine prefix the game runs in; empty: <prefixes_root>/<id>."),
     advanced!("arch", Kind::Enum(&["win64", "win32"]), "win64", "Architecture", "Proton", Game, &["wine"], "WINEARCH for a plain Wine prefix."),
     advanced!("umu_id", Kind::Str, "", "umu id", "Proton", Game, PROTON, "GAMEID for umu-run's protonfixes; empty: umu-<Steam app id> when the game has one, else umu-default."),
@@ -166,8 +169,9 @@ pub const STEAM_OWNS: [&str; 3] = ["mangohud", "fps_limit", "pause_on_home"];
 /// How a choice reads where its value alone would not.
 pub fn choice_label<'a>(key: &str, value: &'a str) -> &'a str {
     match (key, value) {
-        ("sony_pad", "dualshock4") => "as a DualShock 4",
+        ("sony_pad", "steam_input") => "Steam Input",
         ("sony_pad", "xinput") => "as an Xbox pad",
+        ("sony_pad", "dualshock4") => "DualSense as DualShock 4 (DualSense = DualShock 4)",
         _ => value,
     }
 }

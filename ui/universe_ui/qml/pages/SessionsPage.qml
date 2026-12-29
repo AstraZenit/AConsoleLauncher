@@ -25,9 +25,9 @@ FocusScope {
         id: longestSource
         font.family: "monospace"
         font.pixelSize: Theme.sp(19)
-        text: (page.log || []).reduce(function (longest, line) {
-            return line.source.length > longest.length ? line.source : longest;
-        }, "")
+        text: api.language.tr(((page.log || []).reduce(function (longest, line) {
+                return line.source.length > longest.length ? line.source : longest;
+            }, "")), api.language.revision)
     }
     // 0 the sessions, 1 the log
     property int mode: 0
@@ -164,7 +164,7 @@ FocusScope {
     Text {
         anchors.centerIn: parent
         visible: page.rows.length === 0
-        text: "Not played yet — every session and what the game wrote will show here."
+        text: api.language.tr(("Not played yet — every session and what the game wrote will show here."), api.language.revision)
         color: Theme.textMuted
         font.family: Theme.sans
         font.pixelSize: Theme.sp(26)
@@ -267,7 +267,7 @@ FocusScope {
         Text {
             anchors.centerIn: parent
             visible: page.store.logLoading || page.store.logError !== "" || (page.log.length === 0 && !page.store.logLoading)
-            text: page.store.logLoading ? "Reading…" : page.store.logError !== "" ? page.store.logError : "The journal no longer holds this session."
+            text: api.language.tr((page.store.logLoading ? "Reading…" : page.store.logError !== "" ? page.store.logError : "The journal no longer holds this session."), api.language.revision)
             color: Theme.textMuted
             font.family: Theme.sans
             font.pixelSize: Theme.sp(24)
@@ -302,7 +302,7 @@ FocusScope {
 
                         Text {
                             width: Theme.sp(96)
-                            text: modelData.time
+                            text: api.language.tr((modelData.time), api.language.revision)
                             color: Theme.textFaint
                             font.family: "monospace"
                             font.pixelSize: Theme.sp(19)
@@ -310,7 +310,7 @@ FocusScope {
 
                         Text {
                             width: page.sourceWidth
-                            text: modelData.source
+                            text: api.language.tr((modelData.source), api.language.revision)
                             color: modelData.error ? "#f0757a" : modelData.warning ? "#f0c674" : Theme.textSecondary
                             font.family: "monospace"
                             font.pixelSize: Theme.sp(19)
@@ -321,7 +321,7 @@ FocusScope {
 
                         Text {
                             width: parent.width - Theme.sp(96) - Theme.dp(28) - page.sourceWidth
-                            text: modelData.message
+                            text: api.language.tr((modelData.message), api.language.revision)
                             color: modelData.error ? "#f0757a" : Theme.text
                             font.family: "monospace"
                             font.pixelSize: Theme.sp(19)

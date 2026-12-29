@@ -117,7 +117,7 @@ FocusScope {
                 anchors.topMargin: (bar.height - parent.height) / 2 + Theme.dp(14)
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: cell.focused
-                text: modelData.label
+                text: api.language.tr((modelData.label), api.language.revision)
                 color: Theme.accent
             }
 

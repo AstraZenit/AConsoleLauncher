@@ -78,7 +78,7 @@ Item {
                 anchors.bottom: parent.bottom
                 width: Math.min(Theme.dp(1000), hero.width - x - Theme.dp(Theme.sideTile + Theme.columnRight + 60))
                 visible: String(hero.logo) === "" || logoImage.status === Image.Error
-                text: hero.isGame ? hero.game.title : hero.entry ? hero.entry.label || "" : ""
+                text: api.language.tr((hero.isGame ? hero.game.title : hero.entry ? hero.entry.label || "" : ""), api.language.revision)
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 elide: Text.ElideRight
@@ -91,7 +91,7 @@ Item {
             x: Theme.dp(Theme.edge)
             y: Theme.dp(Theme.heroTagY) - height / 2
             width: Math.min(Theme.dp(760), hero.width - x - Theme.dp(Theme.sideTile + Theme.columnRight + 60))
-            text: hero.isGame ? Home.tagline(hero.game) : hero.entry ? hero.entry.tagline || "" : ""
+            text: api.language.tr((hero.isGame ? Home.tagline(hero.game) : hero.entry ? hero.entry.tagline || "" : ""), api.language.revision)
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
@@ -107,7 +107,7 @@ Item {
             PillButton {
                 id: play
                 width: Theme.dp(Theme.playWidth)
-                text: hero.isGame ? hero.playLabel : hero.entry ? hero.entry.action || "Open" : "Open"
+                text: api.language.tr((hero.isGame ? hero.playLabel : hero.entry ? hero.entry.action || "Open" : "Open"), api.language.revision)
                 focused: hero.active && hero.index === 0
                 onPicked: hero.pointed(0)
             }
@@ -165,14 +165,14 @@ Item {
                 Label {
                     id: tag
                     anchors.centerIn: parent
-                    text: hero.game ? (hero.game.runnerName || hero.game.source || "Game") : ""
+                    text: api.language.tr((hero.game ? (hero.game.runnerName || hero.game.source || "Game") : ""), api.language.revision)
                     bold: true
                     font.pixelSize: Theme.sp(20)
                 }
             }
 
             Label {
-                text: hero.game ? (hero.game.playTime > 0 ? "Played " + Home.hours(hero.game.playTime) : "Not played yet") : ""
+                text: api.language.tr((hero.game ? (hero.game.playTime > 0 ? "Played " + Home.hours(hero.game.playTime) : "Not played yet") : ""), api.language.revision)
                 bold: true
                 font.pixelSize: Theme.sp(22)
             }

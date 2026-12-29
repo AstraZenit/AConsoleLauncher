@@ -207,7 +207,7 @@ Rectangle {
 
                     Label {
                         anchors.centerIn: parent
-                        text: key.spec.label !== undefined ? key.spec.label : panel.valueOf(key.spec)
+                        text: api.language.tr((key.spec.label !== undefined ? key.spec.label : panel.valueOf(key.spec)), api.language.revision)
                         color: key.latched ? Theme.accent : Theme.text
                         font.pixelSize: Theme.sp(key.spec.label !== undefined && key.spec.label.length > 1 ? 24 : 30)
                     }

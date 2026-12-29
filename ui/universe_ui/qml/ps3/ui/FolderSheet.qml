@@ -150,7 +150,7 @@ Modal {
         x: Theme.dp(360)
         y: Theme.dp(96)
         width: parent.width - x * 2
-        text: sheet.title
+        text: api.language.tr((sheet.title), api.language.revision)
         font.pixelSize: Theme.sp(Theme.fontHead)
     }
 
@@ -161,7 +161,7 @@ Modal {
         anchors.top: header.bottom
         anchors.topMargin: Theme.dp(8)
         width: header.width
-        text: sheet.browser.display(sheet.browser.path)
+        text: api.language.tr((sheet.browser.display(sheet.browser.path)), api.language.revision)
         color: Theme.textSecondary
         elide: Text.ElideMiddle
         font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -209,7 +209,7 @@ Modal {
             Label {
                 id: word
                 anchors.centerIn: parent
-                text: chip.modelData.label
+                text: api.language.tr((chip.modelData.label), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
 
@@ -283,7 +283,7 @@ Modal {
                 x: Theme.dp(84)
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - Theme.dp(20)
-                text: line.index === 0 ? ".." : line.entry ? line.entry.name : ""
+                text: api.language.tr((line.index === 0 ? ".." : line.entry ? line.entry.name : ""), api.language.revision)
                 color: line.focused ? Theme.text : Theme.textSecondary
                 elide: Text.ElideMiddle
             }

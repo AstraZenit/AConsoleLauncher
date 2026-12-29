@@ -96,7 +96,7 @@ Modal {
 
             Label {
                 width: parent.width
-                text: dialog.message
+                text: api.language.tr((dialog.message), api.language.revision)
                 wrapMode: Text.Wrap
                 lineHeight: 1.25
             }
@@ -104,7 +104,7 @@ Modal {
             Label {
                 width: parent.width
                 visible: dialog.detail !== ""
-                text: dialog.detail
+                text: api.language.tr((dialog.detail), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
                 wrapMode: Text.Wrap
@@ -168,7 +168,7 @@ Modal {
 
                 Label {
                     anchors.centerIn: parent
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     color: button.danger ? Theme.danger : Theme.accent
                 }
 

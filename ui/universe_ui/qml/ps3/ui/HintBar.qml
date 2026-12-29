@@ -55,7 +55,7 @@ Item {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: entry.modelData.label
+                    text: api.language.tr((entry.modelData.label), api.language.revision)
                     color: entry.modelData.dim === true ? Theme.textDisabled : Theme.text
                     font.pixelSize: Theme.sp(Theme.fontSmall)
 

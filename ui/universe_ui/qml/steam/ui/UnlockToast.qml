@@ -42,7 +42,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: api.theme.unlocked + (toast.rarityText !== "" ? "  ·  " + toast.rarityText : "")
+                text: api.language.tr((api.theme.unlocked + (toast.rarityText !== "" ? "  ·  " + toast.rarityText : "")), api.language.revision)
                 color: Theme.accent
                 elide: Text.ElideRight
                 font.family: Theme.sans
@@ -52,7 +52,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: toast.name
+                text: api.language.tr((toast.name), api.language.revision)
                 color: Theme.text
                 elide: Text.ElideRight
                 fontSizeMode: Text.HorizontalFit
@@ -65,7 +65,7 @@ Item {
             Text {
                 width: parent.width
                 visible: text !== ""
-                text: toast.description
+                text: api.language.tr((toast.description), api.language.revision)
                 color: Theme.textSecondary
                 elide: Text.ElideRight
                 fontSizeMode: Text.HorizontalFit

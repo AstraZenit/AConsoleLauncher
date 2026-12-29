@@ -76,7 +76,7 @@ FocusScope {
     Label {
         anchors.centerIn: parent
         visible: page.releases.length === 0
-        text: "No release notes in this build."
+        text: api.language.tr(("No release notes in this build."), api.language.revision)
         color: Theme.textSecondary
     }
 
@@ -123,14 +123,14 @@ FocusScope {
                     Label {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: release.modelData.version
+                        text: api.language.tr((release.modelData.version), api.language.revision)
                         font.pixelSize: Theme.sp(Theme.fontHead)
                     }
 
                     Label {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: release.modelData.dateText
+                        text: api.language.tr((release.modelData.dateText), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
@@ -148,7 +148,7 @@ FocusScope {
 
                             Label {
                                 width: parent.width
-                                text: section.modelData.title
+                                text: api.language.tr((section.modelData.title), api.language.revision)
                                 color: Theme.textSecondary
                                 font.pixelSize: Theme.sp(Theme.fontSmall)
                             }
@@ -165,7 +165,7 @@ FocusScope {
                                     height: entry.height + (shot.height > 0 ? Theme.dp(16) + shot.height : 0)
 
                                     Label {
-                                        text: "•"
+                                        text: api.language.tr(("•"), api.language.revision)
                                         color: Theme.textSecondary
                                     }
 
@@ -174,7 +174,7 @@ FocusScope {
 
                                         x: Theme.dp(30)
                                         width: parent.width - x
-                                        text: note.modelData.text
+                                        text: api.language.tr((note.modelData.text), api.language.revision)
                                         textFormat: Text.RichText
                                         wrapMode: Text.WordWrap
                                         lineHeight: 1.3

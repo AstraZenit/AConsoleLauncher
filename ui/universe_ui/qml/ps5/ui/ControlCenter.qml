@@ -241,6 +241,12 @@ FocusScope {
                     kind: "range"
                 },
                 {
+                    id: "gamevol",
+                    glyph: "sound",
+                    label: "Game volume",
+                    kind: "range"
+                },
+                {
                     id: "output",
                     glyph: "headphones",
                     label: "Output",
@@ -445,8 +451,11 @@ FocusScope {
 
     function step(item, dir) {
         if (item.kind === "range") {
-            api.home.volume(dir > 0 ? "up" : "down", 0);
-            Sound.play("tick");
+            if (item.id === "gamevol")
+                api.home.gameVolume(dir > 0 ? "up" : "down", 5);
+            else
+                api.home.volume(dir > 0 ? "up" : "down", 0);
+            Sound.play("slider");
             return;
         }
         if (item.kind !== "value") {
@@ -479,7 +488,10 @@ FocusScope {
     }
 
     function flip(item) {
-        Sound.play("select");
+        if (item.kind === "toggle")
+            Sound.play(isOn(item) ? "switch-off" : "switch-on");
+        else
+            Sound.play(item.id === "vol" && vals.mute ? "switch-on" : item.id === "vol" ? "switch-off" : "select");
         if (item.sys) {
             var on = vals[item.id] !== "on";
             patch(item.id, on ? "on" : "off");
@@ -494,7 +506,6 @@ FocusScope {
     }
 
     function close() {
-        Sound.play("back");
         api.home.closeDock();
     }
 
@@ -533,7 +544,7 @@ FocusScope {
             api.home.toLauncher("journal");
             break;
         case "shot":
-            Sound.play("ok");
+            Sound.play("screenshot");
             hidden = true;
             shotTimer.restart();
             break;
@@ -595,7 +606,7 @@ FocusScope {
     function openSheet(which) {
         if (hidden || loading)
             return;
-        Sound.play("open");
+        Sound.play("change-panel");
         sheet = which;
         shot = 0;
         viewing = false;
@@ -626,7 +637,7 @@ FocusScope {
         }
         if (zone === "bar") {
             if (current.panel) {
-                Sound.play("open");
+                Sound.play("change-panel");
                 refresh();
                 row = 0;
                 zone = "panel";
@@ -726,11 +737,12 @@ FocusScope {
                 api.screens.shots.load(session.id);
             api.home.volume("get", 0);
             api.home.loadOutputs();
-            Sound.play("panel");
+            Sound.play("open-control-center");
             entrance.restart();
             forceActiveFocus();
         } else {
             entrance.stop();
+            Sound.play("close-control-center");
             api.screens.dockAchievements.unload();
         }
     }
@@ -871,7 +883,7 @@ FocusScope {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "REC " + Format.clockTime(cc.elapsed)
+                    text: api.language.tr(("REC " + Format.clockTime(cc.elapsed)), api.language.revision)
                     color: "#ef5a5a"
                     bold: true
                     font.pixelSize: Theme.sp(Theme.fontTiny)
@@ -888,7 +900,7 @@ FocusScope {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Theme.clock
+                text: api.language.tr((Theme.clock), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontClock)
             }
         }
@@ -1028,7 +1040,7 @@ FocusScope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.top
                         anchors.bottomMargin: Theme.dp(6)
-                        text: modelData.label
+                        text: api.language.tr((modelData.label), api.language.revision)
                         opacity: slot.focused && cc.zone === "bar" ? 1.0 : 0.0
                         font.pixelSize: Theme.sp(Theme.fontTiny)
                         width: Math.min(implicitWidth, Theme.dp(360))
@@ -1098,7 +1110,7 @@ FocusScope {
                     x: Theme.dp(12)
                     height: Theme.dp(52)
                     verticalAlignment: Text.AlignVCenter
-                    text: cc.current ? cc.current.label : ""
+                    text: api.language.tr((cc.current ? cc.current.label : ""), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -1138,7 +1150,7 @@ FocusScope {
                             anchors.left: lineGlyph.right
                             anchors.leftMargin: Theme.dp(18)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.label
+                            text: api.language.tr((modelData.label), api.language.revision)
                         }
 
                         Toggle {
@@ -1184,7 +1196,7 @@ FocusScope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Theme.dp(80)
                                 horizontalAlignment: Text.AlignRight
-                                text: cc.shows(modelData)
+                                text: api.language.tr((cc.shows(modelData)), api.language.revision)
                                 color: Theme.textSecondary
                                 font.pixelSize: Theme.sp(Theme.fontSmall)
                             }
@@ -1195,7 +1207,7 @@ FocusScope {
                             anchors.right: parent.right
                             anchors.rightMargin: Theme.dp(18)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.value || ""
+                            text: api.language.tr((modelData.value || ""), api.language.revision)
                             color: Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }
@@ -1205,7 +1217,7 @@ FocusScope {
                             anchors.right: parent.right
                             anchors.rightMargin: Theme.dp(18)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: (line.focused ? "‹  " : "") + cc.shows(modelData) + (line.focused ? "  ›" : "")
+                            text: api.language.tr(((line.focused ? "‹  " : "") + cc.shows(modelData) + (line.focused ? "  ›" : "")), api.language.revision)
                             color: Theme.textSecondary
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }
@@ -1234,7 +1246,7 @@ FocusScope {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, scope.width - allGlyph.width - allLabel.width - scope.spacing * 2)
-                    text: "For " + (cc.session && cc.session.title ? cc.session.title : "this game") + " only"
+                    text: api.language.tr(("For " + (cc.session && cc.session.title ? cc.session.title : "this game") + " only"), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontTiny)
                     elide: Text.ElideRight
@@ -1252,7 +1264,7 @@ FocusScope {
                 Label {
                     id: allLabel
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "All Games"
+                    text: api.language.tr(("All Games"), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontTiny)
                 }
             }
@@ -1333,13 +1345,13 @@ FocusScope {
 
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: cc.sheet === "trophies" ? "Trophies" : "Captures"
+                        text: api.language.tr((cc.sheet === "trophies" ? "Trophies" : "Captures"), api.language.revision)
                         font.pixelSize: Theme.sp(Theme.fontTitle + 6)
                     }
 
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: cc.sheet === "trophies" ? api.screens.dockAchievements.unlocked + "/" + api.screens.dockAchievements.total : Format.plural(cc.shots.length, "screenshot", "screenshots")
+                        text: api.language.tr((cc.sheet === "trophies" ? api.screens.dockAchievements.unlocked + "/" + api.screens.dockAchievements.total : Format.plural(cc.shots.length, "screenshot", "screenshots")), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
@@ -1406,7 +1418,7 @@ FocusScope {
 
                             Label {
                                 width: parent.width
-                                text: modelData.hidden ? modelData.hidden + (modelData.hidden === 1 ? " hidden trophy" : " hidden trophies") : modelData.name
+                                text: api.language.tr((modelData.hidden ? modelData.hidden + (modelData.hidden === 1 ? " hidden trophy" : " hidden trophies") : modelData.name), api.language.revision)
                                 elide: Text.ElideRight
                                 fontSizeMode: Text.HorizontalFit
                                 minimumPixelSize: Theme.dp(14)
@@ -1415,7 +1427,7 @@ FocusScope {
 
                             Label {
                                 width: parent.width
-                                text: modelData.description
+                                text: api.language.tr((modelData.description), api.language.revision)
                                 elide: Text.ElideRight
                                 fontSizeMode: Text.HorizontalFit
                                 minimumPixelSize: Theme.dp(14)
@@ -1448,7 +1460,7 @@ FocusScope {
                                 objectName: "trophyEarned"
                                 anchors.right: parent.right
                                 visible: modelData.unlocked
-                                text: Trophy.earned(modelData.unlockedAt, modelData.dateText)
+                                text: api.language.tr((Trophy.earned(modelData.unlockedAt, modelData.dateText)), api.language.revision)
                                 color: Theme.textSecondary
                                 font.pixelSize: Theme.sp(Theme.fontSmall)
                             }
@@ -1457,7 +1469,7 @@ FocusScope {
                                 objectName: "trophyRarity"
                                 anchors.right: parent.right
                                 visible: text !== ""
-                                text: Trophy.rarity(modelData.rarity)
+                                text: api.language.tr((Trophy.rarity(modelData.rarity)), api.language.revision)
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.sp(Theme.fontTiny)
                             }
@@ -1519,7 +1531,7 @@ FocusScope {
                 Label {
                     anchors.centerIn: parent
                     visible: cc.sheet === "captures" ? cc.shots.length === 0 : cc.trophyRows.length === 0
-                    text: cc.sheet === "captures" ? "No screenshots of this game yet. " + Theme.buttonName("X") + " takes one." : api.screens.dockAchievements.loading ? "Loading…" : "No trophies listed."
+                    text: api.language.tr((cc.sheet === "captures" ? "No screenshots of this game yet. " + Theme.buttonName("X") + " takes one." : api.screens.dockAchievements.loading ? "Loading…" : "No trophies listed."), api.language.revision)
                     color: Theme.textSecondary
                 }
             }
@@ -1550,7 +1562,7 @@ FocusScope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Theme.dp(28)
-                text: cc.shots[cc.shot] ? cc.shots[cc.shot].dateText + "  ·  " + (cc.shot + 1) + "/" + cc.shots.length : ""
+                text: api.language.tr((cc.shots[cc.shot] ? cc.shots[cc.shot].dateText + "  ·  " + (cc.shot + 1) + "/" + cc.shots.length : ""), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -1632,7 +1644,7 @@ FocusScope {
         }
         if (api.keys.isCancel(event)) {
             if (cc.zone === "panel") {
-                Sound.play("back");
+                Sound.play("change-panel2");
                 cc.zone = "bar";
             } else
                 cc.close();

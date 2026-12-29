@@ -417,7 +417,7 @@ FocusScope {
     Text {
         anchors.centerIn: parent
         visible: page.rows.length === 0
-        text: "No journal entries yet — one is written after each session."
+        text: api.language.tr(("No journal entries yet — one is written after each session."), api.language.revision)
         color: Theme.textMuted
         font.family: Theme.sans
         font.pixelSize: Theme.sp(26)
@@ -534,7 +534,7 @@ FocusScope {
 
             Text {
                 width: parent.width
-                text: page.current ? (page.currentPending ? "Writing the entry…" : page.current.state === "none" ? "No entry yet" : page.current.title) : ""
+                text: api.language.tr((page.current ? (page.currentPending ? "Writing the entry…" : page.current.state === "none" ? "No entry yet" : page.current.title) : ""), api.language.revision)
                 color: page.currentPending || page.currentBlank ? Theme.textSecondary : Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Bold
@@ -544,7 +544,7 @@ FocusScope {
             }
 
             CapsLabel {
-                text: page.current ? page.whenText(page.current) : ""
+                text: api.language.tr((page.current ? page.whenText(page.current) : ""), api.language.revision)
                 tracking: 0.11
             }
 
@@ -589,7 +589,7 @@ FocusScope {
 
                 Text {
                     width: article.width
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     textFormat: Text.MarkdownText
                     color: page.mode === 1 ? Theme.text : Theme.textSecondary
                     font.family: Theme.sans
@@ -611,13 +611,13 @@ FocusScope {
                 visible: page.current && page.current.next_up !== ""
 
                 CapsLabel {
-                    text: "NEXT UP"
+                    text: api.language.tr(("NEXT UP"), api.language.revision)
                     tracking: 0.11
                 }
 
                 Text {
                     width: parent.width
-                    text: page.current ? page.current.next_up : ""
+                    text: api.language.tr((page.current ? page.current.next_up : ""), api.language.revision)
                     textFormat: Text.MarkdownText
                     color: Theme.text
                     font.family: Theme.sans

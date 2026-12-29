@@ -1158,6 +1158,12 @@ FocusScope {
                         function onAddRequested() {
                             root.openAdd();
                         }
+                        function onAddGameRequested(start) {
+                            root.openSub("pages/AddGamePage.qml", {
+                                add: true,
+                                start: start
+                            });
+                        }
                         function onStoreRequested() {
                             root.openSub("pages/AddGamePage.qml", {
                                 add: true,

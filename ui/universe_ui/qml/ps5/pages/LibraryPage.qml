@@ -341,7 +341,7 @@ FocusScope {
             return;
         }
         game.favorite = !game.favorite;
-        Sound.play("select");
+        Sound.play(game.favorite ? "switch-on" : "switch-off");
         shell.showToast(game.favorite ? "Added " + game.title + " to Favourites" : "Removed " + game.title + " from Favourites");
     }
 

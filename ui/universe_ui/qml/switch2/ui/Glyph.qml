@@ -227,6 +227,18 @@ Canvas {
             ctx.lineTo(16.5 * s, 8 * s);
             ctx.lineTo(6.5 * s, 16.5 * s);
             ctx.stroke();
+        } else if (kind === "language") {
+            ctx.beginPath();
+            ctx.arc(12 * s, 12 * s, 9 * s, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(3 * s, 12 * s);
+            ctx.lineTo(21 * s, 12 * s);
+            ctx.moveTo(12 * s, 3 * s);
+            ctx.bezierCurveTo(8 * s, 7 * s, 8 * s, 17 * s, 12 * s, 21 * s);
+            ctx.moveTo(12 * s, 3 * s);
+            ctx.bezierCurveTo(16 * s, 7 * s, 16 * s, 17 * s, 12 * s, 21 * s);
+            ctx.stroke();
         } else if (kind === "wired") {
             rr(8, 3.5, 8, 6.5, 1.2);
             ctx.stroke();

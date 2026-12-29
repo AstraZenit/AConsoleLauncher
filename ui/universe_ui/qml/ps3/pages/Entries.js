@@ -46,8 +46,9 @@ function game(games, playingId, total) {
         { key: "stats", icon: "chart", title: "Statistics", act: "stats" },
         { key: "library", icon: "folder", title: "All Games", desc: Format.plural(total, "game", "games"), act: "library" }
     ];
+    out.push({ key: "add", icon: "plus", title: "Add a game", desc: "A file, or import from Steam, Faugus or Lutris", act: "add", first: games.length === 0 });
     if (games.length === 0)
-        out.push({ key: "add", icon: "plus", title: "Add a game", desc: "A game file or a ROM folder on this machine", act: "add", first: true }, { key: "sources", icon: "cloud", title: "Add a store", desc: "Steam, GOG, Epic Games or itch.io", act: "section", section: "sources" });
+        out.push({ key: "sources", icon: "cloud", title: "Add a store", desc: "Steam, GOG, Epic Games or itch.io", act: "section", section: "sources" });
     return out.concat(games.map(function (g, i) {
         var e = gameEntry(g, playingId);
         e.first = i === 0;

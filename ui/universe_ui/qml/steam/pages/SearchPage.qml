@@ -95,7 +95,7 @@ Kit.SettingsSearchPage {
             anchors.verticalCenter: parent.verticalCenter
             // The header's network, clock and account sit at the right end.
             width: parent.width - x - Theme.dp(400)
-            text: page.search.query !== "" ? page.search.query : "Search games and settings…"
+            text: api.language.tr((page.search.query !== "" ? page.search.query : "Search games and settings…"), api.language.revision)
             color: page.search.query !== "" ? Theme.text : Theme.textMuted
             elide: page.search.query !== "" ? Text.ElideLeft : Text.ElideRight
             font.italic: page.search.query === ""
@@ -195,7 +195,7 @@ Kit.SettingsSearchPage {
             Label {
                 width: parent.width
                 visible: page.search.count === 0
-                text: page.about
+                text: api.language.tr((page.about), api.language.revision)
                 color: Theme.textSecondary
                 wrapMode: Text.WordWrap
                 lineHeight: 1.3

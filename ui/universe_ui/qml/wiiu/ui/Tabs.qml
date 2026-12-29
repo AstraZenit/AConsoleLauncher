@@ -63,7 +63,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.baseline: parent.top
                     anchors.baselineOffset: Theme.dp(78 - 10 * (Theme.textScale - 1))
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     color: parent.open ? Theme.accent : Theme.text
                     font.pixelSize: Theme.sp(27)
                 }

@@ -46,7 +46,7 @@ Flickable {
 
         y: -above
         width: view.width
-        text: view.text
+        text: api.language.tr((view.text), api.language.revision)
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         lineHeightMode: Text.FixedHeight

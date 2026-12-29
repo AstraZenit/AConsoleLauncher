@@ -119,20 +119,20 @@ FocusScope {
 
         Label {
             width: parent.width
-            text: viewer.row ? viewer.row.gameTitle : ""
+            text: api.language.tr((viewer.row ? viewer.row.gameTitle : ""), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
 
         Label {
             width: parent.width
-            text: viewer.row ? viewer.row.dateText + "   " + (viewer.index + 1) + " / " + viewer.rows.length : ""
+            text: api.language.tr((viewer.row ? viewer.row.dateText + "   " + (viewer.index + 1) + " / " + viewer.rows.length : ""), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
 
         Label {
             width: parent.width
             visible: viewer.details
-            text: viewer.row ? viewer.row.path : ""
+            text: api.language.tr((viewer.row ? viewer.row.path : ""), api.language.revision)
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             maximumLineCount: 3
             font.pixelSize: Theme.sp(Theme.fontTiny)

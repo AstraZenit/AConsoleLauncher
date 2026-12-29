@@ -30,7 +30,7 @@ Item {
         Label {
             objectName: "lockTitle"
             anchors.horizontalCenter: parent.horizontalCenter
-            text: pad.pin.asking ? pad.pin.prompt : pad.pin.title
+            text: api.language.tr((pad.pin.asking ? pad.pin.prompt : pad.pin.title), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
 
@@ -70,7 +70,7 @@ Item {
             width: Math.min(pad.width - Theme.dp(80), Theme.dp(900))
             height: Math.ceil(font.pixelSize * 1.4)
             horizontalAlignment: Text.AlignHCenter
-            text: pad.pin.message
+            text: api.language.tr((pad.pin.message), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
 
@@ -128,7 +128,7 @@ Item {
 
         Label {
             anchors.centerIn: parent
-            text: button.key === "logout" ? "Log out" : button.key === "cancel" ? "Cancel" : button.key === "back" ? "⌫" : button.key
+            text: api.language.tr((button.key === "logout" ? "Log out" : button.key === "cancel" ? "Cancel" : button.key === "back" ? "⌫" : button.key), api.language.revision)
             font.pixelSize: Theme.sp(button.key.length > 1 ? Theme.fontBody : 32)
         }
 

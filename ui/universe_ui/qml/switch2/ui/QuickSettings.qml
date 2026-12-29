@@ -366,7 +366,7 @@ FocusScope {
                             anchors.left: parent.left
                             anchors.leftMargin: Theme.dp(28)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: line.modelData.label
+                            text: api.language.tr((line.modelData.label), api.language.revision)
                             color: Theme.text
                             font.family: Theme.sans
                             font.pixelSize: Theme.sp(Theme.fontBody)
@@ -397,7 +397,7 @@ FocusScope {
                             anchors.verticalCenter: parent.verticalCenter
                             width: line.modelData.kind === "range" ? Theme.dp(110) : implicitWidth
                             horizontalAlignment: Text.AlignRight
-                            text: qs.valueText(line.modelData)
+                            text: api.language.tr((qs.valueText(line.modelData)), api.language.revision)
                             color: Theme.textSecondary
                             elide: Text.ElideLeft
                             fontSizeMode: Text.HorizontalFit

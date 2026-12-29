@@ -49,7 +49,7 @@ Item {
             anchors.rightMargin: 12 * root.unit
             anchors.top: parent.top
             anchors.topMargin: 15 * root.unit
-            text: api.home.volumeOutput
+            text: api.language.tr((api.home.volumeOutput), api.language.revision)
             color: root.ink
             font.family: root.look.family || Qt.application.font.family
             elide: Text.ElideRight
@@ -66,7 +66,7 @@ Item {
             anchors.rightMargin: 28 * root.unit
             anchors.top: parent.top
             anchors.topMargin: 15 * root.unit
-            text: api.home.volumePercent + "%"
+            text: api.language.tr((api.home.volumePercent + "%"), api.language.revision)
             color: Qt.alpha(root.ink, 0.72)
             font.family: root.look.family || Qt.application.font.family
             opacity: api.home.muted ? 0.45 : 1

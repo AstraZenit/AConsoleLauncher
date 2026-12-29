@@ -40,7 +40,7 @@ Rectangle {
 
         Text {
             width: parent.width
-            text: "You have earned a trophy."
+            text: api.language.tr(("You have earned a trophy."), api.language.revision)
             color: Qt.rgba(1, 1, 1, 0.78)
             font.family: Theme.family
             font.pixelSize: 19 * banner.unit
@@ -51,7 +51,7 @@ Rectangle {
             objectName: "unlockName"
 
             width: parent.width
-            text: banner.name
+            text: api.language.tr((banner.name), api.language.revision)
             color: "#ffffff"
             font.family: Theme.family
             font.pixelSize: 26 * banner.unit

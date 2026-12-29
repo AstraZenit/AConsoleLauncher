@@ -83,7 +83,7 @@ Item {
 
         Label {
             width: parent.width
-            text: line.title
+            text: api.language.tr((line.title), api.language.revision)
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Theme.dp(14)
@@ -92,7 +92,7 @@ Item {
         Label {
             width: parent.width
             visible: text !== ""
-            text: line.meta
+            text: api.language.tr((line.meta), api.language.revision)
             color: line.loud ? "#9cc8ff" : Theme.textSecondary
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
@@ -135,7 +135,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.dp(170)
         horizontalAlignment: Text.AlignRight
-        text: line.size
+        text: api.language.tr((line.size), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontSmall)
         font.features: {
@@ -150,7 +150,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.dp(200)
         horizontalAlignment: Text.AlignRight
-        text: line.action
+        text: api.language.tr((line.action), api.language.revision)
         color: line.entry && line.entry.busy ? Theme.danger : line.focused ? Theme.text : Theme.textSecondary
         bold: line.focused
         font.pixelSize: Theme.sp(Theme.fontSmall)

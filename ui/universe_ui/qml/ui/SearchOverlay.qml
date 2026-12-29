@@ -268,7 +268,7 @@ FocusScope {
         Text {
             anchors.centerIn: parent
             visible: !overlay.hasGames && !overlay.hasSettings && overlay.query.trim() !== ""
-            text: "Nothing matches that."
+            text: api.language.tr(("Nothing matches that."), api.language.revision)
             color: Theme.textMuted
             font.family: Theme.sans
             font.pixelSize: Theme.sp(26)
@@ -355,7 +355,7 @@ FocusScope {
                             height: Math.ceil(font.pixelSize * 2.6)
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignTop
-                            text: model.title
+                            text: api.language.tr((model.title), api.language.revision)
                             color: card.selected ? Theme.text : Theme.textSecondary
                             font.family: Theme.sans
                             font.weight: card.selected ? Font.DemiBold : Font.Medium
@@ -377,7 +377,7 @@ FocusScope {
             width: overlay.sheetInner
             horizontalAlignment: Text.AlignHCenter
             visible: overlay.previewing
-            text: overlay.preview
+            text: api.language.tr((overlay.preview), api.language.revision)
             color: Theme.textSecondary
             font.family: Theme.sans
             font.pixelSize: Theme.sp(22)
@@ -479,7 +479,7 @@ FocusScope {
                 anchors.left: glass.right
                 anchors.leftMargin: Theme.dp(18)
                 anchors.verticalCenter: parent.verticalCenter
-                text: overlay.query
+                text: api.language.tr((overlay.query), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.Medium
@@ -491,7 +491,7 @@ FocusScope {
                 anchors.left: glass.right
                 anchors.leftMargin: Theme.dp(18)
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Search games and settings"
+                text: api.language.tr(("Search games and settings"), api.language.revision)
                 color: Theme.textMuted
                 font.family: Theme.sans
                 font.weight: Font.Medium

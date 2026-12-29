@@ -238,7 +238,7 @@ FocusScope {
         } else if (api.keys.isMenu(event)) {
             options();
         } else if (api.keys.isFilters(event)) {
-            Sound.play("select");
+            Sound.play(controlsShown ? "switch-off" : "switch-on");
             controlsShown = !controlsShown;
             wake();
         } else if (api.keys.isDetails(event)) {
@@ -318,7 +318,7 @@ FocusScope {
 
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: page.row === null ? "This recording is gone." : "This recording cannot be played."
+            text: api.language.tr((page.row === null ? "This recording is gone." : "This recording cannot be played."), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
 
@@ -327,7 +327,7 @@ FocusScope {
             width: page.width - Theme.dp(400)
             horizontalAlignment: Text.AlignHCenter
             visible: page.row !== null
-            text: page.row ? page.row.path : ""
+            text: api.language.tr((page.row ? page.row.path : ""), api.language.revision)
             color: Theme.textSecondary
             elide: Text.ElideMiddle
             fontSizeMode: Text.HorizontalFit
@@ -450,12 +450,12 @@ FocusScope {
                 spacing: Theme.dp(4)
 
                 Label {
-                    text: page.row ? page.row.gameTitle : page.game ? page.game.title : ""
+                    text: api.language.tr((page.row ? page.row.gameTitle : page.game ? page.game.title : ""), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontTitle)
                 }
 
                 Label {
-                    text: page.row ? page.row.dateText + "  ·  " + page.row.durationText + "  ·  " + page.row.sizeText : ""
+                    text: api.language.tr((page.row ? page.row.dateText + "  ·  " + page.row.durationText + "  ·  " + page.row.sizeText : ""), api.language.revision)
                     color: Theme.textSecondary
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
@@ -494,7 +494,7 @@ FocusScope {
 
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Journal"
+                        text: api.language.tr(("Journal"), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontTiny)
                     }
@@ -502,7 +502,7 @@ FocusScope {
 
                 Label {
                     width: parent.width
-                    text: page.entry ? page.entry.title || "" : ""
+                    text: api.language.tr((page.entry ? page.entry.title || "" : ""), api.language.revision)
                     elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: Theme.dp(14)
@@ -513,7 +513,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     visible: text !== ""
-                    text: page.entry && page.entry.next_up ? "Next up: " + page.entry.next_up : ""
+                    text: api.language.tr((page.entry && page.entry.next_up ? "Next up: " + page.entry.next_up : ""), api.language.revision)
                     textFormat: Text.PlainText
                     color: Theme.textSecondary
                     wrapMode: Text.WordWrap
@@ -672,7 +672,7 @@ FocusScope {
                         Label {
                             id: peekTime
                             anchors.centerIn: parent
-                            text: page.stamp(page.shownPos)
+                            text: api.language.tr((page.stamp(page.shownPos)), api.language.revision)
                             font.pixelSize: Theme.sp(Theme.fontTiny)
                         }
                     }
@@ -696,7 +696,7 @@ FocusScope {
                 anchors.left: playButton.right
                 anchors.leftMargin: Theme.dp(28)
                 anchors.verticalCenter: playButton.verticalCenter
-                text: page.stamp(page.shownPos) + "  /  " + page.stamp(page.duration)
+                text: api.language.tr((page.stamp(page.shownPos) + "  /  " + page.stamp(page.duration)), api.language.revision)
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
 
@@ -704,7 +704,7 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.verticalCenter: playButton.verticalCenter
                 visible: !page.playing && !page.stopped
-                text: "Paused"
+                text: api.language.tr(("Paused"), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }

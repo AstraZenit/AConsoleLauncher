@@ -24,7 +24,7 @@ Item {
             model: tabs.labels
 
             TabLabel {
-                text: modelData
+                text: api.language.tr((modelData), api.language.revision)
                 current: index === tabs.current
                 focused: tabs.active && index === tabs.index
                 boxHeight: tabs.implicitHeight

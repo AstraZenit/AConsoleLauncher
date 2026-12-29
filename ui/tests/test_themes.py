@@ -237,6 +237,61 @@ def test_a_look_s_generator_writes_its_shipped_sounds_again(name, tmp_path):
     assert [n for n in made if (tmp_path / n).read_bytes() != (sounds / n).read_bytes()] == []
 
 
+def test_the_ps5_sound_pool_maps_every_bundled_effect(app):
+    from PySide6.QtCore import QObject, QUrl
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+
+    sound = host.QML_DIR / "ps5" / "sound"
+    engine = QQmlEngine()
+    engine.rootContext().setContextProperty("api", QObject())
+    component = QQmlComponent(engine)
+    component.setData(
+        f'import QtQuick\nimport "{sound.as_uri()}"\n'
+        "QtObject { property var sources: Sound.sources; property var pools: Sound.poolSizes; property url dir: Sound.dir }\n".encode(),
+        QUrl("file:///ps5-sound.qml"),
+    )
+    obj = component.create()
+    assert obj is not None, [e.toString() for e in component.errors()]
+    sources = read(obj, "sources")
+    pools = read(obj, "pools")
+    assets = host.QML_DIR / "ps5" / "assets" / "sounds"
+    files = {path.name for path in assets.glob("*.flac")}
+    assert len(files) == 45
+    assert {Path(value).name for value in sources.values()} == files, "every bundled PS5 effect is mapped, and no cue names a missing file"
+    assert set(sources) <= set(pools), "every mapped cue has a voice pool"
+
+
+def test_a_pool_sources_start_in_its_folder_and_an_override_wins(app):
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+
+    assets = host.QML_DIR / "ps5" / "assets" / "sounds"
+    speaker = "QtObject { property url source; property bool playing: false; property int status: SoundEffect.Ready; function play() {} }"
+    engine = QQmlEngine()
+    component = QQmlComponent(engine)
+    qml = (
+        f'import QtQuick\nimport QtMultimedia\nimport "{(host.QML_DIR / "sound").as_uri()}"\n'
+        f'SoundPool {{ dir: "{assets.as_uri()}/"; poolSizes: ({{tick: 1, ok: 1}}); '
+        f'sources: ({{tick: "focus-move.flac", ok: "enter.flac"}}); voice: Component {{ {speaker} }} }}\n'
+    )
+    component.setData(qml.encode(), QUrl("file:///ps5-pool.qml"))
+    pool = component.create()
+    assert pool is not None, [e.toString() for e in component.errors()]
+    pool.preload()
+
+    def source(name):
+        return pool.property("voices").toVariant()[name][0]["fx"].property("source").toString()
+
+    assert source("tick").endswith("/focus-move.flac") and source("ok").endswith("/enter.flac")
+    pool.setProperty("overrides", {"tick": "file:///override.wav"})
+    assert source("tick") == "file:///override.wav", "a user's sound for the cue wins over the bundled source"
+    assert source("ok").endswith("/enter.flac")
+    pool.setProperty("overrides", {})
+    assert source("tick").endswith("/focus-move.flac"), "clearing the folder gives the bundled source back"
+    pool.setProperty("sources", {})
+    pool.setProperty("overrides", {"ok": "file:///other.wav"})
+    assert source("tick").endswith("/tick.wav"), "without a source the bundled wav in dir is used"
+
+
 def test_a_sound_folder_replaces_the_wavs_it_holds(app, tmp_path):
     memory = Memory(str(tmp_path / "memory.json"))
     selector = ThemeSelector(memory, "switch2")

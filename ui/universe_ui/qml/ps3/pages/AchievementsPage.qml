@@ -404,7 +404,7 @@ FocusScope {
                             grade: parent.modelData === "plain" ? "" : parent.modelData
                         }
                         Label {
-                            text: !folderFacts.counts ? "" : parent.modelData === "plain" ? folderFacts.counts.plain + " of " + folderFacts.entry.achievementsTotal : folderFacts.counts[parent.modelData]
+                            text: api.language.tr((!folderFacts.counts ? "" : parent.modelData === "plain" ? folderFacts.counts.plain + " of " + folderFacts.entry.achievementsTotal : folderFacts.counts[parent.modelData]), api.language.revision)
                             font.pixelSize: Theme.sp(Theme.fontSmall)
                         }
                     }
@@ -460,14 +460,14 @@ FocusScope {
                         grade: "gold"
                     }
                     Label {
-                        text: page.level.level
+                        text: api.language.tr((page.level.level), api.language.revision)
                         font.pixelSize: Theme.sp(52)
                     }
                 }
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: page.level.percent + "%"
+                    text: api.language.tr((page.level.percent + "%"), api.language.revision)
                     font.pixelSize: Theme.sp(Theme.fontSmall)
                 }
 
@@ -503,7 +503,7 @@ FocusScope {
             width: Theme.dp(300)
             visible: page.rows.length > 0
             horizontalAlignment: Text.AlignHCenter
-            text: page.store.loading ? "Asking the store…" : page.store.unlocked + "/" + page.store.total + "  ·  " + Math.floor(100 * page.store.unlocked / Math.max(1, page.store.total)) + "%"
+            text: api.language.tr((page.store.loading ? "Asking the store…" : page.store.unlocked + "/" + page.store.total + "  ·  " + Math.floor(100 * page.store.unlocked / Math.max(1, page.store.total)) + "%"), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }

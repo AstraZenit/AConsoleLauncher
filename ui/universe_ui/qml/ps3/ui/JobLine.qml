@@ -11,7 +11,7 @@ Kit.JobLine {
         id: label
 
         width: parent.width - (closer.visible ? closer.width + Theme.dp(12) : 0)
-        text: line.text
+        text: api.language.tr((line.text), api.language.revision)
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Theme.dp(14)
         font.pixelSize: Theme.sp(Theme.fontSmall)
@@ -29,7 +29,7 @@ Kit.JobLine {
 
         Label {
             anchors.centerIn: parent
-            text: "✕"
+            text: api.language.tr(("✕"), api.language.revision)
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
 

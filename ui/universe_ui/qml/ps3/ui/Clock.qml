@@ -47,7 +47,7 @@ Item {
         anchors.right: face.left
         anchors.rightMargin: Theme.dp(12)
         anchors.verticalCenter: parent.verticalCenter
-        text: Theme.date + " " + Theme.clock
+        text: api.language.tr((Theme.date + " " + Theme.clock), api.language.revision)
         font.pixelSize: Theme.sp(27)
     }
 

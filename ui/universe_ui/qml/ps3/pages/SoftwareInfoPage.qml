@@ -279,7 +279,7 @@ FocusScope {
                 opacity: page.landed ? 1 : 0
                 x: page.axis - width / 2
                 width: Math.min(implicitWidth, 2 * (page.axis - Theme.dp(96)))
-                text: page.game ? page.game.title : ""
+                text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 maximumLineCount: 2
@@ -302,7 +302,7 @@ FocusScope {
                         Label {
                             width: page.axis - Theme.dp(20)
                             horizontalAlignment: Text.AlignRight
-                            text: parent.modelData.label
+                            text: api.language.tr((parent.modelData.label), api.language.revision)
                             font.pixelSize: Theme.sp(Theme.fontRow)
                         }
 
@@ -311,7 +311,7 @@ FocusScope {
 
                             x: page.axis + Theme.dp(18)
                             width: parent.width - x - Theme.dp(96)
-                            text: parent.modelData.value
+                            text: api.language.tr((parent.modelData.value), api.language.revision)
                             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                             maximumLineCount: 3
                             font.pixelSize: Theme.sp(Theme.fontRow)
@@ -324,7 +324,7 @@ FocusScope {
                 opacity: page.landed ? 1 : 0
                 x: Theme.dp(360)
                 width: parent.width - 2 * x
-                text: page.description !== "" ? page.description : "No description of this game yet."
+                text: api.language.tr((page.description !== "" ? page.description : "No description of this game yet."), api.language.revision)
                 wrapMode: Text.WordWrap
                 lineHeight: 1.3
                 horizontalAlignment: Text.AlignLeft

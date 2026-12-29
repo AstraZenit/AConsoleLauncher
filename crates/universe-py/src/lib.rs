@@ -199,6 +199,29 @@ impl Core {
     fn import_lutris(&self, py: Python<'_>, apply: bool) -> PyResult<Py<PyAny>> {
         self.value(py, |c| c.import_lutris(apply))
     }
+    fn import_lutris_with(&self, py: Python<'_>, apply: bool, ids: Option<Vec<String>>, launch: bool, playtime: bool, artwork: bool) -> PyResult<Py<PyAny>> {
+        let opts = universe::lutris::ImportOptions { launch, playtime, artwork };
+        self.value(py, |c| c.import_lutris_with(apply, ids, opts))
+    }
+    fn lutris_candidates(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        self.value(py, |c| c.lutris_candidates())
+    }
+    fn import_faugus(&self, py: Python<'_>, apply: bool) -> PyResult<Py<PyAny>> {
+        self.value(py, |c| c.import_faugus(apply))
+    }
+    fn import_faugus_with(&self, py: Python<'_>, apply: bool, ids: Option<Vec<String>>, launch: bool, playtime: bool, artwork: bool) -> PyResult<Py<PyAny>> {
+        let opts = universe::lutris::ImportOptions { launch, playtime, artwork };
+        self.value(py, |c| c.import_faugus_with(apply, ids, opts))
+    }
+    fn faugus_candidates(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        self.value(py, |c| c.faugus_candidates())
+    }
+    fn source_candidates(&self, py: Python<'_>, source: String) -> PyResult<Py<PyAny>> {
+        self.value(py, |c| c.source_candidates(&source))
+    }
+    fn scan_selected(&self, py: Python<'_>, source: String, ids: Vec<String>, launch: bool) -> PyResult<Vec<String>> {
+        self.run(py, |c| async move { c.source_scan_selected(&source, ids, launch).await })
+    }
     fn import_roms(&self, py: Python<'_>, apply: bool) -> PyResult<Py<PyAny>> {
         self.value(py, |c| c.import_roms(apply))
     }
@@ -643,6 +666,13 @@ impl Core {
     fn media_unfetched(&self, py: Python<'_>) -> Vec<String> {
         self.run_infallible(py, |c| c.media_unfetched())
     }
+    #[pyo3(signature = (code, progress=None))]
+    fn set_language(&self, py: Python<'_>, code: String, progress: Option<Py<PyAny>>) -> PyResult<(usize, usize)> {
+        self.run(py, |c| async move {
+            let mut p = progress_of(&progress);
+            c.set_language(&code, p.as_deref_mut()).await
+        })
+    }
     fn media_cancel(&self) {
         self.core.media_cancel();
     }
@@ -651,6 +681,9 @@ impl Core {
     }
     fn media_set_url(&self, py: Python<'_>, id: String, slot: String, url: String) -> PyResult<String> {
         self.run(py, |c| async move { c.media_set_url(&id, &slot, &url).await })
+    }
+    fn media_set_square_icon(&self, py: Python<'_>, id: String) -> PyResult<String> {
+        self.run(py, |c| async move { c.media_set_square_icon(&id).await })
     }
     fn media_unset(&self, py: Python<'_>, id: String, slot: String) -> PyResult<bool> {
         self.run(py, |c| async move { c.media_unset(&id, &slot).await })

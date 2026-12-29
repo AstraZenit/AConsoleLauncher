@@ -128,7 +128,7 @@ FocusScope {
                 x: list.room + Theme.dp(34)
                 y: Theme.dp(14) * list.grown
                 visible: labelled && parent.y + y >= view.contentY && parent.y + y + height <= view.contentY + view.height
-                text: (modelData.groupLabel || "").toUpperCase()
+                text: api.language.tr(((modelData.groupLabel || "").toUpperCase()), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontTiny)
                 font.letterSpacing: Theme.dp(2)
@@ -206,7 +206,7 @@ FocusScope {
                     Label {
                         objectName: "sectionLabel"
                         width: parent.width
-                        text: modelData.label
+                        text: api.language.tr((modelData.label), api.language.revision)
                         color: line.open ? Theme.text : Theme.textSecondary
                         font.pixelSize: Theme.sp(22)
                         wrapMode: Text.WordWrap
@@ -220,7 +220,7 @@ FocusScope {
                         objectName: "sectionDetail"
                         width: parent.width
                         visible: modelData.detail !== undefined && modelData.detail !== ""
-                        text: modelData.detail || ""
+                        text: api.language.tr((modelData.detail || ""), api.language.revision)
                         color: Theme.textSecondary
                         wrapMode: Text.WordWrap
                         maximumLineCount: list.grown > 1 ? 2 : 1

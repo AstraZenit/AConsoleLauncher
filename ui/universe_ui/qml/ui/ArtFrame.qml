@@ -42,7 +42,7 @@ RoundedMask {
         objectName: "artEmpty"
         anchors.centerIn: parent
         visible: root.empty
-        text: wordWidth.width + Theme.dp(8) <= root.width ? root.emptyText : "×"
+        text: api.language.tr((wordWidth.width + Theme.dp(8) <= root.width ? root.emptyText : "×"), api.language.revision)
         Accessible.name: root.emptyText
         color: "#e0655a"
         font.family: Theme.sans
@@ -52,7 +52,7 @@ RoundedMask {
 
     TextMetrics {
         id: wordWidth
-        text: root.emptyText
+        text: api.language.tr((root.emptyText), api.language.revision)
         font: emptyMark.font
     }
 

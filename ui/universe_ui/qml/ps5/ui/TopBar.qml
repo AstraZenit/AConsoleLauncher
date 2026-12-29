@@ -45,7 +45,7 @@ Item {
             model: ["Games", "Media"]
 
             TabLabel {
-                text: modelData
+                text: api.language.tr((modelData), api.language.revision)
                 current: index === bar.tab
                 focused: bar.active && index === bar.index
                 bold: current
@@ -62,7 +62,7 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: Theme.dp(87)
         y: Theme.dp(Theme.barY) - height / 2
-        text: Theme.clock
+        text: api.language.tr((Theme.clock), api.language.revision)
         font.pixelSize: Theme.sp(Theme.fontClock)
     }
 
@@ -148,7 +148,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.bottom
                 anchors.topMargin: 0
-                text: modelData.label
+                text: api.language.tr((modelData.label), api.language.revision)
                 opacity: icon.focused ? 1.0 : 0.0
                 font.pixelSize: Math.min(Theme.sp(Theme.fontSmall - 3), Theme.dp(21))
 

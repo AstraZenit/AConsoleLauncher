@@ -182,7 +182,7 @@ FocusScope {
                 width: view.staggered ? implicitWidth : view.widthOf(modelData) + view.cellGap
                 height: view.staggered ? view.nameHeight : fetchButton.height
                 verticalAlignment: Text.AlignBottom
-                text: modelData.label
+                text: api.language.tr((modelData.label), api.language.revision)
                 color: Theme.text
                 font.family: Theme.sans
                 font.weight: Font.DemiBold
@@ -211,7 +211,7 @@ FocusScope {
         anchors.topMargin: Theme.dp(60)
         anchors.horizontalCenter: parent.horizontalCenter
         visible: view.rows.length === 0 && !view.store.busy
-        text: "No games yet."
+        text: api.language.tr(("No games yet."), api.language.revision)
         color: Theme.textMuted
         font.family: Theme.sans
         font.pixelSize: Theme.sp(24)
@@ -252,7 +252,7 @@ FocusScope {
                 Text {
                     width: view.titleWidth
                     anchors.verticalCenter: parent.verticalCenter
-                    text: game.title
+                    text: api.language.tr((game.title), api.language.revision)
                     color: onRow && view.activeFocus && !view.onButton ? Theme.text : Theme.textSecondary
                     font.family: Theme.sans
                     font.weight: onRow && view.activeFocus && !view.onButton ? Font.DemiBold : Font.Medium

@@ -288,7 +288,7 @@ FocusScope {
     Label {
         anchors.centerIn: parent
         visible: page.row === null && page.asked
-        text: "This entry is gone."
+        text: api.language.tr(("This entry is gone."), api.language.revision)
         color: Theme.textMuted
     }
 
@@ -325,7 +325,7 @@ FocusScope {
 
             Label {
                 width: parent.width
-                text: !page.row ? "" : page.pending ? "Writing the entry…" : page.row.state === "none" ? "No entry yet" : page.row.title
+                text: api.language.tr((!page.row ? "" : page.pending ? "Writing the entry…" : page.row.state === "none" ? "No entry yet" : page.row.title), api.language.revision)
                 color: page.pending || page.blank ? Theme.textSecondary : Theme.text
                 wrapMode: Text.WordWrap
                 lineHeight: 1.05
@@ -333,7 +333,7 @@ FocusScope {
             }
 
             Label {
-                text: page.row ? [page.row.dateText, page.row.durationText, page.row.provider].filter(Boolean).join("  ·  ") : ""
+                text: api.language.tr((page.row ? [page.row.dateText, page.row.durationText, page.row.provider].filter(Boolean).join("  ·  ") : ""), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }
@@ -366,7 +366,7 @@ FocusScope {
 
                 Label {
                     width: article.width
-                    text: modelData
+                    text: api.language.tr((modelData), api.language.revision)
                     textFormat: Text.MarkdownText
                     wrapMode: Text.WordWrap
                     lineHeight: 1.5
@@ -398,14 +398,14 @@ FocusScope {
                     spacing: Theme.dp(10)
 
                     Label {
-                        text: "Next up"
+                        text: api.language.tr(("Next up"), api.language.revision)
                         color: Theme.textSecondary
                         font.pixelSize: Theme.sp(Theme.fontSmall)
                     }
 
                     Label {
                         width: parent.width
-                        text: page.row ? page.row.next_up : ""
+                        text: api.language.tr((page.row ? page.row.next_up : ""), api.language.revision)
                         textFormat: Text.MarkdownText
                         wrapMode: Text.WordWrap
                         lineHeight: 1.4
@@ -446,7 +446,7 @@ FocusScope {
                 visible: page.images.length > 0
 
                 Label {
-                    text: "Screenshots"
+                    text: api.language.tr(("Screenshots"), api.language.revision)
                     color: page.zone === "images" ? Theme.text : Theme.textSecondary
                     font.pixelSize: Theme.sp(26)
                 }

@@ -38,7 +38,7 @@ FocusScope {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: page.game ? page.game.title : ""
+            text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             font.pixelSize: Theme.sp(Theme.fontTitle)
@@ -47,7 +47,7 @@ FocusScope {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "There is no browser here. Scan this with your phone to search on " + (page.site.label || "") + "."
+            text: api.language.tr(("There is no browser here. Scan this with your phone to search on " + (page.site.label || "") + "."), api.language.revision)
             wrapMode: Text.WordWrap
         }
 
@@ -71,7 +71,7 @@ FocusScope {
             objectName: "linkUrl"
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: page.site.url || ""
+            text: api.language.tr((page.site.url || ""), api.language.revision)
             color: Theme.textSecondary
             wrapMode: Text.WrapAnywhere
             maximumLineCount: 3

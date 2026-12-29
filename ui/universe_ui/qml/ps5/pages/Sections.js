@@ -15,6 +15,8 @@ var list = [
     { id: "accessibility", label: "Accessibility", icon: "accessibility", first: "Display and Sound", group: "Extras" },
     { id: "network", label: "Network", icon: "globe", first: "Settings", group: "System" },
     { id: "bluetooth", label: "Accessories", icon: "bluetooth", first: "Bluetooth Accessories", group: "System" },
+    { id: "graphics", label: "Graphics", icon: "display", first: "Display", group: "System" },
+    { id: "language", label: "Language", icon: "globe", first: "Language", group: "System" },
     { id: "sound", label: "Sound", icon: "sound", first: "Audio Output", group: "System" },
     { id: "performance", label: "Performance", icon: "bolt", detail: "Brightness, refresh, power limit, GPU clock and fan", group: "System" },
     { id: "storage", label: "Storage", icon: "storage", page: "pages/StoragePage.qml", group: "System" },

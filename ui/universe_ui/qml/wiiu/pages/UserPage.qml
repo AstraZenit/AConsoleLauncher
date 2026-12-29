@@ -248,7 +248,7 @@ FocusScope {
 
                     Label {
                         objectName: "userPeriod"
-                        text: Stats.title(page.recap)
+                        text: api.language.tr((Stats.title(page.recap)), api.language.revision)
                         font.pixelSize: Theme.sp(44)
                     }
 
@@ -282,13 +282,13 @@ FocusScope {
                                 spacing: Theme.dp(4)
 
                                 Label {
-                                    text: modelData.label
+                                    text: api.language.tr((modelData.label), api.language.revision)
                                     color: Theme.textSecondary
                                     font.pixelSize: Theme.sp(Theme.fontSmall)
                                 }
                                 Label {
                                     width: parent.width
-                                    text: modelData.value
+                                    text: api.language.tr((modelData.value), api.language.revision)
                                     font.pixelSize: Theme.sp(38)
                                     fontSizeMode: Text.HorizontalFit
                                     minimumPixelSize: Theme.dp(18)
@@ -378,7 +378,7 @@ FocusScope {
                             Label {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom
-                                text: Stats.barLabel(page.recap, modelData.start, index)
+                                text: api.language.tr((Stats.barLabel(page.recap, modelData.start, index)), api.language.revision)
                                 color: parent.phase === "now" ? Theme.accent : parent.phase === "future" ? Theme.textDisabled : Theme.textSecondary
                                 font.pixelSize: Theme.sp(Theme.fontTiny)
                             }
@@ -388,7 +388,7 @@ FocusScope {
             }
 
             Label {
-                text: "Most Played"
+                text: api.language.tr(("Most Played"), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
                 topPadding: Theme.dp(10)
@@ -396,7 +396,7 @@ FocusScope {
 
             Label {
                 visible: page.games.length === 0
-                text: "No software played in this period."
+                text: api.language.tr(("No software played in this period."), api.language.revision)
                 color: Theme.textMuted
             }
 
@@ -420,7 +420,7 @@ FocusScope {
             }
 
             Label {
-                text: "Recently Played"
+                text: api.language.tr(("Recently Played"), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
                 topPadding: Theme.dp(10)
@@ -514,7 +514,7 @@ FocusScope {
 
             Label {
                 width: parent.width
-                text: gameRow.title
+                text: api.language.tr((gameRow.title), api.language.revision)
                 elide: Text.ElideRight
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: Theme.dp(14)
@@ -545,12 +545,12 @@ FocusScope {
 
             Label {
                 anchors.right: parent.right
-                text: gameRow.trailing
+                text: api.language.tr((gameRow.trailing), api.language.revision)
                 color: Theme.accent
             }
             Label {
                 anchors.right: parent.right
-                text: gameRow.detail
+                text: api.language.tr((gameRow.detail), api.language.revision)
                 color: Theme.textSecondary
                 font.pixelSize: Theme.sp(Theme.fontSmall)
             }

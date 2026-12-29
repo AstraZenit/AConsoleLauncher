@@ -161,14 +161,14 @@ FocusScope {
         spacing: Theme.dp(7) * Math.max(1, Theme.textScale)
 
         Label {
-            text: page.game && page.game.publisherList.length > 0 ? page.game.publisherList.join(", ") : page.game && page.game.developerList.length > 0 ? page.game.developerList.join(", ") : ""
+            text: api.language.tr((page.game && page.game.publisherList.length > 0 ? page.game.publisherList.join(", ") : page.game && page.game.developerList.length > 0 ? page.game.developerList.join(", ") : ""), api.language.revision)
             color: Theme.textSecondary
             font.pixelSize: Theme.sp(Theme.fontSmall)
         }
 
         Label {
             width: Theme.dp(1500)
-            text: page.game ? page.game.title : ""
+            text: api.language.tr((page.game ? page.game.title : ""), api.language.revision)
             elide: Text.ElideRight
             font.pixelSize: Theme.sp(Theme.fontTitle)
         }
@@ -234,7 +234,7 @@ FocusScope {
             Label {
                 anchors.centerIn: parent
                 visible: page.screenshots.length === 0 && String(page.fallbackArt) === ""
-                text: "No screenshots"
+                text: api.language.tr(("No screenshots"), api.language.revision)
                 color: Theme.stageNote
             }
         }
@@ -284,7 +284,7 @@ FocusScope {
 
         Label {
             anchors.centerIn: parent
-            text: page.game && page.game.playTime > 0 ? "Continue Software" : "Start Software"
+            text: api.language.tr((page.game && page.game.playTime > 0 ? "Continue Software" : "Start Software"), api.language.revision)
         }
     }
 
@@ -318,7 +318,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     visible: page.description !== ""
-                    text: page.description
+                    text: api.language.tr((page.description), api.language.revision)
                     color: page.zone === "text" ? Theme.text : Theme.artInk
                     wrapMode: Text.WordWrap
                     lineHeight: 1.4
@@ -327,7 +327,7 @@ FocusScope {
                 Label {
                     width: parent.width
                     visible: page.description === "" && page.facts.length === 0
-                    text: "No information about this software yet."
+                    text: api.language.tr(("No information about this software yet."), api.language.revision)
                     color: Theme.textSecondary
                     wrapMode: Text.WordWrap
                 }
@@ -345,7 +345,7 @@ FocusScope {
 
                             Label {
                                 width: Theme.dp(260)
-                                text: modelData.label
+                                text: api.language.tr((modelData.label), api.language.revision)
                                 color: Theme.textSecondary
                                 elide: Text.ElideRight
                                 fontSizeMode: Text.HorizontalFit
@@ -355,7 +355,7 @@ FocusScope {
 
                             Label {
                                 width: parent.width - Theme.dp(280)
-                                text: modelData.value
+                                text: api.language.tr((modelData.value), api.language.revision)
                                 wrapMode: Text.WordWrap
                                 lineHeight: 1.2
                                 font.pixelSize: Theme.sp(Theme.fontSmall)

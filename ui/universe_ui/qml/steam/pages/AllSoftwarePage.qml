@@ -162,7 +162,7 @@ FocusScope {
             anchors.verticalCenter: parent.verticalCenter
             // The header's network, clock and account sit at the right end.
             width: parent.width - x - Theme.dp(400)
-            text: page.query !== "" ? page.query : "Search your library…"
+            text: api.language.tr((page.query !== "" ? page.query : "Search your library…"), api.language.revision)
             color: page.query !== "" ? Theme.text : Theme.textMuted
             elide: Text.ElideRight
             font.italic: page.query === ""
@@ -202,7 +202,7 @@ FocusScope {
         transform: Translate {
             x: tabSlide.shift * page.width
         }
-        text: page.sortNames[page.sortMode]
+        text: api.language.tr((page.sortNames[page.sortMode]), api.language.revision)
         color: Theme.textSecondary
         font.pixelSize: Theme.sp(Theme.fontTiny)
     }

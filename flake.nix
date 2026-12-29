@@ -182,7 +182,7 @@
             ]
           ))
           && !(lib.hasPrefix ".dev" rel)
-          && rel != ".claude/worktrees"
+          && rel != ".opencode/worktrees"
           && !(lib.elem rel [
             "site/node_modules"
             "site/dist"
@@ -999,6 +999,12 @@
           PYTEST_DEBUG_TEMPROOT = "/tmp";
         };
         shellHook = ''
+          # A checkout path with spaces breaks the unquoted -rpath token nix develop puts in NIX_LDFLAGS.
+          if [[ "$NIX_LDFLAGS" == "-rpath "*"/outputs/out/lib"* ]]; then
+            export NIX_LDFLAGS="''${NIX_LDFLAGS#-rpath *"/outputs/out/lib"}"
+            NIX_LDFLAGS="''${NIX_LDFLAGS#"''${NIX_LDFLAGS%%[![:space:]]*}"}"
+            export NIX_LDFLAGS
+          fi
           export UNIVERSE_MODULES_PATH="$PWD/modules"
           export UNIVERSE_SOURCES_PATH="$PWD/sources"
           export LD_LIBRARY_PATH="${
