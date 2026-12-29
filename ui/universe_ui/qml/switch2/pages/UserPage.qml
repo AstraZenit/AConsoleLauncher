@@ -246,6 +246,9 @@ FocusScope {
 
                     Label {
                         objectName: "userPeriod"
+                        width: parent.width + Theme.dp(40)
+                        wrapMode: Text.WordWrap
+                        lineHeight: 1.25
                         text: api.language.tr((Stats.title(page.recap)), api.language.revision)
                         font.pixelSize: Theme.sp(44)
                     }

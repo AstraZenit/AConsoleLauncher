@@ -828,7 +828,10 @@ class CoreClient(QObject):
     def _track(self, session_id, ident):
         self.refreshCurrent()
         self.sessionStarted.emit(session_id, ident)
-        self._poll.start()
+        if session_id and not self._current:
+            self._ended({"session_id": session_id, "id": ident})
+        else:
+            self._poll.start()
 
     def _poll_session(self):
         if not self._current:

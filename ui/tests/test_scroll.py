@@ -132,13 +132,13 @@ def test_a_held_d_pad_scrubs_further_the_longer_it_is_held(load):
 
 def test_the_stick_held_at_full_tilt_scrubs_faster_and_faster(load):
     root, api = load(SCRUB)
+    at = []
+    root.posChanged.connect(lambda: at.append(root.property("pos")))
     api.pad.set("rightX", 1.0)
-    pump(300)
-    first = root.property("pos")
-    pump(300)
-    second = root.property("pos") - first
+    until(lambda: len(at) >= 40)
     api.pad.set("rightX", 0.0)
-    assert second > first * 1.1, f"{first:.0f} ms in the first 300 ms, {second:.0f} in the next: no faster"
+    first, second = at[19], at[39] - at[19]
+    assert second > first * 1.1, f"{first:.0f} ms in the first 20 ticks, {second:.0f} in the next 20: no faster"
 
 
 @pytest.mark.parametrize("look", ["reprise"], indirect=True)
