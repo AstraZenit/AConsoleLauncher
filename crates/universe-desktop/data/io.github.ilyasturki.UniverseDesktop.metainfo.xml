@@ -44,6 +44,38 @@
     <color type="primary" scheme_preference="dark">#c64600</color>
   </branding>
   <releases>
+    <release version="0.1.0" date="2026-12-29">
+      <description>
+        <p>Added</p>
+        <ul>
+          <li>Pick the interface language under Settings › <em>Language</em>: English or Español (Latinoamérica). The change applies at once in every look, and store descriptions follow it.</li>
+          <li>Settings › <em>Graphics</em>: choose <em>Windowed</em>, <em>Exclusive fullscreen</em> or <em>Borderless fullscreen</em> and the windowed resolution; changes apply at once.</li>
+          <li>Settings › <em>Sound</em> has draggable <em>Music volume</em> and <em>Sound effects volume</em> bars, and the PS5 look uses its own interface sounds.</li>
+          <li>Hold <em>HOME</em> over a running game to open a quick controls panel with <em>PC volume</em> and <em>Game volume</em>, also on a desktop as a separate always-on-top window.</li>
+          <li><em>Import from Faugus Launcher</em> brings its games with play time, hidden games, launch settings, environment variables, wrappers, Proton builds, prefixes and gamescope flags.</li>
+          <li>Importing from Steam, Faugus or Lutris lets you pick every game or only some, and choose whether to bring launch settings, play time and artwork. Re-importing from Settings › <em>Game defaults</em> keeps settings you changed by hand.</li>
+          <li>The <em>steam</em> source copies each Steam game's Launch Options, compatibility tool, working folder and prefix, and imports non-Steam shortcuts added to Steam.</li>
+          <li>Launch options <em>vkBasalt</em>, <em>Mako frame generation</em> and <em>Mako profile</em> (detected from the Mako configuration), alongside <em>Show MangoHud</em>.</li>
+          <li><em>Use the game icon</em> for the square cover takes the largest icon from the executable's resources or a <code>.ico</code> beside it, enlarged to 512×512 when smaller.</li>
+          <li><em>Add a game</em> is visible on the PS5 home and store and in the PS3 games column.</li>
+          <li>Text fields accept <em>Ctrl+V</em>, <em>Ctrl+C</em> and <em>Ctrl+X</em> in every look.</li>
+          <li>The PS5 look shows the focused game's world drifting behind its square tile.</li>
+        </ul>
+        <p>Changed</p>
+        <ul>
+          <li><em>Controller mode</em> defaults to <em>native</em>; <em>as an Xbox pad</em>, <em>DualSense as DualShock 4 (DualSense = DualShock 4)</em> and <em>auto</em> translate the pad where a game needs it, and the new <em>Steam Input</em> mode leaves Steam Input alone.</li>
+          <li>Outside Steam Game Mode, Proton games ignore Steam's idle virtual Xbox pad (<code>PROTON_NO_STEAMINPUT=1</code>) so the real controller is the first one the game sees; on Proton builds without GE-Proton's PlayStation switches, <em>as an Xbox pad</em> and <em>DualSense as DualShock 4</em> use SDL input (<code>PROTON_PREFER_SDL=1</code>).</li>
+          <li>vkBasalt and other post-processing variables now apply to the game inside gamescope, and under mangoapp only the visible mangoapp HUD owns the toggle keys.</li>
+          <li>The frame rate limit applies to Proton and Wine OpenGL games too.</li>
+        </ul>
+        <p>Fixed</p>
+        <ul>
+          <li>Steam games that use SteamAPI or SteamStub (such as Persona 5 Royal, Under Night In-Birth II and Guilty Gear -Strive-) start inside Universe's session with the running Steam client, keeping the Steam client override after other DLL overrides.</li>
+          <li>A launch reports clearly when Universe's own executable is missing or not executable, and running sessions keep working after the CLI is rebuilt.</li>
+          <li>Game details from Steam are saved in the interface language and switch back from cache when you change language.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.0.23" date="2026-12-23">
       <description>
         <p>Changed</p>

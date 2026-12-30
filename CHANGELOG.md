@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.1.0] - 2026-12-29
+
+### Added
+
+- Pick the interface language under Settings › **Language**: English or Español (Latinoamérica). The change applies at once in every look, and store descriptions follow it.
+- Settings › **Graphics**: choose **Windowed**, **Exclusive fullscreen** or **Borderless fullscreen** and the windowed resolution; changes apply at once.
+- Settings › **Sound** has draggable **Music volume** and **Sound effects volume** bars, and the PS5 look uses its own interface sounds.
+- Hold **HOME** over a running game to open a quick controls panel with **PC volume** and **Game volume**, also on a desktop as a separate always-on-top window.
+- **Import from Faugus Launcher** brings its games with play time, hidden games, launch settings, environment variables, wrappers, Proton builds, prefixes and gamescope flags.
+- Importing from Steam, Faugus or Lutris lets you pick every game or only some, and choose whether to bring launch settings, play time and artwork. Re-importing from Settings › **Game defaults** keeps settings you changed by hand.
+- The **steam** source copies each Steam game's Launch Options, compatibility tool, working folder and prefix, and imports non-Steam shortcuts added to Steam.
+- Launch options **vkBasalt**, **Mako frame generation** and **Mako profile** (detected from the Mako configuration), alongside **Show MangoHud**.
+- **Use the game icon** for the square cover takes the largest icon from the executable's resources or a `.ico` beside it, enlarged to 512×512 when smaller.
+- **Add a game** is visible on the PS5 home and store and in the PS3 games column.
+- Text fields accept **Ctrl+V**, **Ctrl+C** and **Ctrl+X** in every look.
+- The PS5 look shows the focused game's world drifting behind its square tile.
+
+### Changed
+
+- **Controller mode** defaults to **native**; **as an Xbox pad**, **DualSense as DualShock 4 (DualSense = DualShock 4)** and **auto** translate the pad where a game needs it, and the new **Steam Input** mode leaves Steam Input alone.
+- Outside Steam Game Mode, Proton games ignore Steam's idle virtual Xbox pad (`PROTON_NO_STEAMINPUT=1`) so the real controller is the first one the game sees; on Proton builds without GE-Proton's PlayStation switches, **as an Xbox pad** and **DualSense as DualShock 4** use SDL input (`PROTON_PREFER_SDL=1`).
+- vkBasalt and other post-processing variables now apply to the game inside gamescope, and under mangoapp only the visible mangoapp HUD owns the toggle keys.
+- The frame rate limit applies to Proton and Wine OpenGL games too.
+
+### Fixed
+
+- Steam games that use SteamAPI or SteamStub (such as Persona 5 Royal, Under Night In-Birth II and Guilty Gear -Strive-) start inside Universe's session with the running Steam client, keeping the Steam client override after other DLL overrides.
+- A launch reports clearly when Universe's own executable is missing or not executable, and running sessions keep working after the CLI is rebuilt.
+- Game details from Steam are saved in the interface language and switch back from cache when you change language.
+
 ## [0.0.23] - 2026-12-23
 
 ### Changed
@@ -679,6 +709,7 @@
 
 - The search row on the Reprise look's store page.
 
+[0.1.0]: https://github.com/AstraZenit/AConsoleLauncher/compare/v0.0.23...v0.1.0
 [0.0.23]: https://github.com/ilyasturki/universe/compare/v0.0.22...v0.0.23
 [0.0.22]: https://github.com/ilyasturki/universe/compare/v0.0.21...v0.0.22
 [0.0.21]: https://github.com/ilyasturki/universe/compare/v0.0.20...v0.0.21
